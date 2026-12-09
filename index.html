@@ -326,6 +326,22 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .pop .nt .bx .c b,.pop .nt .bx .c i{color:var(--mintT)}
 .pop .ib{position:absolute;top:10px;right:10px;width:28px;height:28px;font-size:12px;background:transparent}
 @keyframes pin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pop h4{margin-right:62px}
+.pop .vst{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--popBd)}
+.pop .vst .vl{margin-right:auto;font-size:12px;font-weight:600;color:var(--fa)}
+.pop .vsb{height:26px;padding:0 12px;border-radius:999px;border:1px solid var(--popBd);background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.pop .vsb:hover{color:var(--tx)}
+.pop .vsb[aria-pressed="true"]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.pop .ib.au{right:42px;font-size:15px}
+.pop .ib.au:hover,.pop .ib.au.playing{color:var(--tx)}
+.pop .ib.au.playing{background:color-mix(in srgb,var(--limeT) 16%,transparent);color:var(--limeT)}
+.au .w1,.au .w2{transition:opacity .2s}
+.au.playing .w1{animation:auW 1s ease-in-out infinite}
+.au.playing .w2{animation:auW 1s ease-in-out .25s infinite}
+@keyframes auW{0%,100%{opacity:1}50%{opacity:.15}}
+.chd.snd{animation:chdSnd .7s ease-out}
+@keyframes chdSnd{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--limeT) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){.au.playing .w1,.au.playing .w2,.chd.snd{animation:none}}
 
 /* aside / repertório */
 .rep{align-self:start;position:sticky;top:24px;margin-top:22px;background:var(--panel);border:1px solid var(--bd2);border-radius:24px;padding:40px 14px 14px;display:flex;flex-direction:column;max-height:calc(100dvh - 76px - 112px)}
@@ -1998,6 +2014,158 @@ const phEyebrow = (icn, txt) => { const e = el('span', 'ph-e'); e.innerHTML = ic
 const kbHint = (b, k, aria) => { b.setAttribute('aria-keyshortcuts', aria || k); const t = b.querySelector('.ntip'); if (t) t.append(el('kbd', 'ntk', k)); else b.title = (b.getAttribute('aria-label') || '') + ` (${k})`; return b; };
 // depois de um atalho, o foco não volta para o botão (sem contorno de seleção na tela)
 let kbQuiet = 0; const mayRefocus = () => Date.now() > kbQuiet;
+/* piano: amostras do Salamander Grand Piano (Alexander Holm, licença CC BY 3.0), baixadas só quando o som é pedido.
+   Sem acesso a elas, toca um piano sintetizado no próprio navegador. Cada som dura 4s e termina em fade out. */
+const Piano = (() => {
+  const BASE = 'https://tonejs.github.io/audio/salamander/', DUR = 4;
+  const SAMP = [27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84]; // D#1 a C6, de terça menor em terça menor
+  const NM = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
+  let ac = null, out = null, loading = null, ready = false; const buf = {};
+  const ctx = () => {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 3; out.connect(ac.destination); } catch (e) { ac = null; return null; } }
+    return ac;
+  };
+  function load() {
+    if (loading) return loading;
+    const a = ctx(); if (!a || !window.fetch) return Promise.resolve(false);
+    loading = Promise.all(SAMP.map(m => fetch(BASE + NM[m % 12] + (Math.floor(m / 12) - 1) + '.mp3')
+      .then(rs => { if (!rs.ok) throw new Error(rs.status); return rs.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => a.decodeAudioData(ab, res, rej)))
+      .then(b => { buf[m] = b; }).catch(() => {})))
+      .then(() => (ready = Object.keys(buf).length === SAMP.length));
+    return loading;
+  }
+  function env(g, t0, vel, dur) { g.gain.setValueAtTime(vel, t0); g.gain.linearRampToValueAtTime(vel * .8, t0 + dur * .3); g.gain.exponentialRampToValueAtTime(.0005, t0 + dur); }
+  function sample(m, t0, vel, dur) {
+    let s = SAMP[0]; SAMP.forEach(k => { if (Math.abs(m - k) < Math.abs(m - s)) s = k; });
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf[s]; src.playbackRate.value = Math.pow(2, (m - s) / 12);
+    env(g, t0, vel, dur); src.connect(g).connect(out); src.start(t0); src.stop(t0 + dur + .05);
+  }
+  function synth(m, t0, vel, dur) {
+    const fq = 440 * Math.pow(2, (m - 69) / 12), g = ac.createGain(), lp = ac.createBiquadFilter();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vel * .9, t0 + .006); g.gain.exponentialRampToValueAtTime(vel * .3, t0 + .5); g.gain.exponentialRampToValueAtTime(.0005, t0 + dur);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, fq * 9), t0); lp.frequency.exponentialRampToValueAtTime(Math.max(500, fq * 2), t0 + 1.5);
+    [['triangle', 1, 1], ['sine', 2.002, .4], ['sine', 3.004, .15], ['sine', 4.01, .06]].forEach(([ty, mu, am]) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = ty; o.frequency.value = fq * mu; og.gain.value = am; o.connect(og).connect(lp); o.start(t0); o.stop(t0 + dur + .05); });
+    lp.connect(g).connect(out);
+  }
+  // notes: notas MIDI, do grave para o agudo; wait: esperar as amostras (até 2,5s) em vez de tocar já o sintetizado
+  async function play(notes, wait) {
+    const a = ctx(); if (!a || !notes.length) return false;
+    if (a.state === 'suspended') a.resume();
+    const ld = load();
+    if (wait && !ready) await Promise.race([ld, new Promise(res => setTimeout(res, 2500))]);
+    const t0 = a.currentTime + .03, vel = Math.min(.8, 1.1 / Math.sqrt(notes.length));
+    notes.forEach((m, i) => (ready ? sample : synth)(m, t0 + i * .012, i === 0 && notes.length > 1 ? vel * 1.15 : vel, DUR));
+    return true;
+  }
+  return { play, load, DUR };
+})();
+const notePc = n => { const m = /^([A-G])([#b]*)/.exec(n || ''); if (!m) return null; let pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]]; for (const ch of m[2]) pc += ch === '#' ? 1 : -1; return ((pc % 12) + 12) % 12; };
+/* voicing: escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos fiquem na mesma região e cada voz ande o mínimo.
+   Para cada acorde gera formas candidatas (inversões fechadas; no jazz também drop 2 e sem fundamental), dá um custo a cada forma
+   (região, limites de intervalo no grave, abertura, distância até o baixo) e a cada passagem (movimento das vozes, da voz de cima e do baixo),
+   e acha o caminho de menor custo da música inteira (programação dinâmica, Viterbi). Baixo de E1 a D3; mão direita em torno de C3 a C5. */
+const Voicing = (() => {
+  const LS = 'cifras_voicing_v1', cache = new WeakMap();
+  // limites de intervalo no grave (Gary Lindsay): a nota de baixo de cada intervalo não deve ficar abaixo disto
+  const LIL = { 1: 52, 2: 51, 3: 48, 4: 46, 5: 45, 6: 46, 7: 34, 8: 41, 9: 41, 10: 41, 11: 41 };
+  const style = () => lsGet(LS) === 'jazz' ? 'jazz' : 'pop';
+  const setStyle = s => lsSet(LS, s === 'jazz' ? 'jazz' : 'pop');
+  function parts(c) {
+    const info = Cifra.chordInfo(c.root, c.q, c.suf, c.bass), tones = [];
+    info.notes.forEach(n => { if (n.bass) return; const pc = notePc(n.n); if (pc != null && !tones.some(x => x.pc === pc)) tones.push({ pc, deg: n.deg }); });
+    const bn = info.notes.find(n => n.bass), root = tones.length ? tones[0].pc : null;
+    return { tones, bass: bn && notePc(bn.n) != null ? notePc(bn.n) : root };
+  }
+  // notas da mão direita: tira a 5ª justa e a fundamental (que já está no baixo) quando o acorde tem muitas notas
+  function rhSet(tones, st) {
+    let s = tones.slice();
+    const drop = d => { const k = s.filter(x => x.deg !== d); if (k.length >= 3) s = k; };
+    const rich = s.some(x => /6|7|9|11|13/.test(x.deg));
+    if (st === 'jazz' && rich) { drop('1'); if (s.length > 4) drop('5'); }
+    else { if (s.length > 4) drop('5'); if (s.length > 4) drop('1'); }
+    if (s.length > 5 && s.some(x => x.deg === '3')) drop('11');
+    return s.map(x => x.pc);
+  }
+  function shapes(pcs, st) {
+    const n = pcs.length, srt = pcs.slice().sort((a, b) => a - b), out = [];
+    for (let i = 0; i < n; i++) {
+      const cl = []; let prev = -1;
+      for (let j = 0; j < n; j++) { let p = srt[(i + j) % n]; while (p <= prev) p += 12; cl.push(p); prev = p; }
+      out.push(cl);
+      if (st === 'jazz' && n >= 4) { const d = cl.slice(); d[n - 2] -= 12; out.push(d.sort((a, b) => a - b)); }
+    }
+    return out;
+  }
+  function states(c, st) {
+    const { tones, bass } = parts(c); if (!tones.length) return [];
+    const out = [], pcs = rhSet(tones, st);
+    for (const sh of shapes(pcs, st)) for (let k = 2; k <= 7; k++) {
+      const v = sh.map(x => x + 12 * k); if (v[0] < 45 || v[v.length - 1] > 86) continue;
+      for (let b = bass + 24; b <= 50; b += 12) if (b >= 28 && b < v[0]) out.push({ b, v, cost: stateCost(b, v, st) });
+    }
+    return out;
+  }
+  function stateCost(b, v, st) {
+    const n = v.length, mean = v.reduce((a, x) => a + x, 0) / n, span = v[n - 1] - v[0], gap = v[0] - b;
+    let c = Math.abs(mean - 62) * .3 + Math.abs(b - 40) * .08;
+    for (let i = 0; i < n - 1; i++) { const iv = v[i + 1] - v[i]; if (LIL[iv] && v[i] < LIL[iv]) c += 6; }
+    if (gap < 12 && LIL[gap] && b < LIL[gap]) c += 4;
+    c += Math.max(0, span - (st === 'jazz' ? 17 : 12)) * .8;
+    if (gap < 3) c += 4; else if (gap > 22) c += (gap - 22) * .3;
+    return c;
+  }
+  const near = (x, y) => x.reduce((s, p) => s + Math.min(...y.map(q => Math.abs(p - q))), 0);
+  function move(a, z) {
+    const db = Math.abs(a.b - z.b);
+    return (near(a.v, z.v) + near(z.v, a.v)) / 2 + Math.abs(a.v[a.v.length - 1] - z.v[z.v.length - 1]) * .4 + db * .25 + Math.max(0, db - 7) * .5;
+  }
+  // caminho de menor custo pela sequência de acordes
+  function plan(chords, st) {
+    const S = chords.map(c => states(c, st));
+    let prevC = null; const back = [];
+    S.forEach((ss, i) => {
+      if (!ss.length) { back.push(null); return; }
+      const pi = [...Array(i).keys()].reverse().find(j => S[j].length);
+      if (pi === undefined || !prevC) { prevC = ss.map(s => s.cost); back.push(ss.map(() => -1)); return; }
+      const P = S[pi], cur = [], bk = [];
+      ss.forEach(s => { let best = Infinity, bi = 0; P.forEach((p, j) => { const v = prevC[j] + move(p, s); if (v < best) { best = v; bi = j; } }); cur.push(best + s.cost); bk.push(bi); });
+      prevC = cur; back.push(bk);
+    });
+    const res = chords.map(() => null);
+    let i = S.length - 1; while (i >= 0 && !S[i].length) i--;
+    if (i < 0) return res;
+    let k = prevC.indexOf(Math.min(...prevC));
+    while (i >= 0) {
+      if (S[i].length) { res[i] = [S[i][k].b].concat(S[i][k].v); const pk = back[i][k]; let j = i - 1; while (j >= 0 && !S[j].length) j--; k = pk; i = j; }
+      else i--;
+    }
+    return res;
+  }
+  // notas MIDI de um acorde da tela: [baixo, mão direita...], no contexto da cifra em que ele está
+  function forButton(b) {
+    const st = style(), chart = b.closest('.chart, .prev, #stage');
+    const list = chart ? [...chart.querySelectorAll('.chd')].filter(x => x._chord) : [b];
+    const ttl = x => { const c = x._chord; return c.root + (c.q || '') + (c.suf || '') + '/' + (c.bass || ''); };
+    const sig = st + '|' + list.map(ttl).join(' ');
+    let e = chart && cache.get(chart);
+    if (!e || e.sig !== sig) { e = { sig, list, res: plan(list.map(x => x._chord), st) }; if (chart) cache.set(chart, e); }
+    const i = e.list.indexOf(b);
+    return i >= 0 ? e.res[i] : plan([b._chord], st)[0];
+  }
+  return { forButton, plan, style, setStyle };
+})();
+const AU_SVG = '<svg class="i au-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h4.2L12.5 19V5L7.2 9.2H3z"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.6 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let auTimer = null;
+function playChord(b, btn) {
+  const notes = Voicing.forButton(b);
+  if (!notes || !notes.length) return;
+  document.querySelectorAll('.au.playing').forEach(x => x.classList.remove('playing'));
+  if (btn) btn.classList.add('playing');
+  clearTimeout(auTimer); auTimer = setTimeout(() => document.querySelectorAll('.au.playing').forEach(x => x.classList.remove('playing')), Piano.DUR * 1000);
+  Piano.play(notes, true);
+}
 const iconBtn = (key, label, cls, tipCls) => { const b = el('button', 'ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = ic(key); const t = el('span', 'ntip' + (tipCls ? ' ' + tipCls : ''), label); b.append(t); return b; };
 const lsGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -2021,7 +2189,7 @@ solo
 
 verso ...`;
 const LS_SONGS = 'cifras_songs_v1', LS_SELMAP = 'cifras_selmap_v1', LS_SEL = 'cifras_sel_v1', LS_Z = 'cifras_zoom_v1', LS_VIEW = 'cifras_view_v1', LS_COLS = 'cifras_cols_v1', LS_SIMP = 'cifras_simp_v1', LS_TR = 'cifras_tr_v1';
-const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || 1, view: lsGet(LS_VIEW) || 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
+const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || 1, view: 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
 const trOf = id => ((state.tr && state.tr[id]) || 0) % 12;
 const viewKey = (s, id) => { const k = Cifra.parseKey(s.key); const n = id ? trOf(id) : 0; return k && n ? Cifra.shiftKey(k, n) : k; };
 const metaStr = (s, id) => { const k = viewKey(s, id); const t = Cifra.tempoStr(s.meter, s.bpm); return `(${k ? k.name : (s.key || '?')} · ${s.meter || '?'}${t ? ` · ${t}` : ''})`; };
@@ -2511,6 +2679,8 @@ const GD = {
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
+              ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
+              ['Teclado no editor', 'No editor, “Exibir teclado” mostra duas oitavas abaixo da pré-visualização. Escolha a escala, veja as notas e os graus e clique nas teclas para ouvir.'],
               ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
   s: () => [
@@ -2726,7 +2896,7 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
-    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['V', 'Ver como texto ou em grade'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco']]),
+    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde'], ['F', 'Entrar ou sair do modo palco']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['Y', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
@@ -3264,9 +3434,6 @@ function renderStage() {
   cl.addEventListener('click', () => { state.cols = nextCols; lsSet(LS_COLS, state.cols); relayout('[data-act="cols"]'); });
   zOut.disabled = state.zoom <= 0.8; zIn.disabled = state.zoom >= 2.2;
   zOut.addEventListener('click', () => setZoom(-0.1)); zIn.addEventListener('click', () => setZoom(0.1));
-  const vw = state.view === 'grid' ? iconBtn('txt', 'Ver como texto', 'sm') : iconBtn('grid', 'Ver em grade', 'sm');
-  vw.addEventListener('click', () => { state.view = state.view === 'grid' ? 'text' : 'grid'; lsSet(LS_VIEW, state.view); relayout('[data-act="view"]'); });
-  vw.dataset.act = 'view'; kbHint(vw, 'V');
   // excluir saiu da tela de leitura (fica no editor); copiar, baixar e repertórios vão para o menu "⋯"
   const edb = iconBtn('edit', 'Editar música', 'sm');
   edb.dataset.act = 'edit'; kbHint(edb, 'E');
@@ -3298,7 +3465,7 @@ function renderStage() {
   const zg = grp('Tamanho do texto', zOut, zIn), stgG = grp('Palco', stg), vdG = grp('Vídeo', Video.button());
   zg.classList.add('tg-stage'); stgG.classList.add('tg-stage'); vdG.classList.add('tg-stage');
   tools.append(
-    zg, grp('Leitura', cl, vw), sep(),
+    zg, grp('Leitura', cl), sep(),
     grp('Notação', trb, sp), sep(),
     grp('Música', edb, more), sep(),
     vdG, stgG);
@@ -3476,7 +3643,7 @@ document.addEventListener('keydown', e => {
 });
 // atalhos da barra de ferramentas da música: uma tecla, fora de campos de texto. Sem Ctrl/Alt/⌘ para não
 // chocar com o navegador (Ctrl+/−/=, Ctrl+T, Ctrl+S…) nem com o sistema; o botão precisa estar visível e ativo
-const TB_KEYS = { '-': 'zout', '_': 'zout', '+': 'zin', '=': 'zin', c: 'cols', v: 'view', t: 'tr', s: 'simp', e: 'edit', m: 'more' };
+const TB_KEYS = { '-': 'zout', '_': 'zout', '+': 'zin', '=': 'zin', c: 'cols', t: 'tr', s: 'simp', e: 'edit', m: 'more' };
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   const act = TB_KEYS[e.key.toLowerCase()]; if (!act) return;
@@ -3798,6 +3965,7 @@ let popEl = null, popSrc = null;
 function closePop() { if (popEl) { popEl.remove(); popEl = null; if (popSrc) popSrc.classList.remove('on'); popSrc = null; } }
 document.addEventListener('click', e => {
   const b = e.target.closest ? e.target.closest('.chd') : null;
+  if (b && b._chord && (e.ctrlKey || e.metaKey)) { e.preventDefault(); b.classList.remove('snd'); void b.offsetWidth; b.classList.add('snd'); setTimeout(() => b.classList.remove('snd'), 700); playChord(b, popSrc === b && popEl ? popEl.querySelector('.au') : null); return; }
   if (b && b._chord) { const same = popSrc === b; closePop(); if (!same) openPop(b); return; }
   if (popEl && !(e.target.closest && e.target.closest('.pop'))) closePop();
 });
@@ -3817,8 +3985,19 @@ function openPop(b) {
     else nt.append(c);
   });
   p.append(nt);
+  // estilo do piano ao ouvir: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2)
+  const vs = el('div', 'vst'); vs.setAttribute('role', 'group'); vs.setAttribute('aria-label', 'Estilo do piano');
+  vs.append(el('span', 'vl', 'Estilo do piano'));
+  [['pop', 'Pop'], ['jazz', 'Jazz']].forEach(([k, lb]) => {
+    const bt = el('button', 'vsb', lb); bt.type = 'button'; bt.setAttribute('aria-pressed', String(Voicing.style() === k));
+    bt.addEventListener('click', () => { Voicing.setStyle(k); vs.querySelectorAll('.vsb').forEach(x => x.setAttribute('aria-pressed', String(x === bt))); playChord(b, p.querySelector('.au')); });
+    vs.append(bt);
+  });
+  p.append(vs);
+  // ouvir o acorde: à esquerda do fechar; as ondas do ícone se movem enquanto o som toca
+  const au = iconBtn('x', 'Ouvir acorde', 'au'); au.querySelector('svg').outerHTML = AU_SVG; au.addEventListener('click', () => playChord(b, au));
   const x = iconBtn('x', 'Fechar'); x.querySelector('.ntip').remove(); x.addEventListener('click', () => { closePop(); b.focus(); });
-  p.append(x);
+  p.append(au, x); Piano.load();
   document.body.append(p); popEl = p; popSrc = b; b.classList.add('on');
   const r = b.getBoundingClientRect(), pr = p.getBoundingClientRect();
   const left = Math.min(innerWidth - pr.width - 12, Math.max(12, r.left + r.width / 2 - pr.width / 2));
@@ -3835,7 +4014,7 @@ async function copyText(t, msg) {
   ta.remove();
   if (ok) toast(msg || 'Cifra copiada.');
   else if (msg) toast('Não foi possível copiar. Selecione o texto e use Ctrl+C.');
-  else { state.view = 'text'; renderStage(); const p = $('#stage pre'); if (p) { const rg = document.createRange(); rg.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); } toast('Texto selecionado: use Ctrl+C ou ⌘C para copiar.'); }
+  else toast('Não foi possível copiar. Use “Baixar como texto” no menu “⋯”.');
 }
 let downloads = null;
 async function download(s, text) {
@@ -4812,17 +4991,8 @@ function openEditor(id, gotoLine, presetDraft) {
   const pnoSync = () => { if (pUser) return; const k = Cifra.parseKey(iKey.value); const v = k ? (k.minor ? P_MIN : P_MAJ)[k.pc] : 'C'; if (pSel.value !== v) { pSel.value = v; pPaint(); } };
   pSel.addEventListener('change', () => { pUser = true; pPaint(); });
   pSel.value = 'C'; pnoSync(); pPaint();
-  // som sintetizado no navegador (sem arquivos de áudio)
-  let pAc = null;
-  const pPlay = m => {
-    try { pAc = pAc || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    if (pAc.state === 'suspended') pAc.resume();
-    const t0 = pAc.currentTime, fq = 440 * Math.pow(2, (m - 69) / 12), g = pAc.createGain(), lp = pAc.createBiquadFilter();
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.32, t0 + .008); g.gain.exponentialRampToValueAtTime(.12, t0 + .35); g.gain.exponentialRampToValueAtTime(.0008, t0 + 1.8);
-    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, fq * 8), t0); lp.frequency.exponentialRampToValueAtTime(Math.max(600, fq * 2), t0 + 1.2);
-    [['triangle', 1, 1], ['sine', 2, .35], ['sine', 3, .12]].forEach(([ty, mu, am]) => { const o = pAc.createOscillator(), og = pAc.createGain(); o.type = ty; o.frequency.value = fq * mu; og.gain.value = am; o.connect(og).connect(lp); o.start(t0); o.stop(t0 + 1.9); });
-    lp.connect(g).connect(pAc.destination);
-  };
+  // som: o mesmo piano de cauda do acorde na tela da música (sintetizado enquanto as amostras não chegam)
+  const pPlay = m => Piano.play([m], false);
   let pDown = false;
   const pHit = e => { const k = e.target.closest('.pno-k'); if (!k) return; k.classList.add('hit'); pPlay(+k.dataset.m); setTimeout(() => k.classList.remove('hit'), 180); };
   pKeys.addEventListener('pointerdown', e => { e.preventDefault(); pDown = true; try { pKeys.releasePointerCapture(e.pointerId); } catch (x) {} pHit(e); });
@@ -4849,7 +5019,7 @@ function openEditor(id, gotoLine, presetDraft) {
   const updMapT = () => { mapT.innerHTML = ic('map'); mapT.append(document.createTextNode(b.map ? 'Editar mapa' : 'Mapear a música')); };
   updMapT(); d.h.after(mapT);
   const pnoT = el('button', 'btn sm ghost pno-t'); pnoT.type = 'button';
-  const setPno = (on, keep) => { pnoS.on = on; pcol.classList.toggle('pnon', on); pnoT.innerHTML = ic('piano'); pnoT.append(document.createTextNode(on ? 'Ocultar teclado' : 'Exibir teclado')); pnoT.setAttribute('aria-pressed', String(on)); if (!keep) pnoSave(); if (on) { setSyn(false); if (pnoS.h) requestAnimationFrame(() => { pnoS.h = pSetH(pnoS.h); }); } };
+  const setPno = (on, keep) => { pnoS.on = on; pcol.classList.toggle('pnon', on); pnoT.innerHTML = ic('piano'); pnoT.append(document.createTextNode(on ? 'Ocultar teclado' : 'Exibir teclado')); pnoT.setAttribute('aria-pressed', String(on)); if (!keep) pnoSave(); if (on) { Piano.load(); setSyn(false); if (pnoS.h) requestAnimationFrame(() => { pnoS.h = pSetH(pnoS.h); }); } };
   setPno(false, true); // sempre começa oculto; só altura, notas e graus ficam guardados
   pnoT.addEventListener('click', () => setPno(!pnoS.on));
   d.h.after(pnoT);
