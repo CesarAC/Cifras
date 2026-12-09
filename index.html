@@ -663,11 +663,13 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .fvid .yt .i{width:17px;height:17px;fill:#FF3D3D}
 .fvid .vst .ok{color:var(--limeT);font-weight:600}
 .fvid .vst a{color:var(--tx);text-underline-offset:3px}
-/* barra da música: botão do vídeo (só o ícone) */
-.ib.vd-btn.on{background:color-mix(in srgb,#FF3D3D 22%,var(--panel2))}
 /* player do vídeo */
 :root{--vdw:min(36vw,620px)}
 body.vd-split .app{padding-right:calc(var(--vdw) + 56px)!important}
+/* tela dividida fora do palco: a cifra ocupa a coluna toda (o painel do repertório sai), as ferramentas continuam */
+body.vd-split .app{grid-template-columns:minmax(0,1fr)!important}
+body.vd-split .app>aside.rep,body.vd-split #repToggle{display:none!important}
+body.vd-split .s-rep{display:none}
 body.vd-resizing,body.vd-resizing *{cursor:col-resize!important;user-select:none}
 .vd-player{position:fixed;z-index:70;display:none;flex-direction:column;gap:10px}
 .vd-player:not([data-mode="off"]){display:flex}
@@ -692,7 +694,7 @@ body.vd-resizing,body.vd-resizing *{cursor:col-resize!important;user-select:none
 .vd-player[data-mode="split"] .vd-grip{display:block;position:absolute;left:0;top:0;bottom:0;width:10px;cursor:col-resize;border-radius:999px;touch-action:none}
 .vd-player[data-mode="split"] .vd-grip::after{content:'';position:absolute;left:4px;top:50%;width:3px;height:56px;margin-top:-28px;border-radius:999px;background:color-mix(in srgb,var(--tx) 25%,transparent);transition:background-color .15s,height .15s}
 .vd-player[data-mode="split"] .vd-grip:hover::after,body.vd-resizing .vd-grip::after{background:var(--lime);height:96px;margin-top:-48px}
-.vd-player[data-mode="split"] .m-dock,.vd-player .m-hide{display:none}
+.vd-player[data-mode="split"] .m-dock{display:none}
 .vd-player[data-mode="pop"]{width:400px;padding:10px;border-radius:20px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.5)}
 .vd-player[data-mode="pop"] .vd-head{cursor:grab;padding:0 2px 0 6px;touch-action:none}
 .vd-player.drag{box-shadow:0 26px 64px rgba(0,0,0,.6)}
@@ -1867,10 +1869,9 @@ ICONS.pause = [320, 512, 'M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H8
 ICONS.volH = [640, 512, 'M533.6 32.5C598.5 85.2 640 165.8 640 256s-41.5 170.7-106.4 223.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C557.5 398.2 592 331.2 592 256s-34.5-142.2-88.7-186.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM473.1 107c43.2 35.2 70.9 88.9 70.9 149s-27.7 113.8-70.9 149c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C475.3 341.3 496 301.1 496 256s-20.7-85.3-53.2-111.8c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zm-60.5 74.5C434.1 199.1 448 225.9 448 256s-13.9 56.9-35.4 74.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C393.1 284.4 400 271 400 256s-6.9-28.4-17.7-37.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM301.1 34.8C312.6 40 320 51.4 320 64V448c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64h67.8L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3z'];
 ICONS.volX = [576, 512, 'M301.1 34.8C312.6 40 320 51.4 320 64V448c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64h67.8L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3zM425 167l55 55 55-55c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-55 55 55 55c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-55-55-55 55c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l55-55-55-55c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z'];
 ICONS.volL = [448, 512, 'M301.1 34.8C312.6 40 320 51.4 320 64V448c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64h67.8L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3zM412.6 181.5C434.1 199.1 448 225.9 448 256s-13.9 56.9-35.4 74.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C393.1 284.4 400 271 400 256s-6.9-28.4-17.7-37.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5z'];
-ICONS.eyeX = [640, 512, 'M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c8.4-19.3 10.6-41.4 4.8-63.3c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zM373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5L373 389.9z'];
-ICONS.eye = [576, 512, 'M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z'];
-ICONS.pop = [512, 512, 'M432 64H208c-8.8 0-16 7.2-16 16V96H128V80c0-44.2 35.8-80 80-80H432c44.2 0 80 35.8 80 80V304c0 44.2-35.8 80-80 80H416V320h16c8.8 0 16-7.2 16-16V80c0-8.8-7.2-16-16-16zM0 192c0-35.3 28.7-64 64-64H320c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V192zm64 32c0 17.7 14.3 32 32 32H288c17.7 0 32-14.3 32-32s-14.3-32-32-32H96c-17.7 0-32 14.3-32 32z'];
-ICONS.vcols = [512, 512, 'M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zm64 64V416H224V160H64zm384 0H288V416H448V160z'];
+ICONS.audio = [512, 512, 'M256 80C149.9 80 62.4 159.4 49.6 262c9.4-3.8 19.6-6 30.4-6c26.5 0 48 21.5 48 48V432c0 26.5-21.5 48-48 48c-44.2 0-80-35.8-80-80V384 336 288C0 146.6 114.6 32 256 32s256 114.6 256 256v48 48 16c0 44.2-35.8 80-80 80c-26.5 0-48-21.5-48-48V304c0-26.5 21.5-48 48-48c10.8 0 21 2.1 30.4 6C449.6 159.4 362.1 80 256 80z'];
+ICONS.vpip = [512, 512, 'M64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96C0 60.7 28.7 32 64 32zM56 88V424H456V88H56zM256 256H424V392H256V256z'];
+ICONS.vdock = [512, 512, 'M64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96C0 60.7 28.7 32 64 32zM56 88V424H288V88H56z'];
 ICONS.fwd = [512, 512, 'M463.5 224H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5z'];
 ICONS.merge = [576, 512, 'M32 119.4C12.9 108.4 0 87.7 0 64C0 28.7 28.7 0 64 0c23.7 0 44.4 12.9 55.4 32H456.6C467.6 12.9 488.3 0 512 0c35.3 0 64 28.7 64 64c0 23.7-12.9 44.4-32 55.4V392.6c19.1 11.1 32 31.7 32 55.4c0 35.3-28.7 64-64 64c-23.7 0-44.4-12.9-55.4-32H119.4c-11.1 19.1-31.7 32-55.4 32c-35.3 0-64-28.7-64-64c0-23.7 12.9-44.4 32-55.4V119.4zM456.6 96H119.4c-5.6 9.7-13.7 17.8-23.4 23.4V392.6c9.7 5.6 17.8 13.7 23.4 23.4H456.6c5.6-9.7 13.7-17.8 23.4-23.4V119.4c-9.7-5.6-17.8-13.7-23.4-23.4zM128 160c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v96c0 17.7-14.3 32-32 32H160c-17.7 0-32-14.3-32-32V160zM256 320h32c35.3 0 64-28.7 64-64V224h64c17.7 0 32 14.3 32 32v96c0 17.7-14.3 32-32 32H288c-17.7 0-32-14.3-32-32V320z'];
 const ic = k => { const [w, h, d] = ICONS[k]; return `<svg class="i" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg>`; };
@@ -4245,10 +4246,8 @@ const Video = (() => {
     host: el('div', 'vd-player'), frame: el('div', 'vd-frame'),
     async start() {
       const id = curVideo(); if (!id) { toast('Esta música não tem vídeo cadastrado.'); return; }
+      // o vídeo é para estudar a música: não liga o palco (as ferramentas, como editar, continuam à mão)
       this.open = true; this.song = state.sel;
-      // dividir a tela pede a cifra em tela cheia, como no modo palco; ao fechar, volta ao que era antes
-      this.stageBefore = state.stage;
-      if (!state.stage) setStage(true, true);
       this.setMode(this.lastDock || 'split');
       await this.load(id, true); paintBtn();
     },
@@ -4272,10 +4271,7 @@ const Video = (() => {
     },
     close() {
       if (this.yt && this.ready) this.yt.pauseVideo();
-      const leave = this.open && !this.stageBefore;
       this.open = false; this.playing = false; this.setMode(null); paintBtn();
-      // o palco foi ligado pelo vídeo: sai junto (se já estava no palco antes, continua nele)
-      if (leave && state.stage) setStage(false, true);
     },
     setMode(m) {
       if (m === 'split' || m === 'pop') this.lastDock = m;
@@ -4283,7 +4279,7 @@ const Video = (() => {
       const bc = document.body.classList;
       bc.toggle('vd-split', m === 'split'); bc.toggle('vd-pop', m === 'pop'); bc.toggle('vd-audio', m === 'audio'); bc.toggle('vd-open', !!m);
       this.host.dataset.mode = m || 'off';
-      if (m === 'split' && !state.stage) setStage(true, true);
+      paintShow();
       head.querySelector('.vd-title').textContent = curName();
       placeBar();
       if (m === 'pop') { if (popPos.x == null) { this.host.style.left = '24px'; this.host.style.top = 'auto'; this.host.style.bottom = '92px'; } else requestAnimationFrame(() => placePop(popPos.x, popPos.y)); }
@@ -4335,10 +4331,10 @@ const Video = (() => {
     sets.push(c); return c;
   }
   const modeBtns = () => ({
-    dock: vBtn('vcols', 'Dividir a tela com a cifra', () => P.setMode('split'), 'm-dock'),
-    pop: vBtn('pop', 'Abrir em janela flutuante', () => P.setMode('pop'), 'm-pop'),
-    hide: vBtn('eyeX', 'Ocultar a imagem (só os controles)', () => P.setMode('audio'), 'm-hide'),
-    show: vBtn('eye', 'Mostrar a imagem', () => P.setMode(P.lastDock || 'split'), 'm-show'),
+    dock: vBtn('vdock', 'Fixar o vídeo ao lado da cifra', () => P.setMode('split'), 'm-dock'),
+    pop: vBtn('vpip', 'Vídeo em janela flutuante', () => P.setMode('pop'), 'm-pop'),
+    hide: vBtn('audio', 'Só o áudio (ocultar a imagem)', () => P.setMode('audio'), 'm-hide'),
+    show: vBtn('vdock', 'Mostrar o vídeo', () => P.setMode(P.lastDock || 'split'), 'm-show'),
     close: vBtn('x', 'Fechar o vídeo', () => P.close(), 'm-close'),
   });
 
@@ -4382,6 +4378,8 @@ const Video = (() => {
   const bc = controls(); const mb2 = modeBtns();
   const bar = el('div', 'vd-bar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Controles do vídeo');
   bar.append(bc.back, bc.play, bc.fwd, bc.time, bc.seek, bc.volBox, el('span', 'vd-sep'), mb2.hide, mb2.show, mb2.close);
+  // "mostrar o vídeo" volta para o último formato: o ícone é o desse formato
+  function paintShow() { const pip = P.lastDock === 'pop'; mb2.show.innerHTML = ic(pip ? 'vpip' : 'vdock'); }
   function placeBar() {
     const pg = document.querySelector('#pagerHost .pager');
     document.body.classList.toggle('vd-pg', !!pg);
@@ -4415,8 +4413,8 @@ const Video = (() => {
       if (id) P.load(id, P.playing); else { P.close(); toast('Esta música não tem vídeo cadastrado; o vídeo foi fechado.'); }
     }
   }
-  // saiu do palco com a tela dividida: o vídeo continua, em janela flutuante
-  function onStage(on) { if (!on && P.mode === 'split') P.setMode('pop'); }
+  // palco e vídeo são independentes: entrar ou sair do palco não muda o formato do vídeo
+  function onStage() { if (P.open) setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
   function key(e) {
     const k = e.key.toLowerCase();
     if (k === 'y') { const b = document.querySelector('[data-act="video"]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return true; }
