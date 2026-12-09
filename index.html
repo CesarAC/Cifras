@@ -2490,7 +2490,7 @@ function renderAtalhos() {
   const body = el('div', 'ga-b'); const c = el('div', 'ga-c'); body.append(c); pg.append(body);
   const intro = el('section', 'ga-intro');
   const it = el('div'); it.append(el('h2', null, 'Use o app sem tirar as mãos do teclado'), el('p', null, 'Os atalhos valem também para pedais que funcionam como teclado — útil para trocar de música e rolar a cifra durante a apresentação.'));
-  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Ctrl+S e Esc funcionam sempre no formulário. Nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, só valem os atalhos dos botões visíveis (texto e palco).'));
+  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Ctrl+S e Esc funcionam sempre no formulário. Nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, só valem os atalhos dos botões visíveis: texto, vídeo e palco.'));
   intro.append(it, tip); c.append(intro);
   const grid = el('div', 'ga-mas kb-mas'); c.append(grid);
   const g = (title, where, rows) => {
@@ -2501,6 +2501,7 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['V', 'Ver como texto ou em grade'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco']]),
+    g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['Y', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
     g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
