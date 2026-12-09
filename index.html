@@ -667,6 +667,8 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 /* player do vídeo */
 :root{--vdw:min(36vw,620px)}
 body.vd-split .app{padding-right:calc(var(--vdw) + 56px)!important}
+/* com colunas, o vão entre a cifra e o vídeo cabe a aba de colunas (colnav) */
+body.vd-split .app.cols-mode{padding-right:calc(var(--vdw) + 80px)!important}
 /* tela dividida fora do palco: a cifra ocupa a coluna toda (o painel do repertório sai), as ferramentas continuam */
 body.vd-split .app{grid-template-columns:minmax(0,1fr)!important}
 body.vd-split .app>aside.rep,body.vd-split #repToggle{display:none!important}
@@ -3152,8 +3154,12 @@ function applyColOffset(animate) {
     b.addEventListener('click', () => shiftCols(delta));
     // fica centrada na margem entre a borda da tela e a cifra, sem invadir as colunas (com e sem modo palco)
     b.style.top = midY + 'px'; app.append(b);
-    const gut = side === 'l' ? sr.left - ar.left : ar.right - sr.right;
-    b.style[side === 'l' ? 'left' : 'right'] = Math.max(2, Math.floor((gut - b.offsetWidth) / 2)) + 'px';
+    let gut = side === 'l' ? sr.left - ar.left : ar.right - sr.right, edge = 0;
+    // vídeo ao lado: a margem direita é do vídeo; a aba fica no vão entre a cifra e o painel do vídeo
+    const vp = side === 'r' && document.body.classList.contains('vd-split') ? document.querySelector('.vd-player') : null;
+    // vão fixo (80px de margem do .app menos 24px do vídeo): não depende da cifra já ter assentado na nova largura
+    if (vp) { edge = ar.right - vp.getBoundingClientRect().left; gut = 56; }
+    b.style[side === 'l' ? 'left' : 'right'] = Math.max(2, edge + Math.floor((gut - b.offsetWidth) / 2)) + 'px';
   };
   if (colState.off > 0) mk('l', colState.off, -1);
   if (colState.off + colState.n < colState.total) mk('r', colState.off + colState.n + 1, 1);
