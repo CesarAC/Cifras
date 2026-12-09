@@ -449,13 +449,40 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .h-foot .line{height:1px;background:var(--bd2);margin-bottom:18px}
 .h-foot .st{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:var(--fa);font-size:12.5px}
 .h-foot .st [data-store]{display:inline-flex;align-items:center;gap:8px}
-/* entrada com Google (GitHub Pages) */
-.fb-login{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
-.fb-card{width:min(400px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 32px;border-radius:24px;background:var(--panel);border:1px solid var(--bd2);text-align:center}
-.fb-card h1{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:32px;letter-spacing:-.02em}
-.fb-card p{color:var(--mu);line-height:1.5}
-.fb-card .btn{margin-top:6px}
-.fb-card .fb-err{min-height:1.5em;margin:0;color:var(--dan);font-size:13px}
+/* entrada com Google (GitHub Pages): a cifra em destaque à esquerda, a entrada à direita */
+.fb-login{position:fixed;inset:0;z-index:99;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);overflow:auto;background:var(--frame)}
+.fb-hero{position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;background:radial-gradient(1200px 600px at 0% 100%,color-mix(in srgb,var(--lav) 10%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--mint) 8%,transparent),transparent 60%),var(--bg)}
+.fb-brand{display:flex;align-items:center;gap:12px;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.fb-brand i{width:30px;height:30px;border-radius:10px;background:var(--grad)}
+.fb-head h2{margin:0;max-width:12ch;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:clamp(44px,5.4vw,76px);line-height:.98;font-weight:700;letter-spacing:-.04em}
+.fb-head h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .fb-head h2 em{background-image:linear-gradient(90deg,var(--lav),var(--mint))}
+.fb-head p{margin:18px 0 0;max-width:42ch;color:var(--mu);font-size:16px;line-height:1.55}
+.fb-sheet{position:relative;width:min(560px,100%);padding:22px 24px;border-radius:22px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 30px 70px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.fb-sheet .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.fb-sheet .t b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:20px}
+.fb-sheet .t span{color:var(--limeT);font-size:12.5px;font-weight:700}
+.fb-sheet .sec{font-size:12px;font-weight:700;letter-spacing:.06em;margin:12px 0 2px}
+.fb-sheet .cue{color:var(--mu);font-style:italic;font-size:12px;margin-bottom:6px}
+.fb-sheet .row{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;padding:4px 0 4px 10px}
+.fb-sheet .row.now{border-left:3px solid var(--lime);padding-left:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--lime) 14%,transparent),transparent 70%);border-radius:2px}
+.fb-sheet .b{color:var(--fa);font-weight:400}
+.fb-sheet .tag{margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--grad);color:var(--gradTx);font-size:11px;letter-spacing:0}
+.fb-side{display:flex;flex-direction:column;justify-content:center;padding:56px clamp(32px,5vw,72px);background:var(--bg);border-left:1px solid var(--bd2)}
+.fb-side h1{margin:0 0 10px;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:32px;font-weight:700;letter-spacing:-.03em}
+.fb-side .sub{margin:0 0 30px;color:var(--mu);font-size:15px;line-height:1.55}
+.fb-g{width:100%;height:54px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--bd);border-radius:16px;background:var(--panel2);color:var(--tx);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
+.fb-g:hover:not(:disabled){background:var(--btnH);border-color:var(--bdF)}
+.fb-g:disabled{opacity:.6;cursor:progress}
+.fb-g:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.fb-g svg{width:20px;height:20px}
+.fb-err{min-height:1.5em;margin:12px 0 0;color:var(--dan);font-size:13px;line-height:1.45}
+.fb-list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.fb-list li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;color:var(--mu);font-size:13.5px;line-height:1.45}
+.fb-list li b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
+.fb-list .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--panel2)}
+.fb-list .ic svg{width:15px;height:15px;fill:var(--limeT)}
+@media (max-width:860px){.fb-login{grid-template-columns:1fr}.fb-hero{padding:40px 28px}.fb-sheet{transform:none}.fb-side{border-left:0;border-top:1px solid var(--bd2);padding:40px 28px}}
 .h-empty{max-width:460px;color:var(--mu);font-size:14px;line-height:1.6}
 .rep-h .left{display:flex;align-items:center;gap:8px;min-width:0}
 .rep .tab{max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;display:block;line-height:42px}
@@ -2030,11 +2057,10 @@ let fbLoginEl = null;
 function fbLogin(show) {
   if (!show) { if (fbLoginEl) { fbLoginEl.remove(); fbLoginEl = null; } return; }
   if (fbLoginEl) return;
+  // proposta 2: a cifra em destaque à esquerda (decorativa), a entrada à direita
   const w = el('div', 'fb-login'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'fbT');
-  const c = el('div', 'fb-card'); const h = el('h1', null, 'Cifras'); h.id = 'fbT';
-  const p = el('p', null, 'Entre com sua conta Google para ver suas cifras e repertórios em qualquer computador.');
-  const b = el('button', 'btn pri', 'Entrar com Google'); b.type = 'button';
-  const er = el('p', 'fb-err'); er.setAttribute('role', 'alert');
+  w.innerHTML = "<section class=\"fb-hero\" aria-hidden=\"true\"><div class=\"fb-brand\"><i></i>Cifras</div><div class=\"fb-head\"><h2>Sua cifra, em <em>qualquer palco</em>.</h2><p>Escreva em graus, toque em qualquer tom e leve o repertório do culto para todos os seus computadores.</p></div><div class=\"fb-sheet\"><div class=\"t\"><b>Lugar Secreto</b><span>G · 4/4 · ♩ = 68</span></div><div class=\"sec\">VERSO</div><div class=\"cue\">“Tu és tudo o que eu mais quero…”</div><div class=\"row\">G <span class=\"b\">|</span> D/F# <span class=\"b\">|</span> Em <span class=\"b\">|</span> C</div><div class=\"sec\">REFRÃO <span class=\"tag\">2x</span></div><div class=\"cue\">“Quero ir mais fundo…”</div><div class=\"row now\">G <span class=\"b\">|</span> D/F# <span class=\"b\">|</span> C <span class=\"b\">|</span> C <span class=\"b\">‖</span></div></div></section><section class=\"fb-side\"><h1 id=\"fbT\">Entre na sua conta</h1><p class=\"sub\">Use sua conta Google. Suas músicas ficam salvas nela e aparecem iguais em qualquer computador.</p><button class=\"fb-g\" type=\"button\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"#EA4335\" d=\"M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z\"/><path fill=\"#4285F4\" d=\"M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z\"/><path fill=\"#FBBC05\" d=\"M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z\"/><path fill=\"#34A853\" d=\"M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z\"/></svg><span>Continuar com Google</span></button><p class=\"fb-err\" role=\"alert\"></p><ul class=\"fb-list\"><li><span class=\"ic\"><svg viewBox=\"0 0 512 512\"><path d=\"M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H352c-17.7 0-32 14.3-32 32s14.3 32 32 32H463.5c17.7 0 32-14.3 32-32V80c0-17.7-14.3-32-32-32s-32 14.3-32 32v35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1V432c0 17.7 14.3 32 32 32s32-14.3 32-32V396.9l17.6 17.5 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352H160c17.7 0 32-14.3 32-32s-14.3-32-32-32H48.4c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z\"/></svg></span><div><b>Sempre sincronizado</b>Editou no notebook, já aparece no computador da igreja.</div></li><li><span class=\"ic\"><svg viewBox=\"0 0 640 512\"><path d=\"M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z\"/></svg></span><div><b>Funciona sem internet</b>A cifra abre mesmo com o Wi-Fi instável.</div></li><li><span class=\"ic\"><svg viewBox=\"0 0 448 512\"><path d=\"M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z\"/></svg></span><div><b>Só você vê</b>Cada conta acessa apenas as próprias músicas.</div></li></ul></section>";
+  const b = w.querySelector('.fb-g'), er = w.querySelector('.fb-err');
   b.addEventListener('click', async () => {
     b.disabled = true; er.textContent = '';
     try { await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider()); }
@@ -2045,7 +2071,7 @@ function fbLogin(show) {
     }
     b.disabled = false;
   });
-  c.append(h, p, b, er); w.append(c); document.body.append(w); fbLoginEl = w; b.focus();
+  document.body.append(w); fbLoginEl = w; b.focus();
 }
 // botão de conta no menu lateral: mostra quem está conectado e permite sair
 function fbAccount(user) {
