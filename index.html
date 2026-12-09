@@ -236,7 +236,6 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .sugg summary:hover{color:var(--tx)}
 .sugg .opt{font-weight:500;color:var(--fa)}
 .sugg .notes{margin-top:10px;color:var(--mu);font-size:12.5px}
-.okpill{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:color-mix(in srgb,var(--lime) 16%,transparent);color:var(--mintT)}
 @media (prefers-reduced-motion:reduce){.sugg summary::before{transition:none}}
 .banner h3{font-size:13px;font-weight:650;color:var(--tx);margin-bottom:8px}
 .iss{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px}
@@ -1034,9 +1033,20 @@ body.stage .s-rep{display:none}
 .ms-chips{display:flex;flex-wrap:wrap;gap:6px}
 /* no editor: espaço fixo para duas linhas de seções (o rascunho encolhe antes); mais que isso rola */
 .modal.edm .ms{flex:none;margin-top:8px}
-.modal.edm .ms-chips{min-height:30px;max-height:68px;overflow-y:auto;align-content:flex-start;padding:1px 2px 1px 0;scrollbar-width:thin}
-.ms-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;border:1px dashed var(--bd);background:transparent;color:var(--mu);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
-.ms-chip .mp-sw{width:8px;height:8px;border-radius:50%;opacity:.55}
+.modal.edm .ms-chips{min-height:30px;align-content:flex-start;padding:1px 2px 1px 0}
+.ms-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--tx) 38%,transparent);background:transparent;color:var(--mu);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.ms-chip svg{font-size:10px}
+/* nome da seção na dica, como nos demais botões */
+.ms-chip .ntip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--tipBg);color:var(--tipTx);font-size:12.5px;font-weight:550;padding:6px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:30;box-shadow:var(--shadow)}
+.ms-chip:hover .ntip,.ms-chip:focus-visible .ntip{opacity:1}
+.ms.mfold .ms-chips,.fdraft.dfold>.editor,.fdraft.dfold>.hint{display:none}
+.fgrid .ms>.ed-fold .sum{visibility:visible}
+/* campos da tela de edição mais baixos, sem rótulo; mais respiro entre dados, rascunho e seções do mapa */
+.modal.edm .fgrid .in{height:36px;border-radius:8px}
+.modal.edm .fgrid{row-gap:12px}
+.modal.edm .fdraft{margin-top:22px}
+.modal.edm .ms{margin-top:22px}
+.modal.edm .fgrid .fld{gap:6px}
 .ms-chip:hover{border-style:solid;color:var(--tx)}
 .ms-chip.on{border:1px solid transparent;background:color-mix(in srgb,var(--fc) 22%,transparent);color:var(--tx)}
 .ms-chip.on svg{font-size:10.5px;color:var(--fc)}
@@ -4631,37 +4641,37 @@ function openEditor(id, gotoLine, presetDraft) {
   const grid = el('div', 'ed-grid');
   const form = el('div', 'fgrid');
   // nome
-  const fName = el('label', 'fld'); fName.append(document.createTextNode('Nome da música'));
-  const iName = el('input', 'in'); iName.autocomplete = 'off'; iName.placeholder = 'Ex.: Todos os dias'; iName.value = b.name; fName.append(iName);
+  const fName = el('label', 'fld');
+  const iName = el('input', 'in'); iName.autocomplete = 'off'; iName.placeholder = 'Nome da música'; iName.setAttribute('aria-label', 'Nome da música'); iName.value = b.name; fName.append(iName);
   // tom (combobox)
-  const fSinger = el('label', 'fld'); fSinger.append(document.createTextNode('Cantor'));
-  const iSinger = el('input', 'in'); iSinger.autocomplete = 'off'; iSinger.maxLength = 120; iSinger.placeholder = 'Ex.: Aline Barros'; iSinger.value = b.singer; fSinger.append(iSinger);
-  const fKey = el('div', 'fld'); const lk = el('label', null, 'Tom'); lk.htmlFor = 'fKey'; fKey.append(lk);
+  const fSinger = el('label', 'fld');
+  const iSinger = el('input', 'in'); iSinger.autocomplete = 'off'; iSinger.maxLength = 120; iSinger.placeholder = 'Cantor'; iSinger.setAttribute('aria-label', 'Cantor'); iSinger.value = b.singer; fSinger.append(iSinger);
+  const fKey = el('div', 'fld');
   const combo = el('div', 'combo');
-  const iKey = el('input', 'in'); iKey.id = 'fKey'; iKey.autocomplete = 'off'; iKey.placeholder = 'C, Bb, F#m'; iKey.maxLength = 4; iKey.value = b.key;
+  const iKey = el('input', 'in'); iKey.id = 'fKey'; iKey.autocomplete = 'off'; iKey.placeholder = 'Tom'; iKey.setAttribute('aria-label', 'Tom'); iKey.maxLength = 4; iKey.value = b.key;
   iKey.setAttribute('role', 'combobox'); iKey.setAttribute('aria-autocomplete', 'list'); iKey.setAttribute('aria-expanded', 'false'); iKey.setAttribute('aria-controls', 'keyList');
   const cb = el('button', 'cb'); cb.type = 'button'; cb.tabIndex = -1; cb.setAttribute('aria-label', 'Abrir lista de tons'); cb.innerHTML = ic('chev');
   const lb = el('ul', 'lb hide'); lb.id = 'keyList'; lb.setAttribute('role', 'listbox'); lb.setAttribute('aria-label', 'Tons');
   combo.append(iKey, cb, lb); fKey.append(combo);
   // bpm
-  const fBpm = el('label', 'fld'); fBpm.append(document.createTextNode('Tempo'));
-  const iBpm = el('input', 'in'); iBpm.inputMode = 'decimal'; iBpm.autocomplete = 'off'; iBpm.placeholder = 'Ex.: 120'; iBpm.value = b.bpm; fBpm.append(iBpm);
+  const fBpm = el('label', 'fld');
+  const iBpm = el('input', 'in'); iBpm.inputMode = 'decimal'; iBpm.autocomplete = 'off'; iBpm.placeholder = 'Tempo'; iBpm.setAttribute('aria-label', 'Tempo (bpm)'); iBpm.value = b.bpm; fBpm.append(iBpm);
   // compasso
   // compasso: lista com todas as fórmulas que o motor aceita (4/4 é o padrão das músicas novas)
-  const fMeter = el('label', 'fld'); fMeter.append(document.createTextNode('Compasso'));
-  const sMeter = el('select', 'in');
-  if (!['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'].includes(b.meter)) { const o0 = el('option', null, 'Escolha o compasso'); o0.value = ''; o0.disabled = true; sMeter.append(o0); }
+  const fMeter = el('label', 'fld');
+  const sMeter = el('select', 'in'); sMeter.setAttribute('aria-label', 'Compasso');
+  if (!['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'].includes(b.meter)) { const o0 = el('option', null, 'Compasso'); o0.value = ''; o0.disabled = true; sMeter.append(o0); }
   ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'].forEach(v => { const o = el('option', null, v); o.value = v; sMeter.append(o); });
   sMeter.value = b.meter || '';
   sMeter.addEventListener('change', () => { b.meter = sMeter.value; upd(); }); ddSelect(sMeter);
   fMeter.append(sMeter);
   // vídeo da música: link do YouTube
-  const fVid = el('div', 'fld full fvid'); const lv = el('label', null, 'Vídeo da música'); lv.htmlFor = 'fVid';
+  const fVid = el('div', 'fld full fvid');
   const vRow = el('div', 'vrow'); const vYt = el('span', 'yt'); vYt.innerHTML = ic('youtube');
-  const iVid = el('input', 'in'); iVid.id = 'fVid'; iVid.autocomplete = 'off'; iVid.spellcheck = false; iVid.maxLength = 300; iVid.placeholder = 'Cole o link do YouTube (opcional)'; iVid.value = b.video;
+  const iVid = el('input', 'in'); iVid.id = 'fVid'; iVid.autocomplete = 'off'; iVid.spellcheck = false; iVid.maxLength = 300; iVid.placeholder = 'Cole o link do YouTube (opcional)'; iVid.setAttribute('aria-label', 'Vídeo da música'); iVid.value = b.video;
   vRow.append(vYt, iVid);
   const vSt = el('span', 'hint vst');
-  fVid.append(lv, vRow, vSt);
+  fVid.append(vRow, vSt);
   // dados da música (nome, cantor, tom, tempo, compasso e vídeo) recolhem juntos para sobrar espaço ao rascunho;
   // a escolha fica guardada neste aparelho; música nova começa sempre aberta
   const LS_FFOLD = 'cifras_edfold_v1';
@@ -4690,11 +4700,22 @@ function openEditor(id, gotoLine, presetDraft) {
   vidStatus();
   // rascunho
   const fDraft = el('div', 'fld full fdraft');
-  const ld = el('label', null, 'Rascunho'); ld.htmlFor = 'fDraft'; fDraft.append(ld);
+  // rascunho e seções do mapa também recolhem (a escolha fica guardada neste aparelho)
+  const LS_DFOLD = 'cifras_draftfold_v1', LS_MFOLD = 'cifras_msfold_v1';
+  const foldBtn = (label, isOn, apply, key) => {
+    const bt = el('button', 'ed-fold'); bt.type = 'button'; bt.innerHTML = ic('chev'); bt.append(el('span', 'vl', label));
+    const set = (on, keep) => { apply(on); bt.setAttribute('aria-expanded', String(!on)); bt.title = (on ? 'Mostrar ' : 'Recolher ') + label.toLowerCase(); if (!keep) lsSet(key, on); setTimeout(() => window.dispatchEvent(new Event('resize')), 0); };
+    bt.addEventListener('click', () => set(!isOn())); set(lsGet(key) === true, true); return bt;
+  };
+  const dTog = foldBtn('Rascunho', () => fDraft.classList.contains('dfold'), on => fDraft.classList.toggle('dfold', on), LS_DFOLD);
+  fDraft.append(dTog);
   const edw = el('div', 'editor'); const gut = el('pre', 'gut'); gut.setAttribute('aria-hidden', 'true');
-  const ta = el('textarea'); ta.id = 'fDraft'; ta.spellcheck = false; ta.wrap = 'off'; ta.value = b.draft; ta.placeholder = 'intro 2x\n1 5/7 6m 4\n\nverso\ndeixa da letra...\n1 1-5/7 6m 4';
+  const ta = el('textarea'); ta.id = 'fDraft'; ta.setAttribute('aria-label', 'Rascunho'); ta.spellcheck = false; ta.wrap = 'off'; ta.value = b.draft; ta.placeholder = 'intro 2x\n1 5/7 6m 4\n\nverso\ndeixa da letra...\n1 1-5/7 6m 4';
   // seções do mapa logo abaixo do rascunho: coloridas quando já citadas; um clique insere a seção
   const msBox = el('div', 'ms');
+  const msTog = foldBtn('Seções do mapa', () => msBox.classList.contains('mfold'), on => msBox.classList.toggle('mfold', on), LS_MFOLD);
+  const msSum = el('span', 'sum');
+  msTog.append(msSum);
   edw.append(gut, ta); fDraft.append(edw, el('span', 'hint', 'Linha em branco separa seções. Use “Mostrar sintaxe” para consultar a notação.'), msBox);
   form.append(fTog, fName, fSinger, fKey, fBpm, fMeter, fVid, fDraft);
   setFold(!!s && lsGet(LS_FFOLD) === true, true);
@@ -4710,7 +4731,7 @@ function openEditor(id, gotoLine, presetDraft) {
   });
   grid.append(form, prev, syn); d.mb.append(grid);
   const synT = el('button', 'btn sm ghost syn-t'); synT.type = 'button';
-  const setSyn = on => { d.m.classList.toggle('showsyn', on); synT.textContent = on ? 'Mostrar pré-visualização' : 'Mostrar sintaxe'; synT.setAttribute('aria-pressed', String(on)); };
+  const setSyn = on => { d.m.classList.toggle('showsyn', on); synT.innerHTML = ic(on ? 'fileO' : 'book'); synT.append(document.createTextNode(on ? 'Mostrar pré-visualização' : 'Mostrar sintaxe')); synT.setAttribute('aria-pressed', String(on)); };
   setSyn(false);
   synT.addEventListener('click', () => setSyn(!d.m.classList.contains('showsyn')));
   d.h.after(synT);
@@ -4750,16 +4771,15 @@ function openEditor(id, gotoLine, presetDraft) {
     const m = b.map; if (!m || !Array.isArray(m.families) || !m.families.length) return;
     let ks; try { ks = new Set(Cifra.parseDraft(b.draft).items.filter(x => x.type === 'sec').map(x => x.key)); } catch (e) { ks = new Set(); }
     const on = f => ks.has(Cifra.secKey(f.name));
-    const h = el('div', 'ms-h'); h.append(el('span', null, 'Seções do mapa'), el('span', 'c', `${m.families.filter(on).length} de ${m.families.length} no rascunho · clique para inserir`));
+    msSum.textContent = `${m.families.filter(on).length} de ${m.families.length} no rascunho · clique para inserir`;
     const chips = el('div', 'ms-chips');
     m.families.forEach(f => {
       const ok = on(f); const c = el('button', 'ms-chip' + (ok ? ' on' : '')); c.type = 'button'; c.style.setProperty('--fc', Mapa.famColor(f));
-      c.title = (ok ? 'Já está no rascunho' : 'Inserir no rascunho') + ` · deixa: “${f.cue}...”`;
-      if (ok) c.innerHTML = ic('check'); else c.append(el('span', 'mp-sw'));
-      c.append(document.createTextNode(f.name));
+      c.setAttribute('aria-label', f.name + (ok ? ' · já está no rascunho' : ' · inserir no rascunho') + ` · deixa: “${f.cue}...”`);
+      c.innerHTML = ic(ok ? 'check' : 'x'); c.append(el('span', 'ntip', f.name));
       c.addEventListener('click', () => insertSection(f.name)); chips.append(c);
     });
-    msBox.append(h, chips);
+    msBox.append(msTog, chips);
   }
   // rodapé: excluir mora aqui (saiu da tela de leitura)
   const f = el('div', 'mf'); const st = el('span', 'left');
@@ -4865,7 +4885,6 @@ function openEditor(id, gotoLine, presetDraft) {
     if (b.singer && b.singer.trim()) prev.append(el('div', 'p-singer', Cifra.titleCase(b.singer)));
     prev.append(el('div', 'p-meta', metaStr(b)));
     const ch = el('div', 'chart'); renderChart(ch, r); prev.append(ch);
-    prev.querySelector('.lbl').append(el('span', 'okpill', 'Pronta para salvar'));
     if (r.notes.length) prev.append(notesBanner(r.notes));
     prev.scrollTop = keep; follow(true); applyBlink();
   }
