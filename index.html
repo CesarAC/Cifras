@@ -2014,10 +2014,10 @@ const phEyebrow = (icn, txt) => { const e = el('span', 'ph-e'); e.innerHTML = ic
 const kbHint = (b, k, aria) => { b.setAttribute('aria-keyshortcuts', aria || k); const t = b.querySelector('.ntip'); if (t) t.append(el('kbd', 'ntk', k)); else b.title = (b.getAttribute('aria-label') || '') + ` (${k})`; return b; };
 // depois de um atalho, o foco não volta para o botão (sem contorno de seleção na tela)
 let kbQuiet = 0; const mayRefocus = () => Date.now() > kbQuiet;
-/* piano: amostras do Salamander Grand Piano (Alexander Holm, licença CC BY 3.0), baixadas só quando o som é pedido.
+/* piano: amostras do Salamander Grand Piano (Alexander Holm, licença CC BY 3.0), guardadas no próprio site (audio/piano) e baixadas só quando o som é pedido.
    Sem acesso a elas, toca um piano sintetizado no próprio navegador. Cada som dura 4s e termina em fade out. */
 const Piano = (() => {
-  const BASE = 'https://tonejs.github.io/audio/salamander/', DUR = 4;
+  const BASES = ['https://cesarac.github.io/Cifras/audio/piano/', 'https://tonejs.github.io/audio/salamander/'], DUR = 4; // a 2ª é reserva
   const SAMP = [27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84]; // D#1 a C6, de terça menor em terça menor
   const NM = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
   let ac = null, out = null, loading = null, ready = false; const buf = {};
@@ -2028,8 +2028,8 @@ const Piano = (() => {
   function load() {
     if (loading) return loading;
     const a = ctx(); if (!a || !window.fetch) return Promise.resolve(false);
-    loading = Promise.all(SAMP.map(m => fetch(BASE + NM[m % 12] + (Math.floor(m / 12) - 1) + '.mp3')
-      .then(rs => { if (!rs.ok) throw new Error(rs.status); return rs.arrayBuffer(); })
+    const get = (file, i = 0) => fetch(BASES[i] + file).then(rs => { if (!rs.ok) throw new Error(rs.status); return rs.arrayBuffer(); }).catch(e => { if (i + 1 < BASES.length) return get(file, i + 1); throw e; });
+    loading = Promise.all(SAMP.map(m => get(NM[m % 12] + (Math.floor(m / 12) - 1) + '.mp3')
       .then(ab => new Promise((res, rej) => a.decodeAudioData(ab, res, rej)))
       .then(b => { buf[m] = b; }).catch(() => {})))
       .then(() => (ready = Object.keys(buf).length === SAMP.length));
