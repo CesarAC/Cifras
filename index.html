@@ -4773,7 +4773,7 @@ function openEditor(id, gotoLine, presetDraft) {
   // teclado: duas oitavas (C3 a B4) abaixo da prévia; escala vem do tom da música, mas dá para trocar
   const LS_PNO = 'cifras_piano_v1';
   const pnoS = Object.assign({ on: false, notes: true, degs: false, h: 0 }, lsGet(LS_PNO) || {});
-  const pnoSave = () => lsSet(LS_PNO, pnoS);
+  const pnoSave = () => lsSet(LS_PNO, { notes: pnoS.notes, degs: pnoS.degs, h: pnoS.h });
   const pcol = el('div', 'pcol'), pSplit = el('div', 'pno-split'), pno = el('div', 'pno');
   pSplit.title = 'Arraste para ajustar a divisão'; pSplit.setAttribute('aria-hidden', 'true');
   const pSide = el('div', 'pno-side'), pMain = el('div', 'pno-main');
@@ -4850,7 +4850,7 @@ function openEditor(id, gotoLine, presetDraft) {
   updMapT(); d.h.after(mapT);
   const pnoT = el('button', 'btn sm ghost pno-t'); pnoT.type = 'button';
   const setPno = (on, keep) => { pnoS.on = on; pcol.classList.toggle('pnon', on); pnoT.innerHTML = ic('piano'); pnoT.append(document.createTextNode(on ? 'Ocultar teclado' : 'Exibir teclado')); pnoT.setAttribute('aria-pressed', String(on)); if (!keep) pnoSave(); if (on) { setSyn(false); if (pnoS.h) requestAnimationFrame(() => { pnoS.h = pSetH(pnoS.h); }); } };
-  setPno(!!pnoS.on, true);
+  setPno(false, true); // sempre começa oculto; só altura, notas e graus ficam guardados
   pnoT.addEventListener('click', () => setPno(!pnoS.on));
   d.h.after(pnoT);
   const mapV = el('div', 'mapv'); d.mb.append(mapV);
