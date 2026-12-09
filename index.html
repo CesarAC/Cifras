@@ -449,6 +449,13 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .h-foot .line{height:1px;background:var(--bd2);margin-bottom:18px}
 .h-foot .st{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:var(--fa);font-size:12.5px}
 .h-foot .st [data-store]{display:inline-flex;align-items:center;gap:8px}
+/* entrada com Google (GitHub Pages) */
+.fb-login{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.fb-card{width:min(400px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 32px;border-radius:24px;background:var(--panel);border:1px solid var(--bd2);text-align:center}
+.fb-card h1{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:32px;letter-spacing:-.02em}
+.fb-card p{color:var(--mu);line-height:1.5}
+.fb-card .btn{margin-top:6px}
+.fb-card .fb-err{min-height:1.5em;margin:0;color:var(--dan);font-size:13px}
 .h-empty{max-width:460px;color:var(--mu);font-size:14px;line-height:1.6}
 .rep-h .left{display:flex;align-items:center;gap:8px;min-width:0}
 .rep .tab{max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;display:block;line-height:42px}
@@ -1876,6 +1883,7 @@ ICONS.audio = [512, 512, 'M256 80C149.9 80 62.4 159.4 49.6 262c9.4-3.8 19.6-6 30
 ICONS.vpip = [512, 512, 'M448 32c35.3 0 64 28.7 64 64l0 112-64 0 0-112-384 0 0 320 144 0 0 64-144 0-6.5-.3c-30.1-3.1-54.1-27-57.1-57.1L0 416 0 96C0 62.9 25.2 35.6 57.5 32.3L64 32 448 32zm16 224c26.5 0 48 21.5 48 48l0 128c0 26.5-21.5 48-48 48l-160 0c-26.5 0-48-21.5-48-48l0-128c0-26.5 21.5-48 48-48l160 0z']; // FA picture-in-picture
 ICONS.vdock = [512, 512, 'M64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96C0 60.7 28.7 32 64 32zM56 88V424H288V88H56z'];
 ICONS.fwd = [512, 512, 'M463.5 224H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5z'];
+ICONS.logout = [512, 512, 'M505 273c9.4-9.4 9.4-24.6 0-33.9L377 111c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l87 87L184 232c-13.3 0-24 10.7-24 24s10.7 24 24 24l246.1 0-87 87c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0L505 273zM168 80c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 32C39.4 32 0 71.4 0 120L0 392c0 48.6 39.4 88 88 88l80 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-80 0c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l80 0z'];
 ICONS.merge = [576, 512, 'M32 119.4C12.9 108.4 0 87.7 0 64C0 28.7 28.7 0 64 0c23.7 0 44.4 12.9 55.4 32H456.6C467.6 12.9 488.3 0 512 0c35.3 0 64 28.7 64 64c0 23.7-12.9 44.4-32 55.4V392.6c19.1 11.1 32 31.7 32 55.4c0 35.3-28.7 64-64 64c-23.7 0-44.4-12.9-55.4-32H119.4c-11.1 19.1-31.7 32-55.4 32c-35.3 0-64-28.7-64-64c0-23.7 12.9-44.4 32-55.4V119.4zM456.6 96H119.4c-5.6 9.7-13.7 17.8-23.4 23.4V392.6c9.7 5.6 17.8 13.7 23.4 23.4H456.6c5.6-9.7 13.7-17.8 23.4-23.4V119.4c-9.7-5.6-17.8-13.7-23.4-23.4zM128 160c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v96c0 17.7-14.3 32-32 32H160c-17.7 0-32-14.3-32-32V160zM256 320h32c35.3 0 64-28.7 64-64V224h64c17.7 0 32 14.3 32 32v96c0 17.7-14.3 32-32 32H288c-17.7 0-32-14.3-32-32V320z'];
 const ic = k => { const [w, h, d] = ICONS[k]; return `<svg class="i" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg>`; };
 document.querySelectorAll('.rep-h .ib, .addrow').forEach(b => { b.innerHTML = b.innerHTML.replace(/ICON:(\w+)/g, (_, k) => ic(k)); });
@@ -1955,8 +1963,18 @@ function useLocal() {
   ingest(Object.entries(saved || {})); setStore(); route();
 }
 const persistLocal = () => lsSet(LS_SONGS, Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps)));
+// ouve a coleção (claude.ai ou Firebase: as duas têm a mesma forma) e devolve a função de parar
+function listenCol() {
+  const timer = setTimeout(() => { store.stale = true; setStore(); }, 10000);
+  return store.col.onSnapshot(snap => {
+    ingest(snap.docs.map(d => [d.id, d.data()]));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); store.stale = false; }
+    setStore(); if (!state.dragging) route();
+  }, err => { clearTimeout(timer); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
+}
 async function initStore() {
   setStore();
+  if (useFirebase()) return initFirebase();
   const cl = window.claude;
   if (!cl || typeof cl.use !== 'function') return useLocal();
   try {
@@ -1964,13 +1982,82 @@ async function initStore() {
     const uid = user ? await user.id() : null;
     if (!db || !uid) return useLocal();
     store.col = db.collection('data/users/' + uid); store.mode = 'db'; setStore();
-    const timer = setTimeout(() => { store.stale = true; setStore(); }, 10000);
-    store.col.onSnapshot(snap => {
-      ingest(snap.docs.map(d => [d.id, d.data()]));
-      if (!snap.metadata.fromCache) { clearTimeout(timer); store.stale = false; }
-      setStore(); if (!state.dragging) route();
-    }, err => { clearTimeout(timer); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
+    listenCol();
   } catch (e) { useLocal(); }
+}
+/* ---------------- Firebase (GitHub Pages): login Google e dados no Firestore ---------------- */
+// a configuração do app web do Firebase não é segredo: quem protege os dados são as regras (firestore.rules)
+const FB_CFG = { apiKey: 'AIzaSyBsv5zEEVtgnvD9bBdocK7Iia2c6D428I0', authDomain: 'cifras-f06f3.firebaseapp.com', projectId: 'cifras-f06f3', storageBucket: 'cifras-f06f3.firebasestorage.app', messagingSenderId: '1080020576922', appId: '1:1080020576922:web:d78e8973a84499aa544d23' };
+const FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+// no claude.ai os dados ficam na conta do Claude; no Pages (ou com ?fb na URL, para testar), no Firebase
+const useFirebase = () => !window.claude && (location.hostname === 'cesarac.github.io' || new URLSearchParams(location.search).has('fb'));
+const fb = { A: null, F: null, auth: null, db: null, stop: null, uid: null };
+async function initFirebase() {
+  try {
+    const [{ initializeApp }, A, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(FB_SDK + f)));
+    const app = initializeApp(FB_CFG);
+    fb.A = A; fb.F = F; fb.auth = A.getAuth(app); fb.auth.languageCode = 'pt';
+    // cache no navegador: abre rápido e funciona sem internet (as alterações sobem quando a conexão volta)
+    try { fb.db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+    catch (e) { fb.db = F.initializeFirestore(app, { ignoreUndefinedProperties: true }); }
+    A.onAuthStateChanged(fb.auth, user => user ? fbStart(user) : fbSignedOut());
+  } catch (e) {
+    store.mode = 'local'; useLocal();
+    toast('Não foi possível conectar ao Firebase; usando os dados deste navegador.');
+  }
+}
+function fbStart(user) {
+  if (fb.uid === user.uid) return;
+  if (fb.stop) fb.stop();
+  fb.uid = user.uid; fbLogin(false);
+  const F = fb.F, cref = F.collection(fb.db, 'users', user.uid, 'docs');
+  // mesma forma da coleção do claude.ai: o resto do app não muda
+  store.col = {
+    onSnapshot: (ok, bad) => F.onSnapshot(cref, { includeMetadataChanges: true }, ok, bad),
+    doc: id => { const r = F.doc(cref, id); return { set: d => F.setDoc(r, d), update: p => F.updateDoc(r, p), delete: () => F.deleteDoc(r) }; },
+  };
+  store.mode = 'db'; store.stale = false; setStore();
+  fb.stop = listenCol();
+  fbAccount(user);
+}
+function fbSignedOut() {
+  if (fb.stop) { fb.stop(); fb.stop = null; }
+  fb.uid = null; store.col = null; store.mode = 'loading'; ingest([]); setStore(); route();
+  fbAccount(null); fbLogin(true);
+}
+// tela de entrada: cobre o app até a pessoa entrar
+let fbLoginEl = null;
+function fbLogin(show) {
+  if (!show) { if (fbLoginEl) { fbLoginEl.remove(); fbLoginEl = null; } return; }
+  if (fbLoginEl) return;
+  const w = el('div', 'fb-login'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'fbT');
+  const c = el('div', 'fb-card'); const h = el('h1', null, 'Cifras'); h.id = 'fbT';
+  const p = el('p', null, 'Entre com sua conta Google para ver suas cifras e repertórios em qualquer computador.');
+  const b = el('button', 'btn pri', 'Entrar com Google'); b.type = 'button';
+  const er = el('p', 'fb-err'); er.setAttribute('role', 'alert');
+  b.addEventListener('click', async () => {
+    b.disabled = true; er.textContent = '';
+    try { await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider()); }
+    catch (e) {
+      const c = e && e.code || '';
+      er.textContent = c === 'auth/popup-blocked' ? 'O navegador bloqueou a janela de login. Permita popups para este site e tente de novo.'
+        : c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? '' : 'Não foi possível entrar (' + (c || 'erro') + ').';
+    }
+    b.disabled = false;
+  });
+  c.append(h, p, b, er); w.append(c); document.body.append(w); fbLoginEl = w; b.focus();
+}
+// botão de conta no menu lateral: mostra quem está conectado e permite sair
+function fbAccount(user) {
+  let b = $('#bAccount');
+  if (!user) { if (b) b.remove(); return; }
+  if (!b) {
+    b = el('button', 'navi navx2'); b.id = 'bAccount'; b.type = 'button';
+    b.innerHTML = '<span class="o">' + ic('logout') + '</span>'; b.append(el('span', 'ntip'));
+    b.addEventListener('click', () => confirmDlg('Sair da conta?', 'Você vai sair de ' + (fb.auth.currentUser && fb.auth.currentUser.email || 'sua conta Google') + ' neste navegador. Suas cifras continuam salvas na conta.', 'Sair', () => fb.A.signOut(fb.auth)));
+    $('#rail').append(b);
+  }
+  const lbl = 'Sair da conta · ' + (user.email || 'Google'); b.setAttribute('aria-label', lbl); b.querySelector('.ntip').textContent = lbl;
 }
 async function putDoc(id, data) {
   if (store.mode === 'db') await store.col.doc(id).set(data);
