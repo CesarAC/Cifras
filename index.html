@@ -967,16 +967,9 @@ body.stage .s-rep{display:none}
 .mp-paste{flex:1 1 auto;min-height:0;display:flex}
 .mp-paste textarea{flex:1 1 auto;min-height:220px;resize:none;background:transparent;border:0;padding:4px 0;color:var(--tx);font:inherit;font-size:15px;line-height:24px;outline:0}
 .mp-paste textarea::placeholder{color:var(--fa)}
-.mp-proc{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 8px;min-height:220px;max-width:420px}
-.mp-proc h3{font-size:15px;font-weight:600}
-.mp-proc .stp{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--fa);transition:color .2s}
-.mp-proc .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid color-mix(in srgb,var(--tx) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:9px}
-.mp-proc .stp.on{color:var(--tx)}
-.mp-proc .stp.on .dot{border-top-color:var(--lime);animation:mpspin .7s linear infinite}
-.mp-proc .stp.ok{color:var(--mu)}
-.mp-proc .stp.ok .dot{border-color:transparent;background:color-mix(in srgb,var(--lime) 20%,transparent);color:var(--limeT)}
-@keyframes mpspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.mp-proc .stp.on .dot{animation:none;border-color:var(--lime)}}
+/* montando o mapa: só a logo de carregamento, centralizada (o processo é rápido demais para texto) */
+.mp-proc{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:24px 8px;min-height:220px}
+.mp-proc .ldm{width:48px;height:48px}
 .mp{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
 @media (max-width:960px){.mp{grid-template-columns:1fr}.mp-rail{display:none}}
 .mp-doc{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--bd2);border-radius:20px;padding:20px 24px 28px;display:flex;flex-direction:column}
@@ -4243,20 +4236,14 @@ const Mapa = (() => {
   }
   function reviewChip(text) { const b = el('span', 'rv', 'Revisar'); b.title = text; b.tabIndex = 0; b.setAttribute('aria-label', 'Revisar: ' + text); return b; }
   function btn(label, fn, cls) { const b = el('button', 'btn sm' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  // etapas visíveis enquanto o mapa é montado; a análise roda na primeira
+  // enquanto o mapa é montado, só a logo de carregamento (o texto fica para o leitor de tela)
   function runMapping(host, lyrics, opts, done) {
     host.textContent = '';
-    const box = el('div', 'mp-proc'); box.setAttribute('role', 'status'); box.append(el('h3', null, 'Montando o mapa da música'));
-    const steps = ['Separando as estrofes', 'Comparando as repetições', 'Nomeando as seções'].map(t => { const r = el('div', 'stp'); r.append(el('span', 'dot'), el('span', null, t)); box.append(r); return r; });
+    const box = el('div', 'mp-proc'), w = el('span', 'ldw'), m = el('span', 'ldm');
+    box.setAttribute('role', 'status'); w.setAttribute('aria-hidden', 'true');
+    m.append(el('i'), el('i'), el('i')); w.append(m); box.append(w, el('span', 'sr', 'Montando o mapa da música'));
     host.append(box);
-    let k = 0, res = null;
-    const tick = () => {
-      if (!box.isConnected) return;
-      steps.forEach((r, j) => { r.classList.toggle('on', j === k); r.classList.toggle('ok', j < k); r.querySelector('.dot').innerHTML = j < k ? ic('check') : ''; });
-      if (k === 0) res = analyze(lyrics, opts);
-      if (k < steps.length) { k++; setTimeout(tick, 260); } else setTimeout(() => box.isConnected && done(res), 160);
-    };
-    tick();
+    setTimeout(() => { if (!box.isConnected) return; const res = analyze(lyrics, opts); setTimeout(() => box.isConnected && done(res), 850); }, 30);
   }
 
   /* tela de mapear: a própria letra vira o mapa, com o nome de cada trecho na margem */
