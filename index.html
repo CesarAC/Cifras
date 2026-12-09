@@ -64,8 +64,12 @@ body.pg-rep .app>main{overflow:hidden;display:flex;flex-direction:column}
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-size:14px;font-weight:550;background:var(--panel2);color:var(--tx);white-space:nowrap}
 .btn:hover{background:var(--btnH)}
-.btn.pri{background:var(--grad);color:var(--gradTx);box-shadow:none}
-.btn.pri:hover{filter:brightness(1.05)}
+/* botão principal em degradê: ao passar o mouse o degradê desliza, o botão sobe e ganha um brilho; ao clicar, afunda */
+.btn.pri{background:linear-gradient(90deg,#D6C7FA 0%,#C7F1E2 22%,#EEDAC8 37%,#F6A994 50%,#EEDAC8 63%,#C7F1E2 78%,#D6C7FA 100%) 0 0/200% 100%;color:var(--gradTx);box-shadow:none;transition:background-position .45s cubic-bezier(.2,.8,.2,1),transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .15s}
+.btn.pri:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px);box-shadow:0 10px 24px -6px rgba(214,199,250,.55),0 4px 14px -6px rgba(246,169,148,.5)}
+.btn.pri:active:not(:disabled){transform:translateY(0) scale(.97);box-shadow:0 3px 10px -4px rgba(214,199,250,.45);filter:brightness(.94);transition-duration:.06s}
+.btn.pri:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn.pri{transition:none}.btn.pri:hover:not(:disabled),.btn.pri:active:not(:disabled){transform:none}}
 .btn.ghost{background:transparent;color:var(--mu)}.btn.ghost:hover{background:var(--hover);color:var(--tx)}
 .btn.dan{background:color-mix(in srgb,var(--dan) 85%,#000);color:#fff}
 .btn.sm{height:34px;padding:0 14px;font-size:13px}
