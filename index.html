@@ -4,6 +4,7 @@
 <meta charset="utf-8" data-app>
 <meta data-app name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-app>Cifras</title>
+<link data-app rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23D6C7FA%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23C7F1E2%22%2F%3E%3Cstop%20offset%3D%22.74%22%20stop-color%3D%22%23EEDAC8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23F6A994%22%2F%3E%3C%2FlinearGradient%3E%3CclipPath%20id%3D%22k%22%3E%3Crect%20width%3D%2266%22%20height%3D%22120%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2230%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20transform%3D%22translate(60%2060)%20scale(.64)%20translate(-60%20-60)%22%20fill%3D%22%23141414%22%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2260%22%20r%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%2216%22%20clip-path%3D%22url(%23k)%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2220%22%20width%3D%227%22%20height%3D%2280%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2220%22%20width%3D%2216%22%20height%3D%2280%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link data-app rel="preconnect" href="https://fonts.googleapis.com"><link data-app rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link data-app rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&display=swap">
 <style data-app>
@@ -449,40 +450,87 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .h-foot .line{height:1px;background:var(--bd2);margin-bottom:18px}
 .h-foot .st{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:var(--fa);font-size:12.5px}
 .h-foot .st [data-store]{display:inline-flex;align-items:center;gap:8px}
-/* entrada com Google (GitHub Pages): a cifra em destaque à esquerda, a entrada à direita */
-.fb-login{position:fixed;inset:0;z-index:99;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);overflow:auto;background:var(--frame)}
-.fb-hero{position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;background:radial-gradient(1200px 600px at 0% 100%,color-mix(in srgb,var(--lav) 10%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--mint) 8%,transparent),transparent 60%),var(--bg)}
-.fb-brand{display:flex;align-items:center;gap:12px;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.02em}
-.fb-brand i{width:30px;height:30px;border-radius:10px;background:var(--grad)}
-.fb-head h2{margin:0;max-width:12ch;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:clamp(44px,5.4vw,76px);line-height:.98;font-weight:700;letter-spacing:-.04em}
-.fb-head h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme="light"] .fb-head h2 em{background-image:linear-gradient(90deg,var(--lav),var(--mint))}
-.fb-head p{margin:18px 0 0;max-width:42ch;color:var(--mu);font-size:16px;line-height:1.55}
-.fb-sheet{position:relative;width:min(560px,100%);padding:22px 24px;border-radius:22px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 30px 70px rgba(0,0,0,.35);transform:rotate(-2deg)}
-.fb-sheet .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
-.fb-sheet .t b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:20px}
-.fb-sheet .t span{color:var(--limeT);font-size:12.5px;font-weight:700}
-.fb-sheet .sec{font-size:12px;font-weight:700;letter-spacing:.06em;margin:12px 0 2px}
-.fb-sheet .cue{color:var(--mu);font-style:italic;font-size:12px;margin-bottom:6px}
-.fb-sheet .row{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;padding:4px 0 4px 10px}
-.fb-sheet .row.now{border-left:3px solid var(--lime);padding-left:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--lime) 14%,transparent),transparent 70%);border-radius:2px}
-.fb-sheet .b{color:var(--fa);font-weight:400}
-.fb-sheet .tag{margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--grad);color:var(--gradTx);font-size:11px;letter-spacing:0}
-.fb-side{display:flex;flex-direction:column;justify-content:center;padding:56px clamp(32px,5vw,72px);background:var(--bg);border-left:1px solid var(--bd2)}
-.fb-side h1{margin:0 0 10px;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:32px;font-weight:700;letter-spacing:-.03em}
-.fb-side .sub{margin:0 0 30px;color:var(--mu);font-size:15px;line-height:1.55}
-.fb-g{width:100%;height:54px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--bd);border-radius:16px;background:var(--panel2);color:var(--tx);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
-.fb-g:hover:not(:disabled){background:var(--btnH);border-color:var(--bdF)}
+/* logo: o C‖ (o C de Cifras fechado pela barra final) sobre o quadrado em degradê */
+.lg{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:27%;background:var(--grad);color:#141414;overflow:hidden}
+:root[data-theme="light"] .lg{background:linear-gradient(135deg,#565EA2,#1A7065);color:#fff}
+.lg>svg{position:absolute;left:18%;top:18%;width:64%;height:64%;overflow:visible}
+.lg .c,.lg .bf,.lg .bg{transform-box:view-box}
+.lg .c{transform-origin:54px 60px}.lg .bf{transform-origin:78.5px 20px}.lg .bg{transform-origin:98px 20px}
+/* abertura: o quadrado cresce, o C entra pela esquerda e as barras caem e fecham o compasso */
+.lg.lg-in{animation:lgIn .5s cubic-bezier(.2,.8,.2,1) both}
+.lg.lg-in .c{animation:lgC .5s cubic-bezier(.2,.8,.2,1) .2s both}
+.lg.lg-in .bf{animation:lgB .45s cubic-bezier(.34,1.56,.64,1) .45s both}
+.lg.lg-in .bg{animation:lgB .45s cubic-bezier(.34,1.56,.64,1) .56s both}
+/* leitura: o degradê corre devagar da esquerda para a direita */
+.lg.lg-read{background:linear-gradient(90deg,#D6C7FA 0%,#C7F1E2 22%,#EEDAC8 37%,#F6A994 50%,#EEDAC8 63%,#C7F1E2 78%,#D6C7FA 100%) 0 0/200% 100%;animation:lgRead 6s ease-in-out infinite}
+:root[data-theme="light"] .lg.lg-read{background:linear-gradient(90deg,#565EA2,#1A7065 50%,#565EA2) 0 0/200% 100%}
+.lg.lg-in.lg-read{animation:lgIn .5s cubic-bezier(.2,.8,.2,1) both,lgRead 6s ease-in-out .5s infinite}
+/* escrita: o C é traçado, as barras são riscadas e o quadrado dá uma batida no fim */
+.lg.lg-write{animation:lgT .35s cubic-bezier(.2,.8,.2,1) 1.12s both}
+.lg.lg-write .c{stroke-dasharray:100;animation:lgD .65s cubic-bezier(.65,0,.35,1) .1s both}
+.lg.lg-write .bf{animation:lgS .2s cubic-bezier(.2,.8,.2,1) .75s both}
+.lg.lg-write .bg{animation:lgS .22s cubic-bezier(.2,.8,.2,1) .92s both}
+@keyframes lgIn{from{transform:scale(.85);opacity:0}}
+@keyframes lgC{from{transform:translateX(-16px);opacity:0}}
+@keyframes lgB{from{transform:translateY(-34px);opacity:0}}
+@keyframes lgRead{from{background-position:0 0}to{background-position:-200% 0}}
+@keyframes lgD{from{stroke-dashoffset:100}}
+@keyframes lgS{from{transform:scaleY(0)}}
+@keyframes lgT{40%{transform:scale(1.06)}}
+/* toque: a logo no botão do menu sobe, o C gira e as barras se afastam; ao clicar, afunda */
+.navt.brandi{color:inherit}.navt.brandi:hover{background:transparent}
+.navt .lg{width:38px;height:38px;border-radius:11px}.navt .lg>svg{width:64%;height:64%}
+.navt.brandi .lg{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1)}
+.navt.brandi .lg .c,.navt.brandi .lg .bf,.navt.brandi .lg .bg{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.navt.brandi:hover .lg,.navt.brandi:focus-visible .lg{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.navt.brandi:hover .lg .c,.navt.brandi:focus-visible .lg .c{transform:rotate(-10deg)}
+.navt.brandi:hover .lg .bf,.navt.brandi:focus-visible .lg .bf{transform:translateX(3px)}
+.navt.brandi:hover .lg .bg,.navt.brandi:focus-visible .lg .bg{transform:translateX(6px)}
+.navt.brandi:active .lg{transform:scale(.94);transition-duration:.08s}
+/* carregando: a própria logo C‖ em branco brilhante; o degradê atravessa em três faixas, a de cima mais rápida */
+.ldw{display:inline-flex;flex:none;filter:drop-shadow(0 0 5px rgba(255,255,255,.5)) drop-shadow(0 0 14px rgba(255,255,255,.2))}
+:root[data-theme="light"] .ldw{filter:none}
+.ldm{position:relative;display:block;width:28px;height:28px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3CclipPath id='k'%3E%3Crect width='66' height='120'/%3E%3C/clipPath%3E%3Ccircle cx='54' cy='60' r='32' fill='none' stroke='%23000' stroke-width='16' clip-path='url(%23k)'/%3E%3Crect x='75' y='20' width='7' height='80'/%3E%3Crect x='90' y='20' width='16' height='80'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3CclipPath id='k'%3E%3Crect width='66' height='120'/%3E%3C/clipPath%3E%3Ccircle cx='54' cy='60' r='32' fill='none' stroke='%23000' stroke-width='16' clip-path='url(%23k)'/%3E%3Crect x='75' y='20' width='7' height='80'/%3E%3Crect x='90' y='20' width='16' height='80'/%3E%3C/svg%3E") center/contain no-repeat}
+:root[data-theme="light"] .ldm{background:var(--tx)}
+.ldm i{position:absolute;left:0;right:0;overflow:hidden}
+.ldm i:nth-child(1){top:0;height:42.2%;--t:.7s;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+.ldm i:nth-child(2){top:35.6%;height:28.9%;--t:1s;-webkit-mask:linear-gradient(transparent,#000 23%,#000 77%,transparent);mask:linear-gradient(transparent,#000 23%,#000 77%,transparent)}
+.ldm i:nth-child(3){top:57.8%;height:42.2%;--t:1.4s;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
+.ldm i::before{content:"";position:absolute;top:0;bottom:0;left:0;width:150%;background:linear-gradient(90deg,transparent,#D6C7FA 14%,#C7F1E2 40%,#EEDAC8 64%,#F6A994 86%,transparent);transform:translateX(-100%);animation:ldRun var(--t) cubic-bezier(.4,0,.6,1) infinite}
+@keyframes ldRun{to{transform:translateX(67%)}}
+.ldl{display:flex;align-items:center;gap:12px}
+.empty .lg,.h-emptyw .lg{width:56px;height:56px;border-radius:16px}
+.h-emptyw{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+@media (prefers-reduced-motion:reduce){.lg,.lg *,.ldm i::before{animation:none!important;transition:none!important}.ldm{background:var(--grad)}.ldm i{display:none}.ldw{filter:none}}
+/* entrada com Google (GitHub Pages): a logo gigante como janela para o degradê vivo, e só o essencial ao lado */
+.fb-login{position:fixed;inset:0;z-index:99;overflow:hidden;background:var(--frame);color:var(--tx)}
+.fb-art{position:absolute;right:-10vh;top:50%;width:100vh;height:100vh;margin-top:-50vh;background:var(--panel2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3CclipPath id='k'%3E%3Crect width='66' height='120'/%3E%3C/clipPath%3E%3Ccircle cx='54' cy='60' r='32' fill='none' stroke='%23000' stroke-width='16' clip-path='url(%23k)'/%3E%3Crect x='75' y='20' width='7' height='80'/%3E%3Crect x='90' y='20' width='16' height='80'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3CclipPath id='k'%3E%3Crect width='66' height='120'/%3E%3C/clipPath%3E%3Ccircle cx='54' cy='60' r='32' fill='none' stroke='%23000' stroke-width='16' clip-path='url(%23k)'/%3E%3Crect x='75' y='20' width='7' height='80'/%3E%3Crect x='90' y='20' width='16' height='80'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(var(--px,0),var(--py,0));transition:transform .6s cubic-bezier(.2,.8,.2,1);animation:fbIn 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+.fb-blobs{position:absolute;inset:-20%;filter:blur(40px);transform:translate(calc(var(--px,0px) * -2.5),calc(var(--py,0px) * -2.5));transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.fb-blobs i{position:absolute;border-radius:50%;opacity:.95}
+.fb-blobs i:nth-child(1){left:8%;top:6%;width:62%;height:62%;background:#D6C7FA;animation:fbF1 14s ease-in-out infinite alternate}
+.fb-blobs i:nth-child(2){left:40%;top:30%;width:55%;height:55%;background:#C7F1E2;animation:fbF2 17s ease-in-out infinite alternate}
+.fb-blobs i:nth-child(3){left:12%;top:52%;width:58%;height:58%;background:#F6A994;animation:fbF3 19s ease-in-out infinite alternate}
+.fb-blobs i:nth-child(4){left:55%;top:-4%;width:40%;height:40%;background:#EEDAC8;animation:fbF2 13s ease-in-out infinite alternate-reverse}
+.fb-art::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fb-login>.lg{position:absolute;top:28px;left:36px;width:34px;height:34px;border-radius:10px}
+.fb-main{position:absolute;left:max(36px,9vw);top:50%;transform:translateY(-50%);max-width:500px}
+.fb-main h1{margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:clamp(46px,5.6vw,80px);font-weight:700;letter-spacing:-.045em;line-height:.95;animation:fbUp .7s cubic-bezier(.2,.8,.2,1) .2s both}
+.fb-main h1 span{color:var(--fa)}
+.fb-main p{margin:20px 0 0;max-width:34ch;color:var(--mu);font-size:16px;line-height:1.55;animation:fbUp .7s cubic-bezier(.2,.8,.2,1) .32s both}
+.fb-g{margin-top:34px;height:54px;padding:0 24px 0 18px;display:inline-flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--tx);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;animation:fbUp .7s cubic-bezier(.2,.8,.2,1) .44s both}
+.fb-g:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 40px rgba(214,199,250,.22)}
+.fb-g:active:not(:disabled){transform:scale(.97)}
 .fb-g:disabled{opacity:.6;cursor:progress}
-.fb-g:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.fb-g:focus-visible{outline:2px solid var(--ring);outline-offset:4px}
 .fb-g svg{width:20px;height:20px}
-.fb-err{min-height:1.5em;margin:12px 0 0;color:var(--dan);font-size:13px;line-height:1.45}
-.fb-list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:14px}
-.fb-list li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;color:var(--mu);font-size:13.5px;line-height:1.45}
-.fb-list li b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
-.fb-list .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--panel2)}
-.fb-list .ic svg{width:15px;height:15px;fill:var(--limeT)}
-@media (max-width:860px){.fb-login{grid-template-columns:1fr}.fb-hero{padding:40px 28px}.fb-sheet{transform:none}.fb-side{border-left:0;border-top:1px solid var(--bd2);padding:40px 28px}}
+.fb-err{min-height:1.5em;margin:14px 0 0;color:var(--dan);font-size:13px;line-height:1.45}
+@keyframes fbIn{from{opacity:0;transform:scale(.94)}}
+@keyframes fbF1{to{transform:translate(18%,22%) scale(1.15)}}
+@keyframes fbF2{to{transform:translate(-24%,16%) scale(.9)}}
+@keyframes fbF3{to{transform:translate(20%,-26%) scale(1.1)}}
+@keyframes fbUp{from{transform:translateY(12px);opacity:0}}
+@media (max-width:860px){.fb-art{right:-30vh;opacity:.35}.fb-main{left:28px;right:28px}}
+@media (prefers-reduced-motion:reduce){.fb-art,.fb-blobs,.fb-blobs i,.fb-main h1,.fb-main p,.fb-g{animation:none;transition:none}}
 .h-empty{max-width:460px;color:var(--mu);font-size:14px;line-height:1.6}
 .rep-h .left{display:flex;align-items:center;gap:8px;min-width:0}
 .rep .tab{max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;display:block;line-height:42px}
@@ -1094,7 +1142,7 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
   <div data-app class="glow" aria-hidden="true"></div>
 
 <button data-app class="rpt hide" id="repToggle" type="button" aria-controls="repPanel" aria-expanded="false" aria-label="Mostrar repertório"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M14.5 4v16"/></svg><span class="ntip">Mostrar repertório</span></button>
-<button data-app class="navt" id="navToggle" type="button" aria-controls="rail" aria-expanded="true" aria-label="Ocultar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9.5 4v16"/></svg><span class="ntip">Ocultar menu</span></button>
+<button data-app class="navt brandi" id="navToggle" type="button" aria-controls="rail" aria-expanded="true" aria-label="Ocultar menu"><span class="lg"><svg viewBox="0 0 120 120" aria-hidden="true"><clipPath id="lgk0"><rect width="66" height="120"/></clipPath><g clip-path="url(#lgk0)"><path class="c" pathLength="100" d="M72 33.54A32 32 0 1 0 72 86.46" fill="none" stroke="currentColor" stroke-width="16"/></g><rect class="bf" x="75" y="20" width="7" height="80" fill="currentColor"/><rect class="bg" x="90" y="20" width="16" height="80" fill="currentColor"/></svg></span><span class="ntip">Ocultar menu</span></button>
 <nav data-app class="rail" id="rail" aria-label="Navegação">
     <a class="navi" href="#repertorios" data-pg="home" aria-label="Repertórios"><span class="o"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path d="M240 6.1c9.1-8.2 22.9-8.2 32 0l232 208c9.9 8.8 10.7 24 1.8 33.9s-24 10.7-33.9 1.8l-8-7.2 0 205.3c0 35.3-28.7 64-64 64l-288 0c-35.3 0-64-28.7-64-64l0-205.3-8 7.2c-9.9 8.8-25 8-33.9-1.8s-8-25 1.8-33.9L240 6.1zm16 50.1L96 199.7 96 448c0 8.8 7.2 16 16 16l48 0 0-104c0-39.8 32.2-72 72-72l48 0c39.8 0 72 32.2 72 72l0 104 48 0c8.8 0 16-7.2 16-16l0-248.3-160-143.4zM208 464l96 0 0-104c0-13.3-10.7-24-24-24l-48 0c-13.3 0-24 10.7-24 24l0 104z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path d="M277.8 8.6c-12.3-11.4-31.3-11.4-43.5 0l-224 208c-9.6 9-12.8 22.9-8 35.1S18.8 272 32 272l16 0 0 176c0 35.3 28.7 64 64 64l288 0c35.3 0 64-28.7 64-64l0-176 16 0c13.2 0 25-8.1 29.8-20.3s1.6-26.2-8-35.1l-224-208zM240 320l32 0c26.5 0 48 21.5 48 48l0 96-128 0 0-96c0-26.5 21.5-48 48-48z"/></svg></span><span class="ntip">Repertórios</span></a>
     <a class="navi" href="#cifras" data-pg="cifras" aria-label="Cifras"><span class="o"><svg class="i" viewBox="0 0 384 512" aria-hidden="true"><path d="M64 48l112 0 0 88c0 39.8 32.2 72 72 72l88 0 0 240c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16L48 64c0-8.8 7.2-16 16-16zM224 67.9l92.1 92.1-68.1 0c-13.3 0-24-10.7-24-24l0-68.1zM64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L242.7 18.7C230.7 6.7 214.5 0 197.5 0L64 0zm56 256c-13.3 0-24 10.7-24 24s10.7 24 24 24l144 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-144 0zm0 96c-13.3 0-24 10.7-24 24s10.7 24 24 24l144 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-144 0z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 384 512" aria-hidden="true"><path d="M0 64C0 28.7 28.7 0 64 0L213.5 0c17 0 33.3 6.7 45.3 18.7L365.3 125.3c12 12 18.7 28.3 18.7 45.3L384 448c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 64zm208-5.5l0 93.5c0 13.3 10.7 24 24 24L325.5 176 208 58.5zM120 256c-13.3 0-24 10.7-24 24s10.7 24 24 24l144 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-144 0zm0 96c-13.3 0-24 10.7-24 24s10.7 24 24 24l144 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-144 0z"/></svg></span><span class="ntip">Cifras</span></a>
@@ -2053,13 +2101,30 @@ function fbSignedOut() {
   fbAccount(null); fbLogin(true);
 }
 // tela de entrada: cobre o app até a pessoa entrar
+// logo do app (C‖ sobre o degradê); anim: "lg-in" (abertura), "lg-read" (leitura), "lg-write" (escrita), combináveis
+let lgN = 0;
+function logoEl(anim) {
+  const s = el('span', 'lg' + (anim ? ' ' + anim : '')); const id = 'lgk' + (++lgN);
+  s.innerHTML = "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><clipPath id=\"§\"><rect width=\"66\" height=\"120\"/></clipPath><g clip-path=\"url(#§)\"><path class=\"c\" pathLength=\"100\" d=\"M72 33.54A32 32 0 1 0 72 86.46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"16\"/></g><rect class=\"bf\" x=\"75\" y=\"20\" width=\"7\" height=\"80\" fill=\"currentColor\"/><rect class=\"bg\" x=\"90\" y=\"20\" width=\"16\" height=\"80\" fill=\"currentColor\"/></svg>".split('§').join(id);
+  return s;
+}
+// carregando: a logo em branco com o degradê correndo em três faixas, sempre com o texto ao lado
+function loadingEl(text, cls) {
+  const p = el('p', (cls ? cls + ' ' : '') + 'ldl'), w = el('span', 'ldw'), m = el('span', 'ldm');
+  w.setAttribute('aria-hidden', 'true'); m.append(el('i'), el('i'), el('i')); w.append(m); p.append(w, el('span', null, text));
+  return p;
+}
 let fbLoginEl = null;
 function fbLogin(show) {
   if (!show) { if (fbLoginEl) { fbLoginEl.remove(); fbLoginEl = null; } return; }
   if (fbLoginEl) return;
-  // proposta 2: a cifra em destaque à esquerda (decorativa), a entrada à direita
+  // proposta 5 (Vitral): a logo gigante como janela para o degradê vivo; ao lado, só a frase e o botão
   const w = el('div', 'fb-login'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'fbT');
-  w.innerHTML = "<section class=\"fb-hero\" aria-hidden=\"true\"><div class=\"fb-brand\"><i></i>Cifras</div><div class=\"fb-head\"><h2>Sua cifra, em <em>qualquer palco</em>.</h2><p>Escreva em graus, toque em qualquer tom e leve o repertório do culto para todos os seus computadores.</p></div><div class=\"fb-sheet\"><div class=\"t\"><b>Lugar Secreto</b><span>G · 4/4 · ♩ = 68</span></div><div class=\"sec\">VERSO</div><div class=\"cue\">“Tu és tudo o que eu mais quero…”</div><div class=\"row\">G <span class=\"b\">|</span> D/F# <span class=\"b\">|</span> Em <span class=\"b\">|</span> C</div><div class=\"sec\">REFRÃO <span class=\"tag\">2x</span></div><div class=\"cue\">“Quero ir mais fundo…”</div><div class=\"row now\">G <span class=\"b\">|</span> D/F# <span class=\"b\">|</span> C <span class=\"b\">|</span> C <span class=\"b\">‖</span></div></div></section><section class=\"fb-side\"><h1 id=\"fbT\">Entre na sua conta</h1><p class=\"sub\">Use sua conta Google. Suas músicas ficam salvas nela e aparecem iguais em qualquer computador.</p><button class=\"fb-g\" type=\"button\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"#EA4335\" d=\"M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z\"/><path fill=\"#4285F4\" d=\"M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z\"/><path fill=\"#FBBC05\" d=\"M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z\"/><path fill=\"#34A853\" d=\"M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z\"/></svg><span>Continuar com Google</span></button><p class=\"fb-err\" role=\"alert\"></p><ul class=\"fb-list\"><li><span class=\"ic\"><svg viewBox=\"0 0 512 512\"><path d=\"M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H352c-17.7 0-32 14.3-32 32s14.3 32 32 32H463.5c17.7 0 32-14.3 32-32V80c0-17.7-14.3-32-32-32s-32 14.3-32 32v35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1V432c0 17.7 14.3 32 32 32s32-14.3 32-32V396.9l17.6 17.5 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352H160c17.7 0 32-14.3 32-32s-14.3-32-32-32H48.4c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z\"/></svg></span><div><b>Sempre sincronizado</b>Editou no notebook, já aparece no computador da igreja.</div></li><li><span class=\"ic\"><svg viewBox=\"0 0 640 512\"><path d=\"M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z\"/></svg></span><div><b>Funciona sem internet</b>A cifra abre mesmo com o Wi-Fi instável.</div></li><li><span class=\"ic\"><svg viewBox=\"0 0 448 512\"><path d=\"M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z\"/></svg></span><div><b>Só você vê</b>Cada conta acessa apenas as próprias músicas.</div></li></ul></section>";
+  w.innerHTML = "<div class=\"fb-art\" aria-hidden=\"true\"><div class=\"fb-blobs\"><i></i><i></i><i></i><i></i></div></div><main class=\"fb-main\"><h1 id=\"fbT\">Entre e toque.<br><span>Do jeito que ensaiou.</span></h1><p>Entre com a sua conta Google. Suas cifras e repertórios aparecem iguais em qualquer computador.</p><button class=\"fb-g\" type=\"button\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"#EA4335\" d=\"M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z\"/><path fill=\"#4285F4\" d=\"M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z\"/><path fill=\"#FBBC05\" d=\"M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z\"/><path fill=\"#34A853\" d=\"M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z\"/></svg><span>Continuar com Google</span></button><p class=\"fb-err\" role=\"alert\"></p></main>";
+  w.prepend(logoEl('lg-in'));
+  // paralaxe leve: a logo anda um pouco com o mouse e as manchas andam ao contrário
+  const art = w.querySelector('.fb-art');
+  if (!reduceMotion()) w.addEventListener('pointermove', ev => { art.style.setProperty('--px', ((ev.clientX / innerWidth - .5) * 14).toFixed(1) + 'px'); art.style.setProperty('--py', ((ev.clientY / innerHeight - .5) * 14).toFixed(1) + 'px'); });
   const b = w.querySelector('.fb-g'), er = w.querySelector('.fb-err');
   b.addEventListener('click', async () => {
     b.disabled = true; er.textContent = '';
@@ -2704,11 +2769,11 @@ function renderHome() {
   const tail = el('span', 'tail'); tail.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 4; i++) tail.append(el('i'));
   cr.append(lbl, tail); cr.addEventListener('click', () => openRepForm(null));
   acts.append(cr); head.append(t, acts); home.append(head);
-  if (store.mode === 'loading') mid.append(el('p', 'h-empty', 'Carregando…'));
+  if (store.mode === 'loading') mid.append(loadingEl('Carregando…', 'h-empty'));
   else {
     const reps = [...store.reps.entries()].map(([id, r]) => ({ id, ...r })).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
     const orph = orphanIds();
-    if (!reps.length && !orph.length) mid.append(el('p', 'h-empty', 'Nenhum repertório ainda. Use “Criar repertório” para montar o primeiro e depois adicione as cifras nele.'));
+    if (!reps.length && !orph.length) { const ew = el('div', 'h-emptyw'); ew.append(logoEl('lg-write'), el('p', 'h-empty', 'Nenhum repertório ainda. Use “Criar repertório” para montar o primeiro e depois adicione as cifras nele.')); mid.append(ew); }
     else {
       // próximos (de hoje em diante, do mais perto ao mais longe) e anteriores (do mais recente ao mais antigo)
       const today = todayStr();
@@ -3126,9 +3191,9 @@ function renderStage() {
   if (!s) {
     $('#pagerHost').textContent = '';
     const e = el('div', 'empty');
-    if (store.mode === 'loading') { e.append(el('p', null, 'Carregando o repertório…')); }
+    if (store.mode === 'loading') { e.append(loadingEl('Carregando o repertório…')); }
     else {
-      e.append(el('h1', null, 'Repertório vazio'), el('p', null, 'Cadastre uma música escrevendo o rascunho em graus. A cifra com acordes reais aparece aqui.'));
+      e.append(logoEl('lg-write'), el('h1', null, 'Repertório vazio'), el('p', null, 'Cadastre uma música escrevendo o rascunho em graus. A cifra com acordes reais aparece aqui.'));
       const b = el('button', 'btn pri', 'Cadastrar música'); b.type = 'button'; b.addEventListener('click', () => openEditor(null)); e.append(b);
     }
     w.append(e); Video.sync(); return;
