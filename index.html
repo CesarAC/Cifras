@@ -73,13 +73,14 @@ body.pg-rep .app>main{overflow:hidden;display:flex;flex-direction:column}
 .ib:hover{background:var(--btnH);color:var(--tx)}
 .ib:disabled{opacity:.4;cursor:default}
 .ib.sm{width:34px;height:34px;font-size:13.5px}
-.ib .ntip{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--tipBg);color:var(--tipTx);font-size:12.5px;font-weight:550;padding:6px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:30;box-shadow:var(--shadow)}
-.ib .ntip.r{left:auto;right:0;transform:none}
-.ib .ntip.l{left:0;transform:none}
+.ib .ntip,.vd-b .ntip{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--tipBg);color:var(--tipTx);font-size:12.5px;font-weight:550;padding:6px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:30;box-shadow:var(--shadow)}
+.ib .ntip.r,.vd-b .ntip.r{left:auto;right:0;transform:none}
+.ib .ntip.l,.vd-b .ntip.l{left:0;transform:none}
 .ntip .ntk{margin-left:8px;min-width:0;padding:0 5px;border-radius:4px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;box-shadow:none;font:inherit;font-size:11px;font-weight:700;line-height:16px}
-.ib .ntip.up{top:auto;bottom:calc(100% + 8px)}
-.ib:hover .ntip,.ib:focus-visible .ntip{opacity:1}
-.ib:disabled .ntip{display:none}
+.ib .ntip.up,.vd-b .ntip.up{top:auto;bottom:calc(100% + 8px)}
+.ib:hover .ntip,.ib:focus-visible .ntip,.vd-b:hover .ntip,.vd-b:focus-visible .ntip{opacity:1}
+.ib:disabled .ntip,.vd-b:disabled .ntip{display:none}
+.vd-b{position:relative}
 
 /* palco da música */
 .s-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
@@ -4303,46 +4304,54 @@ const Video = (() => {
   setInterval(() => { if (P.open && P.playing) P.paint(); }, 250);
 
   // botões e controles (o mesmo conjunto na janela flutuante e no rodapé)
-  function vBtn(icon, label, fn, cls) { const b = el('button', 'vd-b' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = ic(icon); b.setAttribute('aria-label', label); b.title = label; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; }
+  // dica no padrão do app (balão .ntip, com a tecla quando houver), não o title do navegador
+  function vBtn(icon, label, fn, cls, tip) {
+    const b = el('button', 'vd-b' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = ic(icon);
+    b.setAttribute('aria-label', label); b.append(el('span', 'ntip' + (tip ? ' ' + tip : ''), label));
+    b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b;
+  }
+  // troca só o ícone e o nome, sem apagar o balão (e a tecla dentro dele)
+  function setIc(b, icon) { const s = b.querySelector('svg'); if (s) s.outerHTML = ic(icon); }
+  function setLbl(b, label) { if (b.getAttribute('aria-label') === label) return; b.setAttribute('aria-label', label); const t = b.querySelector('.ntip'); if (t) t.firstChild.textContent = label; }
   function controls() {
-    const c = {};
-    c.play = vBtn('play', 'Tocar', () => P.toggle(), 'vd-play');
-    c.back = vBtn('undo', 'Voltar 10 s', () => P.seekBy(-10));
-    c.fwd = vBtn('fwd', 'Avançar 10 s', () => P.seekBy(10));
+    const c = {}, up = 'up';
+    c.play = kbHint(vBtn('play', 'Tocar', () => P.toggle(), 'vd-play', up), 'K');
+    c.back = vBtn('undo', 'Voltar 10 segundos', () => P.seekBy(-10), null, up);
+    c.fwd = vBtn('fwd', 'Avançar 10 segundos', () => P.seekBy(10), null, up);
     c.cur = el('span', 'vd-t', '0:00'); c.dur = el('span', 'vd-t vd-d', '0:00');
     c.time = el('span', 'vd-time'); c.time.append(c.cur, el('span', 'sl', '/'), c.dur);
     c.seek = el('input', 'vd-rng vd-seek'); c.seek.type = 'range'; c.seek.min = 0; c.seek.max = 1000; c.seek.value = 0; c.seek.setAttribute('aria-label', 'Posição do vídeo');
     c.seek.addEventListener('input', () => { const { dur } = P.info(); P.scrub = c.seek.value / 1000 * dur; P.paint(); });
     c.seek.addEventListener('change', () => { const t = P.scrub; P.scrub = null; if (t != null) P.seekTo(t); });
-    c.mute = vBtn('volH', 'Sem som', () => P.toggleMute(), 'vd-mute');
+    c.mute = vBtn('volH', 'Silenciar', () => P.toggleMute(), 'vd-mute', up);
     c.vol = el('input', 'vd-rng vd-vol'); c.vol.type = 'range'; c.vol.min = 0; c.vol.max = 100; c.vol.value = P.vol; c.vol.setAttribute('aria-label', 'Volume');
     c.vol.addEventListener('input', () => P.setVol(+c.vol.value));
     c.volBox = el('span', 'vd-volbox'); c.volBox.append(c.mute, c.vol);
     c.paint = (cur, dur) => {
-      const lbl = P.playing ? 'Pausar' : 'Tocar';
-      c.play.innerHTML = ic(P.playing ? 'pause' : 'play'); c.play.setAttribute('aria-label', lbl); c.play.title = lbl;
+      setIc(c.play, P.playing ? 'pause' : 'play'); setLbl(c.play, P.playing ? 'Pausar' : 'Tocar');
       c.cur.textContent = fmt(cur); c.dur.textContent = fmt(dur);
       if (P.scrub == null) c.seek.value = dur ? Math.round(cur / dur * 1000) : 0;
       c.seek.style.setProperty('--p', (c.seek.value / 10) + '%');
       const v = P.muted ? 0 : P.vol; c.vol.value = v; c.vol.style.setProperty('--p', v + '%');
-      c.mute.innerHTML = ic(v === 0 ? 'volX' : v < 50 ? 'volL' : 'volH');
+      setIc(c.mute, v === 0 ? 'volX' : v < 50 ? 'volL' : 'volH'); setLbl(c.mute, v === 0 ? 'Ativar som' : 'Silenciar');
       [c.play, c.back, c.fwd, c.seek, c.mute, c.vol].forEach(x => { x.disabled = !P.ready; });
     };
     sets.push(c); return c;
   }
-  const modeBtns = () => ({
-    dock: vBtn('vdock', 'Fixar o vídeo ao lado da cifra', () => P.setMode('split'), 'm-dock'),
-    pop: vBtn('vpip', 'Vídeo em janela flutuante', () => P.setMode('pop'), 'm-pop'),
-    hide: vBtn('audio', 'Só o áudio (ocultar a imagem)', () => P.setMode('audio'), 'm-hide'),
-    show: vBtn('vdock', 'Mostrar o vídeo', () => P.setMode(P.lastDock || 'split'), 'm-show'),
-    close: vBtn('x', 'Fechar o vídeo', () => P.close(), 'm-close'),
+  // tip: 'r' no cabeçalho do player (balão abaixo, alinhado à direita); 'up' na barra do rodapé
+  const modeBtns = tip => ({
+    dock: vBtn('vdock', 'Fixar ao lado da cifra', () => P.setMode('split'), 'm-dock', tip),
+    pop: vBtn('vpip', 'Janela flutuante', () => P.setMode('pop'), 'm-pop', tip),
+    hide: vBtn('audio', 'Ouvir só o áudio', () => P.setMode('audio'), 'm-hide', tip),
+    show: vBtn('vdock', 'Mostrar vídeo', () => P.setMode(P.lastDock || 'split'), 'm-show', tip),
+    close: vBtn('x', 'Fechar vídeo', () => P.close(), 'm-close', tip),
   });
 
   // área do vídeo: o iframe fica sempre no mesmo lugar do DOM (mover recarrega); os modos só mudam o CSS
   const h = P.host; h.dataset.mode = 'off'; h.setAttribute('role', 'region'); h.setAttribute('aria-label', 'Vídeo da música');
   P.frame.innerHTML = '<div class="vd-yt"></div><div class="vd-hit" aria-hidden="true"></div><div class="vd-err" hidden><p></p><a target="_blank" rel="noopener">Abrir no YouTube</a></div>';
   P.frame.querySelector('.vd-hit').addEventListener('click', () => P.toggle());
-  const head = el('div', 'vd-head'); const mb = modeBtns(); const acts = el('div', 'vd-acts'); acts.append(mb.dock, mb.pop, mb.hide, mb.close);
+  const head = el('div', 'vd-head'); const mb = modeBtns('r'); const acts = el('div', 'vd-acts'); acts.append(mb.dock, mb.pop, mb.hide, mb.close);
   head.append(el('span', 'vd-title'), acts);
   const grip = el('div', 'vd-grip'); grip.setAttribute('role', 'separator'); grip.setAttribute('aria-label', 'Ajustar a divisão da tela'); grip.title = 'Arraste para ajustar a divisão';
   const mc = controls(); const mini = el('div', 'vd-mini'); mini.append(mc.play, mc.seek, mc.time, mc.volBox);
@@ -4375,11 +4384,11 @@ const Video = (() => {
   window.addEventListener('resize', () => { if (P.mode === 'pop' && popPos.x != null) placePop(popPos.x, popPos.y); });
 
   // barra do rodapé: entre ← e → do repertório (sozinha no canto quando não há repertório)
-  const bc = controls(); const mb2 = modeBtns();
+  const bc = controls(); const mb2 = modeBtns('up');
   const bar = el('div', 'vd-bar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Controles do vídeo');
   bar.append(bc.back, bc.play, bc.fwd, bc.time, bc.seek, bc.volBox, el('span', 'vd-sep'), mb2.hide, mb2.show, mb2.close);
   // "mostrar o vídeo" volta para o último formato: o ícone é o desse formato
-  function paintShow() { const pip = P.lastDock === 'pop'; mb2.show.innerHTML = ic(pip ? 'vpip' : 'vdock'); }
+  function paintShow() { const pip = P.lastDock === 'pop'; setIc(mb2.show, pip ? 'vpip' : 'vdock'); }
   function placeBar() {
     const pg = document.querySelector('#pagerHost .pager');
     document.body.classList.toggle('vd-pg', !!pg);
@@ -4394,12 +4403,12 @@ const Video = (() => {
   function paintBtn() {
     if (!btn || !btn.isConnected) return;
     const has = !!curVideo(), on = P.open && P.song === state.sel;
-    const lbl = has ? (on ? 'Fechar o vídeo' : 'Vídeo da música') : 'Sem vídeo: cadastre o link do YouTube na edição da música';
+    const lbl = has ? (on ? 'Fechar vídeo' : 'Abrir vídeo') : 'Sem vídeo cadastrado';
     btn.disabled = !has; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', lbl); const t = btn.querySelector('.ntip'); if (t) t.textContent = lbl;
   }
   function button() {
-    btn = iconBtn('video', 'Vídeo da música', 'sm vd-btn'); btn.dataset.act = 'video'; btn.setAttribute('aria-keyshortcuts', 'Y');
+    btn = iconBtn('video', 'Abrir vídeo', 'sm vd-btn keeptip'); btn.dataset.act = 'video'; btn.setAttribute('aria-keyshortcuts', 'Y');
     btn.addEventListener('click', () => { if (P.open && P.song === state.sel) P.close(); else P.start(); });
     paintBtn(); return btn;
   }
