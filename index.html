@@ -418,17 +418,6 @@ body.pg-home .app>main{height:100%;min-height:0}
 .nxt-l .k{font-size:12px;font-weight:650;color:var(--mu);padding:2px 8px;border-radius:999px;background:var(--field)}
 .nxt-e{padding:10px 6px;color:var(--mu);font-size:13px}
 .nxt .btn{width:100%;margin-top:16px}
-.explore{display:inline-flex;align-items:center;height:48px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:999px}
-.explore .lbl{position:relative;z-index:5;height:48px;display:flex;align-items:center;gap:10px;padding:0 34px;border-radius:999px;background:var(--lime);color:var(--limeTx);font-size:15px;font-weight:600;white-space:nowrap}
-.explore .tail{display:flex;align-items:center}
-.explore .tail i{display:block;height:48px;border-radius:50%;margin-left:-16px;transition:margin .18s ease}
-.explore .tail i:nth-child(1){width:30px;background:#B5DC45;z-index:4}
-.explore .tail i:nth-child(2){width:26px;background:#9DC23C;z-index:3}
-.explore .tail i:nth-child(3){width:22px;background:#87A834;z-index:2}
-.explore .tail i:nth-child(4){width:18px;background:#71902C;z-index:1}
-.explore:hover .tail i{margin-left:-12px}
-.explore:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.explore .tail i{transition:none}}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),264px));justify-content:start;gap:36px 40px;margin-top:50px}
 .rcard{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:16px}
 .rcard:focus-visible{outline:2px solid var(--ring);outline-offset:4px}
@@ -895,10 +884,13 @@ body{min-width:1280px}
 .ph-sub{margin-top:8px;color:var(--mu);font-size:14.5px;line-height:1.55;max-width:100ch}
 .ph-cnt{margin-top:6px;color:var(--fa);font-size:12.5px;font-weight:550}
 .ph-a{display:flex;align-items:center;gap:12px;flex:none}
+/* no Início, o botão de criar fica centralizado sobre a coluna do último repertório (360px), com ou sem repertórios */
+.homepg .ph-a{width:360px;justify-content:center}
+@media (max-width:1060px){.homepg .ph-a{width:auto}}
 .h-foot{display:none}
 .h-mid{padding-top:36px}
 /* atalho visível nos botões principais */
-.explore .lbl kbd,.btn kbd{margin-left:2px;min-width:0;padding:1px 7px;font-size:11.5px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;box-shadow:none}
+.btn kbd{margin-left:2px;min-width:0;padding:1px 7px;font-size:11.5px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;box-shadow:none}
 /* tabela de Cifras: barra com busca e contagem; larguras planejadas */
 .btn.lime{height:48px;padding:0 28px;background:var(--lime);color:var(--limeTx);font-size:15px;font-weight:600}
 .btn.lime:hover{background:var(--lime);filter:brightness(1.06)}
@@ -2759,10 +2751,8 @@ function renderHome() {
   const t = el('div', 'ph-t'); t.append(phEyebrow('homeO', 'Início'), el('h1', 'ph-title', 'Repertórios'), el('p', 'ph-sub', 'Cada repertório guarda as cifras de um culto, show ou ensaio, na ordem em que serão tocadas.'));
   if (store.mode !== 'loading') t.append(el('p', 'ph-cnt', `${nR === 1 ? '1 repertório' : nR + ' repertórios'} · ${nS === 1 ? '1 cifra' : nS + ' cifras'}`));
   const acts = el('div', 'ph-a');
-  const cr = el('button', 'explore'); cr.type = 'button'; cr.id = 'bCreate';
-  const lbl = el('span', 'lbl', 'Criar repertório'); lbl.append(el('kbd', null, 'N'));
-  const tail = el('span', 'tail'); tail.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 4; i++) tail.append(el('i'));
-  cr.append(lbl, tail); cr.addEventListener('click', () => openRepForm(null));
+  const cr = el('button', 'btn lime', 'Criar repertório'); cr.type = 'button'; cr.id = 'bCreate';
+  cr.append(el('kbd', null, 'N')); cr.addEventListener('click', () => openRepForm(null));
   acts.append(cr); head.append(t, acts); home.append(head);
   if (store.mode === 'loading') mid.append(loadingEl('Carregando…', 'h-empty'));
   else {
