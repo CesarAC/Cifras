@@ -480,7 +480,10 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .ldm i:nth-child(3){top:57.8%;height:42.2%;--t:1.4s;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
 .ldm i::before{content:"";position:absolute;top:0;bottom:0;left:0;width:150%;background:linear-gradient(90deg,transparent,#D6C7FA 14%,#C7F1E2 40%,#EEDAC8 64%,#F6A994 86%,transparent);transform:translateX(-100%);animation:ldRun var(--t) cubic-bezier(.4,0,.6,1) infinite}
 @keyframes ldRun{to{transform:translateX(67%)}}
-.ldl{display:flex;align-items:center;gap:12px}
+/* carregando: logo e texto empilhados, no centro da área onde aparecem */
+.ldl{flex:1 1 auto;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:50vh;margin:auto;text-align:center;color:var(--mu);font-size:14px;font-weight:500;line-height:1.4}
+.ldl .ldm,.mp-proc .ldm{width:40px;height:40px}
+.empty.ldbox{max-width:none;width:100%;flex:1 1 auto;align-items:stretch}
 .empty .lg,.h-emptyw .lg{width:56px;height:56px;border-radius:16px}
 .h-emptyw{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 @media (prefers-reduced-motion:reduce){.lg,.lg *,.ldm i::before{animation:none!important;transition:none!important}.ldm{background:var(--grad)}.ldm i{display:none}.ldw{filter:none}}
@@ -967,7 +970,6 @@ body.stage .s-rep{display:none}
 .mp-paste textarea::placeholder{color:var(--fa)}
 /* montando o mapa: só a logo de carregamento, centralizada (o processo é rápido demais para texto) */
 .mp-proc{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:24px 8px;min-height:220px}
-.mp-proc .ldm{width:48px;height:48px}
 .mp{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
 @media (max-width:960px){.mp{grid-template-columns:1fr}.mp-rail{display:none}}
 .mp-doc{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--bd2);border-radius:20px;padding:20px 24px 28px;display:flex;flex-direction:column}
@@ -2135,10 +2137,10 @@ function logoEl(anim) {
   s.innerHTML = "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><clipPath id=\"§\"><rect width=\"66\" height=\"120\"/></clipPath><g clip-path=\"url(#§)\"><path class=\"c\" pathLength=\"100\" d=\"M72 33.54A32 32 0 1 0 72 86.46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"16\"/></g><rect class=\"bf\" x=\"75\" y=\"20\" width=\"7\" height=\"80\" fill=\"currentColor\"/><rect class=\"bg\" x=\"90\" y=\"20\" width=\"16\" height=\"80\" fill=\"currentColor\"/></svg>".split('§').join(id);
   return s;
 }
-// carregando: a logo em branco com o degradê correndo em três faixas, sempre com o texto ao lado
-function loadingEl(text, cls) {
-  const p = el('p', (cls ? cls + ' ' : '') + 'ldl'), w = el('span', 'ldw'), m = el('span', 'ldm');
-  w.setAttribute('aria-hidden', 'true'); m.append(el('i'), el('i'), el('i')); w.append(m); p.append(w, el('span', null, text));
+// carregando: a logo em branco com o degradê correndo em três faixas, com o texto embaixo
+function loadingEl(text) {
+  const p = el('div', 'ldl'), w = el('span', 'ldw'), m = el('span', 'ldm');
+  w.setAttribute('aria-hidden', 'true'); m.append(el('i'), el('i'), el('i')); w.append(m); p.setAttribute('role', 'status'); p.append(w, el('span', null, text));
   return p;
 }
 let fbLoginEl = null;
@@ -2814,7 +2816,7 @@ function renderHome() {
   const cr = el('button', 'btn lime', 'Criar repertório'); cr.type = 'button'; cr.id = 'bCreate';
   cr.append(el('kbd', null, 'N')); cr.addEventListener('click', () => openRepForm(null));
   acts.append(cr); head.append(t, acts); home.append(head);
-  if (store.mode === 'loading') mid.append(loadingEl('Carregando…', 'h-empty'));
+  if (store.mode === 'loading') mid.append(loadingEl('Carregando…'));
   else {
     const reps = [...store.reps.entries()].map(([id, r]) => ({ id, ...r })).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
     const orph = orphanIds();
@@ -3236,7 +3238,7 @@ function renderStage() {
   if (!s) {
     $('#pagerHost').textContent = '';
     const e = el('div', 'empty');
-    if (store.mode === 'loading') { e.append(loadingEl('Carregando o repertório…')); }
+    if (store.mode === 'loading') { e.classList.add('ldbox'); e.append(loadingEl('Carregando o repertório…')); }
     else {
       e.append(logoEl('lg-write'), el('h1', null, 'Repertório vazio'), el('p', null, 'Cadastre uma música escrevendo o rascunho em graus. A cifra com acordes reais aparece aqui.'));
       const b = el('button', 'btn pri', 'Cadastrar música'); b.type = 'button'; b.addEventListener('click', () => openEditor(null)); e.append(b);
