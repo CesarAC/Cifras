@@ -743,8 +743,7 @@ body.vd-resizing,body.vd-resizing *{cursor:col-resize!important;user-select:none
 .vd-player:not([data-mode="off"]){display:flex}
 .vd-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;flex:none}
 .vd-yt,.vd-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vd-yt iframe{pointer-events:none}
-.vd-hit{position:absolute;inset:0;cursor:pointer}
+/* o vídeo recebe o clique direto: tocar/pausar e o botão "Pular" dos anúncios são do próprio YouTube */
 .vd-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:#111;color:#ddd;font-size:13px;line-height:1.45}
 .vd-err[hidden]{display:none}
 .vd-err a{color:#fff;font-weight:600;padding:8px 14px;border-radius:999px;background:#FF3D3D;text-decoration:none}
@@ -4525,8 +4524,12 @@ const Video = (() => {
 
   // área do vídeo: o iframe fica sempre no mesmo lugar do DOM (mover recarrega); os modos só mudam o CSS
   const h = P.host; h.dataset.mode = 'off'; h.setAttribute('role', 'region'); h.setAttribute('aria-label', 'Vídeo da música');
-  P.frame.innerHTML = '<div class="vd-yt"></div><div class="vd-hit" aria-hidden="true"></div><div class="vd-err" hidden><p></p><a target="_blank" rel="noopener">Abrir no YouTube</a></div>';
-  P.frame.querySelector('.vd-hit').addEventListener('click', () => P.toggle());
+  P.frame.innerHTML = '<div class="vd-yt"></div><div class="vd-err" hidden><p></p><a target="_blank" rel="noopener">Abrir no YouTube</a></div>';
+  // um clique no vídeo leva o foco para dentro do iframe, e as teclas deixariam de chegar ao app: devolve o foco logo depois
+  window.addEventListener('blur', () => setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.tagName === 'IFRAME' && P.frame.contains(a)) { a.blur(); window.focus(); }
+  }, 250));
   const head = el('div', 'vd-head'); const mb = modeBtns('r'); const acts = el('div', 'vd-acts'); acts.append(mb.dock, mb.pop, mb.hide, mb.close);
   head.append(el('span', 'vd-title'), acts);
   const grip = el('div', 'vd-grip'); grip.setAttribute('role', 'separator'); grip.setAttribute('aria-label', 'Ajustar a divisão da tela'); grip.title = 'Arraste para ajustar a divisão';
