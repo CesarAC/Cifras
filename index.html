@@ -5083,6 +5083,8 @@ function toast(msg, actLabel, act) {
 }
 
 /* início */
+// ao abrir o site, começa sempre na home (Repertórios), mesmo que o endereço aponte para outra tela
+if (location.hash && location.hash !== '#repertorios') history.replaceState(null, '', location.pathname + location.search + '#repertorios');
 route(); initStore();
 if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { downloads = x; }).catch(() => {});
 })();
