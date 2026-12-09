@@ -2450,6 +2450,18 @@ const GD = {
     { id: 'avisos', h: 'Pendências e sugestões', p: 'O app avisa de duas formas, com pesos diferentes.',
       cards: [['Pendência', 'Impede a conversão: um compasso com mais tempos do que a fórmula permite, um símbolo desconhecido, um bloco sem fechamento. Aparece em vermelho com o número da linha; clicar leva até ela.', 'dan'],
               ['Sugestão de revisão', 'Não impede salvar: indica algo que costuma ser engano, como uma seção com número ímpar de compassos. Aparece como uma bolinha azul ao lado do título.', 'info']] },
+    { id: 'mapa', h: 'Mapear a música pela letra', p: 'Monte as seções a partir da letra e ganhe as deixas prontas. Fica no editor, ao lado de “Mostrar sintaxe”.',
+      steps: [['Colar a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
+              ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'],
+              ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura ou mescle-o com o de baixo. “Desfazer” volta a última mudança.'],
+              ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
+    { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
+      feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
+              ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
+              ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
+              ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
+              ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
+              ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
   s: () => [
     { id: 'acordes', h: 'Escrever acordes', p: 'O grau (1 a 7) é a base e o resto do acorde vem colado nele. A cifra sai no padrão brasileiro: 7M, tensões entre parênteses, m7(b5) e °.', items: [
@@ -2519,7 +2531,7 @@ const GD = {
       ['Subdivisão', 'A parte menor do tempo. Nas fórmulas em /8, cada ponto do rascunho vale uma colcheia, que é subdivisão, e não um tempo inteiro.'],
       ['Andamento', 'A velocidade do pulso, escrita como na partitura: ♩ = 72, ou ♩. = 60 no 6/8. É o campo “Tempo” do editor.'],
       ['Barra de tempo', 'A “/” da cifra: o acorde anterior continua soando nesse tempo.'],
-      ['Antecipação', '“<” (e os atalhos “i” e “<<”): o acorde entra antes do tempo, no contratempo. No Nashville se chama “push”.'],
+      ['Antecipação', '“<”: o acorde entra antes do tempo, no contratempo. No Nashville se chama “push”. Para marcar a posição exata, “i”, “<” e “<<” entram no i, no e e no a do tempo (“1 i e a”); na cifra, todos aparecem como “<”.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
       ['Losango', '◇ antes do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
       ['Pausa', '𝄽: um tempo de silêncio, sem acorde e sem batida.'],
@@ -2583,6 +2595,11 @@ function renderGuia() {
         x.append(gr); return;
       }
       const x = sec(s.h, s.p);
+      if (s.feats) {
+        const gr = el('div', 'ga-grid g3');
+        s.feats.forEach(([ft, fp]) => { const d = el('div', 'ga-card'); d.append(el('b', null, ft), el('p', null, fp)); gr.append(d); });
+        x.append(gr);
+      }
       if (s.steps) {
         const gr = el('div', 'ga-grid g4');
         s.steps.forEach(([t, p], i) => { const d = el('div', 'ga-card ga-step'); d.append(el('span', 'ga-n', String(i + 1)), el('b', null, t), el('p', null, p)); gr.append(d); });
@@ -2648,7 +2665,7 @@ function renderAtalhos() {
   const body = el('div', 'ga-b'); const c = el('div', 'ga-c'); body.append(c); pg.append(body);
   const intro = el('section', 'ga-intro');
   const it = el('div'); it.append(el('h2', null, 'Use o app sem tirar as mãos do teclado'), el('p', null, 'Os atalhos valem também para pedais que funcionam como teclado — útil para trocar de música e rolar a cifra durante a apresentação.'));
-  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Ctrl+S e Esc funcionam sempre no formulário. Nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, só valem os atalhos dos botões visíveis: texto, vídeo e palco.'));
+  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Fora o Ctrl+S do formulário (que funciona sempre, junto com o Esc), nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, a troca de música, a rolagem e os atalhos de texto, vídeo e palco continuam valendo; os dos botões escondidos, não.'));
   intro.append(it, tip); c.append(intro);
   const grid = el('div', 'ga-mas kb-mas'); c.append(grid);
   const g = (title, where, rows) => {
@@ -2658,11 +2675,13 @@ function renderAtalhos() {
   };
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
+    g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['V', 'Ver como texto ou em grade'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['Y', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
     g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
+    g('Mapa da música', 'No nome de um trecho, ao revisar o mapa', [['↑ / ↓', 'Abrir a lista de seções e percorrê-la'], ['Enter', 'Escolher a seção destacada'], ['Esc', 'Fechar a lista sem trocar']]),
     g('Calendário', 'No campo Data do repertório', [['← / →', 'Dia anterior ou seguinte'], ['↑ / ↓', 'Semana anterior ou seguinte'], ['PgUp / PgDn', 'Mês anterior ou seguinte'], ['Enter', 'Escolher a data'], ['Esc', 'Fechar o calendário']]));
   w.append(pg);
 }
@@ -2810,7 +2829,7 @@ function openExport() {
   const sum = el('div', 'xsum');
   [[nR, nR === 1 ? 'repertório' : 'repertórios'], [nS, nS === 1 ? 'cifra' : 'cifras'], [new Date().toLocaleDateString('pt-BR'), 'data do arquivo']].forEach(([v, l]) => { const c = el('div'); c.append(el('b', null, String(v)), el('span', null, l)); sum.append(c); });
   const ul = el('ul', 'xlist');
-  ['Baixa um arquivo .json só com os dados: repertórios, cifras, cantores e a ordem das músicas.', 'Use “Importar dados” para levar esse arquivo para outra conta, outro navegador ou uma cópia do app.'].forEach(t => ul.append(el('li', null, t)));
+  ['Baixa um arquivo .json só com os dados: repertórios, cifras, cantores, a ordem das músicas, os vídeos e a letra das músicas mapeadas.', 'Use “Importar dados” para levar esse arquivo para outra conta, outro navegador ou uma cópia do app.'].forEach(t => ul.append(el('li', null, t)));
   d.mb.append(sum, ul);
   const f = el('div', 'mf');
   const c = el('button', 'btn sm ghost', 'Cancelar'); c.type = 'button'; c.addEventListener('click', d.close);
