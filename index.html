@@ -2408,8 +2408,8 @@ const Voicing = (() => {
   return { forButton, plan, style, setStyle };
 })();
 /* tocar a música: segue a cifra na ordem em que é tocada (seções e linhas repetidas, blocos com casas de 1ª e 2ª vez, "%"),
-   no andamento da música. Cada acorde soa do seu tempo (antecipações incluídas) até o próximo acorde ou pausa, com o voicing
-   da música inteira e a intensidade escrita (pp a ff). O metrônomo usa a gravação de um metrônomo de quartzo (CC0). */
+   no andamento da música. Cada acorde soa do seu tempo (contratempos incluídos) até o próximo acorde ou pausa, com o voicing
+   da música inteira, sempre na mesma intensidade (a dinâmica fica só na cifra). O metrônomo usa a gravação de um metrônomo de quartzo (CC0). */
 const Player = (() => {
   const LS = 'cifras_metro_v1', MBASE = 'https://cesarac.github.io/Cifras/audio/metronomo/';
   const DYN = { pp: .45, p: .6, mp: .75, mf: .88, f: 1, ff: 1.12 };
@@ -2475,7 +2475,8 @@ const Player = (() => {
     for (const R of order(r.lines)) {
       if (R.sec) { secs.push({ t, name: R.sec }); continue; }
       const { L, li } = R;
-      if (L.k === 'dyn') { vel = DYN[L.text] || DYN[L.dyn] || vel; continue; }
+      // a dinâmica fica só na cifra: o som toca sempre na mesma intensidade
+      if (L.k === 'dyn') continue;
       L.cells.forEach((c, ci) => {
         if (c.mt) mt = c.mt;
         const u = unitSec(mt, bpm), units = c.units || 4, pid = li + '.' + ci;
@@ -3494,7 +3495,7 @@ const GD = {
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
-              ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições, as casas de 1ª e 2ª vez e as intensidades, destacando o compasso e o acorde que soam. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tamanho do texto, as colunas, o tom, a grafia, editar (pausa a música) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
+              ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tamanho do texto, as colunas, o tom, a grafia, editar (pausa a música) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
               ['Teclado no editor', 'No editor, “Exibir teclado” mostra duas oitavas abaixo da pré-visualização. Escolha a escala, veja as notas e os graus e clique nas teclas para ouvir.'],
               ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
@@ -3535,7 +3536,7 @@ const GD = {
       ['1ª vez · 2ª vez', 'Casas de 1ª e 2ª vez', 'Para um bloco que repete com finais diferentes. Dentro do bloco, cada uma em linha própria: as linhas depois de “1ª vez” tocam na primeira passada e voltam ao ||:; as de “2ª vez” tocam na última e seguem adiante. Na cifra, cada casa ganha um colchete numerado (1., 2.) em cima.', ''],
       ['verso ...', 'Reaproveitar uma seção', 'Reescreve uma seção que já apareceu, com deixa e repetições. As intensidades da original não são copiadas; para marcar uma, escreva-a em linha própria logo abaixo (ex.: “f”), e ela vale desde o começo da cópia.', ''],
       ['passagem pro refrão:', 'Garantir o nome da seção', 'Dois-pontos no fim fazem a linha ser lida como nome de seção, e não como letra.', '']] },
-    { id: 'dinamica', h: 'Dinâmica', p: 'Sempre em linha própria, entre as linhas de cifra. Vale a partir da linha seguinte até a próxima indicação. Na cifra aparece como na partitura.', items: [
+    { id: 'dinamica', h: 'Dinâmica', p: 'Sempre em linha própria, entre as linhas de cifra. Vale a partir da linha seguinte até a próxima indicação. Na cifra aparece como na partitura; ao tocar a música, o som não muda de intensidade.', items: [
       ['p · mp · mf · f · ff', 'Intensidade', 'Do mais suave ao mais forte: pp, p, mp, mf, f, ff. “suave” vira p; “forte” vira f. Na cifra, em negrito itálico.', '']] },
 
     { id: 'tom', h: 'Mudar o tom', p: 'Sempre em linha própria, antes do nome da seção. A seção anterior fecha com barra dupla, como pede a partitura antes de uma nova armadura.', items: [
