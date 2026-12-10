@@ -1091,7 +1091,9 @@ body.playmode #stage .chd{cursor:pointer}
 .mp-paste textarea{flex:1 1 auto;min-height:220px;resize:none;background:transparent;border:0;padding:4px 0;color:var(--tx);font:inherit;font-size:15px;line-height:24px;outline:0}
 .mp-paste textarea::placeholder{color:var(--fa)}
 /* montando o mapa: só a logo de carregamento, centralizada (o processo é rápido demais para texto) */
+.mp-wait{flex:1 1 auto;display:flex;flex-direction:column}
 .mp-proc{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:24px 8px;min-height:220px}
+.mp-proc .ldl{min-height:0}
 .mp{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
 @media (max-width:960px){.mp{grid-template-columns:1fr}.mp-rail{display:none}}
 .mp-doc{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--bd2);border-radius:20px;padding:20px 24px 28px;display:flex;flex-direction:column}
@@ -5376,12 +5378,10 @@ const Mapa = (() => {
   }
   function reviewChip(text) { const b = el('span', 'rv', 'Revisar'); b.title = text; b.tabIndex = 0; b.setAttribute('aria-label', 'Revisar: ' + text); return b; }
   function btn(label, fn, cls) { const b = el('button', 'btn sm' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  // enquanto o mapa é montado, só a logo de carregamento (o texto fica para o leitor de tela)
+  // enquanto o mapa é montado: o carregamento padrão (logo com o texto embaixo), no centro do painel
   function runMapping(host, lyrics, opts, done) {
-    host.textContent = '';
-    const box = el('div', 'mp-proc'), w = el('span', 'ldw'), m = el('span', 'ldm');
-    box.setAttribute('role', 'status'); w.setAttribute('aria-hidden', 'true');
-    m.append(el('i'), el('i'), el('i')); w.append(m); box.append(w, el('span', 'sr', 'Montando o mapa da música'));
+    host.textContent = ''; host.classList.add('mp-wait');
+    const box = el('div', 'mp-proc'); box.append(loadingEl('Montando o mapa da música…'));
     host.append(box);
     setTimeout(() => { if (!box.isConnected) return; const res = analyze(lyrics, opts); setTimeout(() => box.isConnected && done(res), 850); }, 30);
   }
