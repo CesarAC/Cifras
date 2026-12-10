@@ -5869,7 +5869,8 @@ const Video = (() => {
     async load(id, play) {
       this.vid = id; this.err = null; if (!this.yt) this.ready = false; this.paint();
       const YT = await loadApi();
-      if (this.vid !== id) return;
+      // fechado enquanto o player do YouTube carregava: não cria nem toca o vídeo
+      if (this.vid !== id || !this.open) return;
       if (!YT) { this.err = 'Não foi possível carregar o player do YouTube neste ambiente.'; this.paint(); return; }
       if (this.yt && this.yt.loadVideoById) { play ? this.yt.loadVideoById(id) : this.yt.cueVideoById(id); return; }
       const hold = el('div'); this.frame.querySelector('.vd-yt').append(hold);
@@ -5878,14 +5879,15 @@ const Video = (() => {
       this.yt = new YT.Player(hold, {
         videoId: id, playerVars: pv,
         events: {
-          onReady: () => { this.ready = true; this.yt.setVolume(this.vol); if (this.muted) this.yt.mute(); if (play && this.open) this.yt.playVideo(); this.paint(); },
-          onStateChange: e => { this.playing = e.data === 1 || e.data === 3; this.paint(); },
+          onReady: () => { this.ready = true; this.yt.setVolume(this.vol); if (this.muted) this.yt.mute(); if (play && this.open) this.yt.playVideo(); else if (!this.open) this.yt.pauseVideo(); this.paint(); },
+          // fechado antes do vídeo começar (o autoplay chega depois): pausa assim que ele tentar tocar
+          onStateChange: e => { if (!this.open && (e.data === 1 || e.data === 3)) { this.yt.pauseVideo(); this.playing = false; this.paint(); return; } this.playing = e.data === 1 || e.data === 3; this.paint(); },
           onError: e => { this.err = ERR[e.data] || 'Não foi possível reproduzir este vídeo.'; this.paint(); },
         },
       });
     },
     close() {
-      if (this.yt && this.ready) this.yt.pauseVideo();
+      if (this.yt && this.yt.pauseVideo) { try { this.yt.pauseVideo(); } catch (e) {} }
       this.open = false; this.playing = false; this.setMode(null); paintBtn();
     },
     setMode(m) {
