@@ -266,7 +266,9 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 @media (prefers-reduced-motion:reduce){.chd{transition:none}}
 .mk{color:var(--lime);font-size:.82em;font-weight:700;padding-right:3px}
 .tie{position:relative;display:inline-block;align-self:stretch;width:calc(var(--n)*16px*var(--z))}
-.tie svg{position:absolute;left:calc(-12px*var(--z));width:calc(100% + 12px*var(--z));top:calc(50% - 1px*var(--z));height:calc(9px*var(--z));fill:var(--mu);overflow:visible;pointer-events:none}
+.tie svg{position:absolute;left:calc(-12px*var(--z));width:calc(100% + 12px*var(--z));top:calc(50% + 12px*var(--z));height:calc(8px*var(--z));fill:var(--mu);overflow:visible;pointer-events:none}
+/* a ligadura fica abaixo dos acordes, como na partitura: a linha ganha altura para não encostar na de baixo */
+.c-line:has(.tie){padding-bottom:calc(12px*var(--z))}
 .tie.x svg{left:calc(-42px*var(--z));width:calc(100% + 42px*var(--z))}
 .tie .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .d{display:inline-block;color:var(--fa);font-size:.82em;font-weight:400;letter-spacing:.3em;transform:skewX(-6deg);padding:0 1px}
