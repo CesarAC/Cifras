@@ -1483,10 +1483,10 @@ const Cifra = (() => {
   // fórmulas aceitas: [unidades no compasso, posição do 2º acorde quando há só dois acordes]
   const METERS = { '2/4': [2, 2], '3/4': [3, 3], '4/4': [4, 3], '5/4': [5, 4], '6/8': [6, 4], '7/8': [7, 5], '9/8': [9, 4], '12/8': [12, 7] };
   const unitName = mt => (/\/8$/.test(mt) ? 'colcheias' : 'tempos');
-  // andamento sempre em semínimas (♩), como no click e nos programas de gravação, também no 6/8, 9/8 e 12/8
+  // andamento na figura de baixo da fórmula: ♩ no /4, ♪ (colcheia) no /8, como nos apps de metrônomo
   function tempoStr(meter, bpm) {
     const b = String(bpm || '').trim().replace(',', '.'); if (!b) return '';
-    return `♩ = ${b}`;
+    return `${String(meter || '').split('/')[1] === '8' ? '♪' : '♩'} = ${b}`;
   }
   // ~X/Y~ só no início do compasso: na partitura a fórmula nunca muda no meio de um compasso
   function parseMeasureM(tok) {
@@ -2440,7 +2440,7 @@ const Player = (() => {
     clk.forEach(c => { if (c.t > now - .01) { try { c.n.stop(0); } catch (e) {} } clk.delete(c); });
   }
   // duração da unidade da cifra (tempo nos compassos simples, colcheia nos /8) e pulsos do metrônomo
-  const unitSec = (mt, bpm) => { const d = +mt.split('/')[1]; return d === 8 ? 30 / bpm : 60 / bpm * 4 / d; };  // bpm em semínimas: a colcheia vale meio tempo
+  const unitSec = (mt, bpm) => { const d = +mt.split('/')[1]; return 60 / bpm * (d === 8 ? 1 : 4 / d); };  // bpm conta a figura de baixo da fórmula: no /8, cada colcheia é uma batida (como nos apps de metrônomo)
   // cada colcheia conta como um tempo também no 6/8, 9/8 e 12/8 (anel, contagem e metrônomo mostram 6, 9 ou 12); o andamento continua na semínima pontuada
   const pulses = (mt, units) => ({ step: 1, n: units });
   // ordem em que as linhas são tocadas; cada passada de seção começa com um marcador {sec}
@@ -3567,7 +3567,7 @@ const GD = {
       ['Fórmula de compasso', 'Quantos tempos cabem no compasso: 4/4 tem 4 semínimas; 6/8 tem 6 colcheias, agrupadas em 2 tempos.'],
       ['Tempo (pulso)', 'A batida que se conta. Nas fórmulas simples (2/4, 3/4, 4/4) é a semínima ♩; nas compostas (6/8, 9/8, 12/8) é a semínima pontuada ♩., que vale três colcheias.'],
       ['Subdivisão', 'A parte menor do tempo. Nas fórmulas em /8, cada ponto do rascunho vale uma colcheia, que é subdivisão, e não um tempo inteiro.'],
-      ['Andamento', 'A velocidade, em semínimas por minuto: ♩ = 72. É o campo “Tempo” do editor. No 6/8, 9/8 e 12/8 o valor também é da semínima ♩, como no click e nos programas de gravação: ♩ = 156 no 6/8 equivale a ♩. = 104.'],
+      ['Andamento', 'A velocidade, em batidas por minuto: ♩ = 72. É o campo “Tempo” do editor. No 6/8, 7/8, 9/8 e 12/8 o valor é da colcheia ♪, como nos apps de metrônomo: cada colcheia é uma batida, e ♪ = 156 no 6/8 equivale a ♩. = 52.'],
       ['Barra de tempo', 'A “/” pequena e inclinada da cifra: o acorde anterior continua soando nesse tempo.'],
       ['Contratempo', '“<”: o acorde entra no contratempo do tempo em que está escrito (“i”, “<” e “<<”: no i, no e e no a, contando “1 i e a”). Diferente do “push” do Nashville, que antecipa o tempo seguinte: aqui o acorde fica escrito onde soa, antes da barra quando chega antes da virada.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
