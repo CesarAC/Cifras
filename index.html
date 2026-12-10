@@ -265,14 +265,14 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .chd.on{background:color-mix(in srgb,var(--lime) 22%,var(--chip));box-shadow:none}
 @media (prefers-reduced-motion:reduce){.chd{transition:none}}
 .mk{color:var(--lavT);font-size:.82em;font-weight:700;margin-right:1px}
-.d{color:var(--fa);letter-spacing:.1em;font-weight:500}
+.d{display:inline-block;color:var(--fa);font-size:.82em;font-weight:400;letter-spacing:.3em;transform:skewX(-6deg);padding:0 1px}
 .m .mpar{font-weight:800;font-size:1.1em;margin:0 calc(-5px*var(--z));cursor:help}
 .seqc{display:inline-flex;padding:calc(3px*var(--z)) calc(8px*var(--z));border-radius:calc(7px*var(--z));background:var(--chip);color:var(--mintT);font-weight:550}
 .m.pct{color:var(--fa);font-weight:500;min-width:calc(34px*var(--z));justify-content:center}
 .lrep{display:inline-flex;align-items:center;margin-left:8px;padding:1px 6px;border-radius:999px;background:var(--grad);color:var(--gradTx);font-size:12.5px;font-weight:650}
 /* notação convencional: barra dupla e barra final desenhadas, N.C. e fermata */
-.bar.ln{gap:calc(3px*var(--z));padding:0 calc(6px*var(--z));min-width:0}
-.bar.ln i{display:block;width:1.5px;height:calc(20px*var(--z));background:var(--fa);border-radius:1px}
+.bar.ln{gap:calc(3px*var(--z));padding:0 calc(10px*var(--z));min-width:0}
+.bar.ln i{display:block;width:1.5px;height:calc(26px*var(--z));background:color-mix(in srgb,var(--fa) 80%,var(--bg));border-radius:1px}
 .bar.fin i:last-child{width:calc(4px*var(--z));background:var(--mu)}
 .c-line.volta{position:relative;width:fit-content;max-width:100%;padding-top:calc(20px*var(--z));margin-top:calc(12px*var(--z))}
 .c-line.volta::before{content:'';position:absolute;left:0;right:0;top:calc(4px*var(--z));border-top:1.5px solid var(--fa)}
@@ -4709,7 +4709,8 @@ function renderChart(w, r) {
     if (kind === 'rep') return el('span', 'bar rp', ':||');
     if (kind === 'start') return el('span', 'bar rp', '||:');
     if (kind === 'sig') return el('span', 'bar dbl', '||');
-    return el('span', 'bar', '|');
+    // barra simples: traço vertical alto, para não se confundir com a barra de tempo “/”
+    { const b = el('span', 'bar ln one'); b.setAttribute('aria-hidden', 'true'); b.append(el('i')); return b; }
   };
   for (let li = 0; li < r.lines.length; li++) {
     const L = r.lines[li];
