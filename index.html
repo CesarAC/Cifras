@@ -1092,6 +1092,22 @@ body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
 @keyframes pdq{50%{box-shadow:inset 0 0 0 2px transparent}}
 .pd-pill .tag{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;background:var(--lime);color:var(--limeTx);padding:2px 7px;border-radius:6px;display:none;pointer-events:none}
 .pd-pill.q .tag{display:block}
+/* seções da execução em círculos: borda na cor da seção; preenchidas depois de tocadas; a que vai tocar pisca (branco e cor escura) */
+.pd-rail{gap:12px;padding:12px 16px 9px}
+.pd-sc{--c:var(--lav);position:relative;width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:inherit;font-size:12.5px;font-weight:750;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s,box-shadow .15s}
+.pd-sc:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.pd-sc.done,.pd-sc.cur{background:var(--c);color:color-mix(in srgb,var(--c) 22%,#000)}
+.pd-sc.cur{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c)}
+.pd-sc:disabled{opacity:.5;cursor:default}
+.pd-sc .rp{position:absolute;top:-8px;left:calc(100% - 12px);display:flex;align-items:center;gap:3px;pointer-events:none}
+.pd-sc .rp b{min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--tx);color:var(--panel);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.pd-sc .rp i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--tx);line-height:1}
+.pd-sc .rp i:empty{display:none}
+.pd-sc.q{animation:pdsq .9s ease-in-out infinite}
+@keyframes pdsq{0%,100%{background:#fff;border-color:#fff;color:#000}50%{background:color-mix(in srgb,var(--c) 45%,#000);border-color:color-mix(in srgb,var(--c) 45%,#000);color:#fff}}
+.pd-sc .tag{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);font-size:10.5px;font-weight:700;white-space:nowrap;background:var(--lime);color:var(--limeTx);padding:2px 7px;border-radius:6px;display:none;pointer-events:none}
+.pd-sc.q .tag{display:block}
+@media (prefers-reduced-motion:reduce){.pd-sc.q{animation:none;background:#fff;color:#000}}
 /* dica do compasso sob o mouse */
 .pd-tip{position:fixed;z-index:80;transform:translate(-50%,calc(-100% - 10px));display:flex;align-items:center;gap:10px;padding:5px 6px 5px 8px;border-radius:10px;background:var(--tipBg);color:var(--tipTx);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
 .pd-tip.on{opacity:1}
@@ -2806,10 +2822,23 @@ const Player = (() => {
     hb.append(el('span', 'ntip up', 'Atalhos')); kbHint(hb, '?'); hb.addEventListener('click', () => toggleHelp());
     root.append(prev, ring, next, beat, sep(), now, map, tot, sep(), ag, hd, lp, sep(), mb, cn, hb);
     const rail = el('div', 'pd-rail'); rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', 'Seções');
-    const pills = P.secs.map((s, i) => {
-      const b = el('button', 'pd-pill'); b.type = 'button'; const fl = el('span', 'f'); fl.style.background = toneOf(s.name); fl.style.width = '100%';
-      b.append(fl, el('span', 'nm', s.name), el('span', 'tag', 'na próxima barra')); b.setAttribute('aria-label', 'Ir para ' + s.name);
-      b.addEventListener('click', () => gotoSec(i)); rail.append(b); return b;
+    // seções em círculos com a inicial (e o número, se houver: V2); as passadas seguidas de uma seção ("Refrão 1/2", "Refrão 2/2")
+    // viram um círculo só, com o número de vezes; na seção que está soando, "+n" diz quantas vezes ainda faltam
+    const groups = [], gOf = [];
+    P.secs.forEach((s, i) => {
+      const m = /^(.*) (\d+)\/(\d+)$/.exec(s.name), base = m ? m[1] : s.name, k = m ? +m[2] : 1, n = m ? +m[3] : 1;
+      const g = groups[groups.length - 1];
+      if (m && k > 1 && g && g.base === base && g.n === n && g.last === i - 1) { g.last = i; gOf[i] = groups.length - 1; return; }
+      groups.push({ base, n, first: i, last: i }); gOf[i] = groups.length - 1;
+    });
+    const ini = nm => { const w = String(nm || '').trim(); return ((w.match(/\p{L}/u) || ['?'])[0]).toLocaleUpperCase('pt-BR') + ((w.match(/\d+$/) || [''])[0]); };
+    const pills = groups.map(g => {
+      const b = el('button', 'pd-sc'); b.type = 'button'; b.style.setProperty('--c', toneOf(g.base));
+      b.append(el('span', 'l', ini(g.base)));
+      if (g.n > 1) { const rp = el('span', 'rp'); rp.append(el('b', null, String(g.n)), el('i')); b.append(rp); }
+      b.append(el('span', 'tag', 'na próxima barra'));
+      const lbl = g.base + (g.n > 1 ? ` (${g.n}x)` : ''); b.title = lbl; b.setAttribute('aria-label', 'Ir para ' + lbl);
+      b.addEventListener('click', () => gotoSec(g.first)); rail.append(b); return b;
     });
     const tip = el('div', 'pd-tip'); tip.setAttribute('aria-hidden', 'true');
     const tGo = el('span', null, ''), tLp = el('span', null, '');
@@ -2834,7 +2863,7 @@ const Player = (() => {
       const c = document.querySelector('#stage .chart.cols'); if (c) layoutCols(c, state.cols);
     };
     const ro = new ResizeObserver(fit); ro.observe(rail); addEventListener('resize', fit); fit();
-    D = { ro, fit, key, root, rail, tip, tGo, tLp, help: hl, hb, prev, next, ring, svg, pp, beat, now, tot, map, segs, dn, br, ph, ag, hd, lp, mb, cn, pills, n: 0, k: null, cin: null, si: null, q: null, ld: null };
+    D = { ro, fit, key, root, rail, tip, tGo, tLp, help: hl, hb, prev, next, ring, svg, pp, beat, now, tot, map, segs, dn, br, ph, ag, hd, lp, mb, cn, pills, groups, gOf, n: 0, k: null, cin: null, si: null, q: null, ld: null };
     dockSync();
   }
   function toggleHelp(on) { if (!D) return; const v = on == null ? !D.help.classList.contains('on') : on; D.help.classList.toggle('on', v); D.hb.classList.toggle('on', v); D.hb.setAttribute('aria-expanded', String(v)); }
@@ -2882,10 +2911,15 @@ const Player = (() => {
     if (D.si !== si) {
       D.si = si;
       D.segs.forEach((x, i) => x.classList.toggle('cur', i === si));
-      D.pills.forEach((b, i) => { b.classList.toggle('cur', i === si); b.querySelector('.f').style.width = '100%'; });
+      // já tocadas: preenchidas; a que soa: preenchida e com "+n"; as seguintes: só a borda
+      const gi = si >= 0 ? D.gOf[si] : -1;
+      D.pills.forEach((b, j) => {
+        const g = D.groups[j]; b.classList.toggle('cur', j === gi); b.classList.toggle('done', gi >= 0 && j < gi);
+        const lf = b.querySelector('.rp i'); if (lf) { const left = j === gi ? g.last - si : 0; lf.textContent = left > 0 ? '+' + left : ''; }
+      });
     }
     const q = P.pend && P.pend.sec != null ? P.pend.sec : P.jump && P.jump.sec != null ? P.jump.sec : -1;
-    if (D.q !== q) { D.q = q; D.pills.forEach((b, i) => b.classList.toggle('q', i === q)); }
+    if (D.q !== q) { D.q = q; const gq = q >= 0 ? D.gOf[q] : -1; D.pills.forEach((b, j) => b.classList.toggle('q', j === gq)); }
   }
   // destaca o compasso e o acorde que estão soando e leva a cifra junto
   function paint(force) {
@@ -3781,7 +3815,7 @@ function guiaPages() {
       secs: [{ id: 'passos', h: 'Passo a passo', steps: G.mapa.steps }] },
     { grp: 'Usar o app', id: 'tocar', t: 'Tocar a música', lead: 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam.',
       secs: [df('dock', 'O dock do rodapé', 'Os controles da música enquanto ela toca.', [
-               ['Seções', 'Seção anterior e seguinte (← →). Acima do dock ficam as seções: clique numa para ir até ela.'],
+               ['Seções', 'Seção anterior e seguinte (← →). Acima do dock, cada seção é um círculo com a inicial do nome (V2 para Verso 2), na cor da seção; clique num para ir até ela. O número em cima diz quantas vezes a seção toca seguida, e o “+n” ao lado, quantas vezes ainda faltam. Só a borda: ainda não tocou; preenchido: já tocou; piscando: é para onde a música vai.'],
                ['Pausar', 'Espaço pausa e retoma. O anel marca cada tempo e mostra o número do tempo.'],
                ['Tempo e mapa', 'O tempo da música fica em volta do mapa das seções: clique ou arraste para ir a qualquer ponto.'],
                ['Repetir e segurar', 'R repete a seção mais uma vez; H segura a seção até soltar.'],
