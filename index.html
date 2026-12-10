@@ -324,6 +324,9 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 /* a ligadura fica abaixo dos acordes, como na partitura: a linha ganha altura para não encostar na de baixo */
 .c-line:has(.tie){padding-bottom:calc(12px*var(--z))}
 .tie.x svg{left:calc(-42px*var(--z));width:calc(100% + 42px*var(--z))}
+/* compasso inteiro só de ligadura: compasso curto, para o arco não esticar demais */
+.m>.tie.x:last-child{width:calc(22px*var(--z))}
+.m>.tie.x:last-child svg{left:calc(-34px*var(--z));width:calc(100% + 34px*var(--z))}
 .tie .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .d{display:inline-block;color:var(--fa);font-size:.82em;font-weight:400;letter-spacing:.3em;transform:skewX(-6deg);padding:0 1px}
 .m .mpar{font-weight:800;font-size:1.1em;margin:0 calc(-5px*var(--z));cursor:help}
