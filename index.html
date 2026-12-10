@@ -265,6 +265,10 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .chd.on{background:color-mix(in srgb,var(--lime) 22%,var(--chip));box-shadow:none}
 @media (prefers-reduced-motion:reduce){.chd{transition:none}}
 .mk{color:var(--lime);font-size:.82em;font-weight:700;padding-right:3px}
+.tie{position:relative;display:inline-block;align-self:stretch;width:calc(var(--n)*16px*var(--z))}
+.tie svg{position:absolute;left:calc(-12px*var(--z));width:calc(100% + 12px*var(--z));top:calc(50% - 1px*var(--z));height:calc(9px*var(--z));fill:var(--mu);overflow:visible;pointer-events:none}
+.tie.x svg{left:calc(-42px*var(--z));width:calc(100% + 42px*var(--z))}
+.tie .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .d{display:inline-block;color:var(--fa);font-size:.82em;font-weight:400;letter-spacing:.3em;transform:skewX(-6deg);padding:0 1px}
 .m .mpar{font-weight:800;font-size:1.1em;margin:0 calc(-5px*var(--z));cursor:help}
 .seqc{display:inline-flex;padding:calc(3px*var(--z)) calc(8px*var(--z));border-radius:calc(7px*var(--z));background:var(--chip);color:var(--mintT);font-weight:550}
@@ -1461,6 +1465,9 @@ const Cifra = (() => {
         if (z) { els.push({ t: 'rest', n: z[0].length, raw: z[0] }); p = p.slice(z[0].length); continue; }
         const d = /^\.+/.exec(p);
         if (d) { els.push({ t: 'dots', n: d[0].length }); p = p.slice(d[0].length); continue; }
+        // ligadura: cada "~" é um tempo em que o acorde anterior continua soando, sem novo ataque
+        const lg = /^~+/.exec(p);
+        if (lg) { els.push({ t: 'dots', n: lg[0].length, tie: true }); p = p.slice(lg[0].length); continue; }
         const nc = NC_RE.exec(p);
         if (nc) { els.push({ t: 'nc', raw: nc[0] }); p = p.slice(nc[0].length); continue; }
         const c = CHORD_RE.exec(p);
@@ -1491,7 +1498,7 @@ const Cifra = (() => {
   // ~X/Y~ só no início do compasso: na partitura a fórmula nunca muda no meio de um compasso
   function parseMeasureM(tok) {
     let start = null, next = null, rest = '', last = 0, m;
-    const re = /~([^~]*)~/g;
+    const re = /~([^~]+)~/g;
     while ((m = re.exec(tok))) {
       const v = m[1].trim();
       if (!METERS[v]) return { err: 'meter', tok, el: m[0] };
@@ -1500,7 +1507,6 @@ const Cifra = (() => {
       rest += tok.slice(last, m.index); last = re.lastIndex;
     }
     rest += tok.slice(last);
-    if (rest.includes('~')) return { err: 'sym', tok, el: '~' };
     if (start == null && next == null) return parseMeasure(tok);
     const clean = rest.replace(/^-+|-+$/g, '').replace(/\(-+/g, '(').replace(/-+\)/g, ')');
     if (!clean.replace(/[-()]/g, '')) return { err: 'meteronly', tok };
@@ -2071,8 +2077,9 @@ const Cifra = (() => {
     const chordStr = e => (e.mk ? '<' : '') + labelOf(e) + (e.dia ? '◇' : '') + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
     // barras de tempo da lead sheet: cada ponto do rascunho vira uma "/"; cada "_" vira uma pausa de tempo 𝄽
     const slashes = n => Array(n).fill('/').join(' ');
+    const ties = n => Array(n).fill('‿').join(' ');
     const rests = n => Array(n).fill('𝄽').join(' ');
-    const elStr = e => e.t === 'dots' ? slashes(e.n) : e.t === 'rest' ? rests(e.n) : chordStr(e);
+    const elStr = e => e.t === 'dots' ? (e.tie ? ties(e.n) : slashes(e.n)) : e.t === 'rest' ? rests(e.n) : chordStr(e);
     const measureStr = m => {
       if (m.kind === 'pct') return '%';
       if (m.kind === 'seq') return '[' + seqStr(m) + ']';
@@ -2114,7 +2121,7 @@ const Cifra = (() => {
       { let cu = 1; for (const e of m.els) { if (e.t === 'rest') restAt.set(e, cu); cu += e.t === 'ch' || e.t === 'nc' ? (e.glue ? 0 : 1) : e.n; } }
       const at = e => beat.get(e) - 1 + (ANT[e.mk] || 0);
       const items = m.els.map((e, i) => {
-        if (e.t === 'dots') return { t: 'dots', text: slashes(e.n) };
+        if (e.t === 'dots') return e.tie ? { t: 'dots', tie: e.n, first: i === 0, text: ties(e.n) } : { t: 'dots', text: slashes(e.n) };
         if (e.t === 'rest') return { t: 'rest', text: rests(e.n), at: restAt.get(e) - 1 };
         if (e.t === 'nc') return { t: 'nc', text: 'N.C.', tip: `Sem acorde (N.C.) no ${ordinal(e, beat.get(e))}`, at: at(e) };
         const root = conv(e.deg, e.acc), bass = e.bdeg ? conv(e.bdeg, e.bacc) : '';
@@ -3518,6 +3525,7 @@ const GD = {
       ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “<” (no e) ou “<<” (no a) entra depois dele, no mesmo tempo. O “i” não pode ser colado. Aqui: Am no 1, C no “1 e”.', inC('6m<1-..')],
       ['1-..-<5 .', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 e” e continua soando no compasso seguinte (o ponto sozinho).', inC('1-..-<5 .')],
       ['1 .', 'Compasso sem acorde novo', 'Só pontos: o acorde anterior continua soando no compasso inteiro.', inC('1 .')],
+      ['1-..5 ~~~~', 'Ligadura', 'Cada “~” é um tempo em que o acorde anterior continua soando, sem novo ataque. Na cifra aparece a ligadura, que atravessa a barra de compasso como na partitura; quantos “~”, quantos tempos ela cobre. Aqui: G entra no tempo 4 e soa o compasso seguinte inteiro.', inC('1-..5 ~~~~')],
       ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): ninguém toca acorde nesse compasso ou tempo. Use em paradas, breques e trechos à capela.', inC('1 NC 4')],
       ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ depois do acorde.', inC('1 4*')],
       ['1-_-4-.', 'Pausa', '“_” é um tempo de silêncio: ninguém toca. Use “__” para dois tempos. Na cifra cada pausa aparece como 𝄽.', inC('1-_-4-.')],
@@ -3570,6 +3578,7 @@ const GD = {
       ['Andamento', 'A velocidade, em batidas por minuto: ♩ = 72. É o campo “Tempo” do editor. No 6/8, 7/8, 9/8 e 12/8 o valor é da colcheia ♪, como nos apps de metrônomo: cada colcheia é uma batida, e ♪ = 156 no 6/8 equivale a ♩. = 52.'],
       ['Barra de tempo', 'A “/” pequena e inclinada da cifra: o acorde anterior continua soando nesse tempo.'],
       ['Contratempo', '“<”: o acorde entra no contratempo do tempo em que está escrito (“i”, “<” e “<<”: no i, no e e no a, contando “1 i e a”). Diferente do “push” do Nashville, que antecipa o tempo seguinte: aqui o acorde fica escrito onde soa, antes da barra quando chega antes da virada.'],
+      ['Ligadura', 'O arco que liga o acorde aos tempos seguintes, atravessando a barra de compasso: o acorde continua soando, sem ser tocado de novo.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
       ['Losango', '◇ depois do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
       ['Pausa', '𝄽: um tempo de silêncio, sem acorde e sem batida.'],
@@ -4764,6 +4773,11 @@ function renderChart(w, r) {
         const par = t => { const p = el('span', 'mpar', t); p.title = 'Sequência rápida de acordes'; return p; };
         if (c.paren) m.append(par('('));
         for (const it of c.items) {
+          if (it.t === 'dots' && it.tie) {
+            const lg = el('span', 'tie' + (it.first ? ' x' : '')); lg.style.setProperty('--n', it.tie); lg.title = 'Ligadura: o acorde continua soando, sem novo ataque';
+            lg.innerHTML = '<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 2C22 10.5 78 10.5 99 2C78 7.6 22 7.6 1 2Z"/></svg>';
+            lg.append(el('span', 'sr', it.text)); m.append(lg); continue;
+          }
           if (it.t === 'dots') { m.append(el('span', 'd', it.text)); continue; }
           if (it.t === 'rest') { const z = el('span', 'rs', it.text); z.title = 'Pausa: silêncio no tempo'; m.append(z); continue; }
           if (it.t === 'nc') { const n = el('span', 'nc', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; m.append(n); continue; }
@@ -5963,7 +5977,7 @@ function openEditor(id, gotoLine, presetDraft) {
     // depois do último compasso: o "2x" da linha
     const m = row.querySelectorAll(':scope > .m')[idx]; if (!m) { const lr = row.querySelector('.lrep.lr'); return lr || row; }
     // acorde dentro do compasso: partes separadas por "-"; pontos não são acordes
-    const parts = tok.replace(/~[^~]*~/g, '').replace(/[()\[\]]/g, '').split('-'), here = parts[parts.length - 1];
+    const parts = tok.replace(/~[^~]+~/g, '').replace(/[()\[\]]/g, '').split('-'), here = parts[parts.length - 1];
     const isCh = p => p && !/^[._]+$/.test(p);
     const chd = isCh(here) && m.querySelectorAll('.chd,.nc')[parts.slice(0, -1).filter(isCh).length];
     return chd || m;
