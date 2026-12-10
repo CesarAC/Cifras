@@ -283,7 +283,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .chd.ferm{position:relative}
 .chd .fm{position:absolute;left:50%;bottom:66%;transform:translateX(-50%);font-size:1.35em;font-weight:400;line-height:1;color:var(--mu);pointer-events:none}
 /* Nashville: losango (ataca e deixa soar), acento ^, pausa de tempo e dinâmica */
-.chd.dia::before{content:'◇';margin-right:3px;color:var(--mintT);font-weight:500}
+.chd.dia::after{content:'◇';margin-left:3px;color:var(--mintT);font-weight:500}
 .chd.hit{position:relative}
 .chd .ac{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);font-size:1em;font-weight:800;line-height:1;color:var(--limeT);pointer-events:none}
 .chd.ferm.hit .ac{left:auto;right:2px;transform:none}
@@ -2068,8 +2068,8 @@ const Cifra = (() => {
     const octStr = o => String(o || '').replace(/'/g, '↑').replace(/,/g, '↓');
     const seqStr = m => m.notes.map(n => conv(n.deg, n.acc) + octStr(n.oct)).join(' ');
     const labelOf = e => e.t === 'nc' ? 'N.C.' : conv(e.deg, e.acc) + (e.q === 'm' ? 'm' : '') + e.suf + (e.bdeg ? '/' + conv(e.bdeg, e.bacc) : '');
-    // contratempo sempre como "<" (o tempo exato fica na dica); losango ◇ antes; acento ^ e fermata 𝄐 depois do acorde
-    const chordStr = e => (e.dia ? '◇' : '') + (e.mk ? '<' : '') + labelOf(e) + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
+    // contratempo sempre como "<" (o tempo exato fica na dica); losango ◇, acento ^ e fermata 𝄐 depois do acorde
+    const chordStr = e => (e.mk ? '<' : '') + labelOf(e) + (e.dia ? '◇' : '') + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
     // barras de tempo da lead sheet: cada ponto do rascunho vira uma "/"; cada "_" vira uma pausa de tempo 𝄽
     const slashes = n => Array(n).fill('/').join(' ');
     const rests = n => Array(n).fill('𝄽').join(' ');
@@ -3476,7 +3476,7 @@ const GD = {
     { id: 'como', h: 'Como o rascunho é lido', p: 'O app lê o rascunho linha por linha e reconhece quatro tipos de linha. Uma linha em branco encerra a seção atual.',
       steps: [['Nome da seção', 'Abre uma seção: intro, verso, refrão, ponte… Com “2x” ao lado, a seção inteira é tocada duas vezes.'],
               ['Deixa da letra', 'Opcional, logo abaixo do nome: o começo do trecho cantado, para você se localizar.'],
-              ['Linha de cifra', 'Os compassos da seção, em graus. O espaço separa compassos; o hífen junta acordes no mesmo compasso.'],
+              ['Linha de cifra', 'Os compassos da seção, em graus. O espaço separa compassos; o hífen junta acordes no mesmo compasso; colado com “<”, o acorde entra no mesmo tempo do anterior.'],
               ['Linha de controle', 'Muda o que vem depois: “sobe 2 semitons” antes de uma seção, “{” e “} 2x” em volta de linhas que se repetem, ou uma dinâmica como “p” ou “f”.']] },
     { id: 'exemplo', h: 'Do rascunho à cifra', p: 'O mesmo modelo, à esquerda em graus e à direita convertido para o tom de C. A cifra segue a grafia da partitura: a linha começa sem barra, cada seção fecha com barra dupla ‖ e a música termina com a barra final.', pair: true },
     { id: 'avisos', h: 'Pendências e sugestões', p: 'O app avisa de duas formas, com pesos diferentes.',
@@ -3489,7 +3489,7 @@ const GD = {
               ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
-              ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
+              ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
@@ -3515,11 +3515,11 @@ const GD = {
       ['6m-..-1', 'Segurar o acorde', 'Cada ponto segura o acorde por mais um tempo (no /8, por mais uma colcheia) e aparece como “/”. Aqui: Am nos tempos 1, 2 e 3; C no 4.', inC('6m-..-1')],
       ['(1-4-5-1)', 'Sequência rápida', 'Entre parênteses, um compasso inteiro com um acorde em cada tempo. Na cifra, os parênteses aparecem em negrito para destacar a passagem rápida.', inC('(1-4-5-1)')],
       ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 e”. Conte cada tempo como “1 i e a”: “i” entra no i, “<” no e, “<<” no a. Na cifra, todos aparecem como “<”; a posição exata fica na dica ao passar o mouse.', inC('1-<4-..')],
-      ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “<” entra depois dele, no mesmo tempo. Aqui: Am no 1, C no “1 e”.', inC('6m<1-..')],
+      ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “<” (no e) ou “<<” (no a) entra depois dele, no mesmo tempo. O “i” não pode ser colado. Aqui: Am no 1, C no “1 e”.', inC('6m<1-..')],
       ['1-..-<5 .', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 e” e continua soando no compasso seguinte (o ponto sozinho).', inC('1-..-<5 .')],
       ['1 .', 'Compasso sem acorde novo', 'Só pontos: o acorde anterior continua soando no compasso inteiro.', inC('1 .')],
       ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): ninguém toca acorde nesse compasso ou tempo. Use em paradas, breques e trechos à capela.', inC('1 NC 4')],
-      ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ antes do acorde.', inC('1 4*')],
+      ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ depois do acorde.', inC('1 4*')],
       ['1-_-4-.', 'Pausa', '“_” é um tempo de silêncio: ninguém toca. Use “__” para dois tempos. Na cifra cada pausa aparece como 𝄽.', inC('1-_-4-.')],
       ['1 5^', 'Acento', '“^” depois do acorde: ataque marcado e curto, a banda inteira junto. Na cifra aparece o ^ sobre o acorde.', inC('1 5^')],
       ['1!', 'Fermata', '“!” logo depois do acorde: segura além do tempo, até o regente soltar. Na cifra aparece o 𝄐 sobre o acorde.', inC('1!')],
@@ -3563,15 +3563,15 @@ const GD = {
       ['Tom de exibição', 'Transposição só para leitura, escolhida na barra de ferramentas. Não altera a cifra salva e fica guardada neste aparelho.'],
       ['Grafia simplificada', 'Troca nomes pouco usados (Cb, Fb, E#, B#) pelos equivalentes comuns (B, E, F, C) na música escolhida.']] },
     { id: 'ritmo2', h: 'Ritmo', items: [
-      ['Compasso', 'Grupo de tempos entre duas barras.'],
+      ['Compasso', 'Grupo de tempos entre duas barras de compasso (o traço vertical alto da cifra).'],
       ['Fórmula de compasso', 'Quantos tempos cabem no compasso: 4/4 tem 4 semínimas; 6/8 tem 6 colcheias, agrupadas em 2 tempos.'],
       ['Tempo (pulso)', 'A batida que se conta. Nas fórmulas simples (2/4, 3/4, 4/4) é a semínima ♩; nas compostas (6/8, 9/8, 12/8) é a semínima pontuada ♩., que vale três colcheias.'],
       ['Subdivisão', 'A parte menor do tempo. Nas fórmulas em /8, cada ponto do rascunho vale uma colcheia, que é subdivisão, e não um tempo inteiro.'],
       ['Andamento', 'A velocidade do pulso, escrita como na partitura: ♩ = 72, ou ♩. = 60 no 6/8. É o campo “Tempo” do editor.'],
-      ['Barra de tempo', 'A “/” da cifra: o acorde anterior continua soando nesse tempo.'],
+      ['Barra de tempo', 'A “/” pequena e inclinada da cifra: o acorde anterior continua soando nesse tempo.'],
       ['Contratempo', '“<”: o acorde entra no contratempo do tempo em que está escrito (“i”, “<” e “<<”: no i, no e e no a, contando “1 i e a”). Diferente do “push” do Nashville, que antecipa o tempo seguinte: aqui o acorde fica escrito onde soa, antes da barra quando chega antes da virada.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
-      ['Losango', '◇ antes do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
+      ['Losango', '◇ depois do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
       ['Pausa', '𝄽: um tempo de silêncio, sem acorde e sem batida.'],
       ['Acento', '^ sobre o acorde: ataque curto e marcado, com toda a banda junto (o “hit”).'],
       ['Dinâmica', 'A intensidade do som: p (piano, suave), mf (meio forte), f (forte) e variações.'],
@@ -3703,7 +3703,7 @@ function renderAtalhos() {
   const body = el('div', 'ga-b'); const c = el('div', 'ga-c'); body.append(c); pg.append(body);
   const intro = el('section', 'ga-intro');
   const it = el('div'); it.append(el('h2', null, 'Use o app sem tirar as mãos do teclado'), el('p', null, 'Os atalhos valem também para pedais que funcionam como teclado — útil para trocar de música e rolar a cifra durante a apresentação.'));
-  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Fora o Ctrl+S do formulário (que funciona sempre, junto com o Esc), nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, a troca de música, a rolagem e os atalhos de texto, vídeo e palco continuam valendo; os dos botões escondidos, não.'));
+  const tip = el('div', 'ga-card kb-tip'); tip.append(el('b', 'ga-lb', 'Bom saber'), el('p', null, 'Os atalhos de uma tecla não funcionam enquanto você digita em um campo de texto. Fora o Ctrl+S do formulário (que funciona sempre, junto com o Esc), nenhum atalho usa Ctrl ou ⌘ com letra, para não disputar com o navegador. No modo palco, a troca de música, a rolagem e os atalhos de texto, tocar, vídeo e palco continuam valendo; os dos botões escondidos, não.'));
   intro.append(it, tip); c.append(intro);
   const grid = el('div', 'ga-mas kb-mas'); c.append(grid);
   const g = (title, where, rows) => {
@@ -3714,7 +3714,7 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
-    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde'], ['P', 'Tocar a música inteira'], ['Espaço', 'Tocando: pausar ou continuar'], ['Esc', 'Tocando: parar'], ['← →', 'Tocando: seção anterior ou seguinte'], ['R', 'Tocando: repetir a seção mais uma vez'], ['H', 'Tocando: segurar a seção'], ['Shift+clique', 'Tocando: loop do compasso (o segundo estende)'], ['L', 'Tocando: desfazer o loop'], ['F', 'Entrar ou sair do modo palco']]),
+    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde'], ['P', 'Tocar a música inteira'], ['Espaço', 'Tocando: pausar ou continuar'], ['Esc', 'Tocando: parar'], ['← →', 'Tocando: seção anterior ou seguinte'], ['R', 'Tocando: repetir a seção mais uma vez'], ['H', 'Tocando: segurar a seção'], ['Shift+clique', 'Tocando: loop do compasso (o segundo estende)'], ['L', 'Tocando: desfazer o loop'], ['?', 'Tocando: mostrar os atalhos da execução'], ['F', 'Entrar ou sair do modo palco']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['Y', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
