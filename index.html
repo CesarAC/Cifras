@@ -973,6 +973,9 @@ body.playmode .s-head .tools>:not(.tg-play){display:none}
 body.playmode .s-rep{display:none}
 :root{--pd-peach:#EEDAC8;--pd-coral:#F6A994}
 :root[data-theme="light"]{--pd-peach:#A8642A;--pd-coral:#C2462B}
+.mignote{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--info) 14%,transparent);font-size:12.5px;line-height:1.5;color:var(--tx)}
+.mignote p{margin:6px 0 2px;font-weight:600}
+.mignote ul{margin:0;padding-left:18px}
 svg.i.g16{width:16px;height:16px}
 svg.i .st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* execução: dock no rodapé, centralizado na cifra; acima dele, as seções */
@@ -1368,7 +1371,7 @@ const Cifra = (() => {
   const REP_RE = /^\(?(?:(\d+)[xX]|[xX](\d+))\)?$/;
   function parseRep(tok) { const m = REP_RE.exec(tok); return m ? parseInt(m[1] || m[2], 10) : null; }
   // grau, qualidade ("m" menor; "M" maior explícito; o "m" de "maj" é sufixo), sufixo, marcas (! fermata, * ataca e deixa soar, ^ acento) e baixo
-  const CHORD_RE = /^(<<|<|i)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?([^./!*^_]*)([!*^]*)(?:\/([b#]?)([1-7]))?([!*^]*)/;
+  const CHORD_RE = /^(<<|<|i)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?([^./!*^_<]*)([!*^]*)(?:\/([b#]?)([1-7]))?([!*^]*)/;
   const NC_RE = /^N\.?C\.?/i;
   // grafia única dos sufixos, no padrão brasileiro (Chediak): 7M, 7(9), m7(b5), °, (add9)
   function normSuffix(q, suf) {
@@ -1448,27 +1451,30 @@ const Cifra = (() => {
     const els = [];
     const parts = tok.split('-');
     for (let i = 0; i < parts.length; i++) {
-      let p = parts[i];
+      let p = parts[i]; const p0 = els.length;
       if (p === '') continue;               // hífen sem elemento
       if (REP_RE.test(p)) return { err: 'repj', tok };
       while (p.length) {
         // pausa: cada "_" é um tempo de silêncio
         const z = /^_+/.exec(p);
-        if (z) { els.push({ t: 'rest', n: z[0].length }); p = p.slice(z[0].length); continue; }
+        if (z) { els.push({ t: 'rest', n: z[0].length, raw: z[0] }); p = p.slice(z[0].length); continue; }
         const d = /^\.+/.exec(p);
         if (d) { els.push({ t: 'dots', n: d[0].length }); p = p.slice(d[0].length); continue; }
         const nc = NC_RE.exec(p);
-        if (nc) { els.push({ t: 'nc' }); p = p.slice(nc[0].length); continue; }
+        if (nc) { els.push({ t: 'nc', raw: nc[0] }); p = p.slice(nc[0].length); continue; }
         const c = CHORD_RE.exec(p);
         if (!c || c[0] === '') return { err: 'sym', tok, el: p };
         const ns = normSuffix(c[4] || '', c[5]);
-        els.push({ t: 'ch', mk: c[1] || '', acc: c[2], deg: +c[3], q: ns.q, suf: ns.suf, rawSuf: c[5], bacc: c[7], bdeg: c[8] ? +c[8] : null, ferm: /!/.test(c[6] + c[9]), dia: /\*/.test(c[6] + c[9]), hit: /\^/.test(c[6] + c[9]) });
+        // colado ao elemento anterior (sem hífen), com "<" ou "<<": entra no mesmo tempo, no contratempo (ex.: 6m<1 = 6m no 1, 1 no "1 e")
+        const prv = els.length > p0 ? els[els.length - 1] : null, glue = !!c[1] && !!prv && prv.t !== 'dots';
+        if (glue && !(ANT[c[1]] > (prv.t === 'ch' ? ANT[prv.mk] || 0 : 0))) return { err: 'glue', tok, el: p };
+        els.push({ t: 'ch', glue, raw: c[0].slice((c[1] || '').length), mk: c[1] || '', acc: c[2], deg: +c[3], q: ns.q, suf: ns.suf, rawSuf: c[5], bacc: c[7], bdeg: c[8] ? +c[8] : null, ferm: /!/.test(c[6] + c[9]), dia: /\*/.test(c[6] + c[9]), hit: /\^/.test(c[6] + c[9]) });
         p = p.slice(c[0].length);
         if (p.startsWith('/')) return { err: 'sym', tok, el: '/' + p.slice(1) };
       }
     }
     if (!els.length) return { err: 'sym', tok, el: tok };
-    if (!els.some(e => e.t === 'ch' || e.t === 'nc' || e.t === 'rest')) return { err: 'dots', tok };
+    // só pontos: o acorde anterior continua soando no compasso inteiro
     return { kind: 'ch', els };
   }
 
@@ -1503,16 +1509,120 @@ const Cifra = (() => {
     if (start) r.meterStart = start; if (next) r.meterNext = next;
     return r;
   }
-  function timing(meas, mt) {
+  // contratempo dentro do tempo: "i", "<" e "<<" entram no i, no e e no a do tempo em que estão escritos ("1 i e a")
+  const ANT = { i: .25, '<': .5, '<<': .75 };
+  // posição (tempo) de cada acorde; o colado fica no tempo do elemento anterior. old: regra antiga, sem acordes colados
+  function timing(meas, mt, old) {
     const [units, second] = METERS[mt] || METERS['4/4'];
-    const chords = meas.els.filter(e => e.t === 'ch' || e.t === 'nc');
+    const gl = e => !old && e.glue;
+    const chords = meas.els.filter(e => (e.t === 'ch' || e.t === 'nc') && !gl(e));
     const dots = meas.els.filter(e => e.t === 'dots' || e.t === 'rest');
     if (chords.length === 2 && !dots.length) {
-      return { used: 2, fits: 2 <= units, pos: [[chords[0], 1], [chords[1], second]] };
+      let k = 0; const pos = meas.els.map(e => [e, gl(e) ? (k === 1 ? 1 : second) : (k++ === 0 ? 1 : second)]);
+      return { used: 2, fits: 2 <= units, pos };
     }
     let cur = 1; const pos = [];
-    for (const e of meas.els) { if (e.t === 'ch' || e.t === 'nc') { pos.push([e, cur]); cur++; } else cur += e.n; }
+    for (const e of meas.els) { if (e.t === 'ch' || e.t === 'nc') { if (gl(e)) pos.push([e, cur - 1]); else { pos.push([e, cur]); cur++; } } else cur += e.n; }
     return { used: cur - 1, fits: cur - 1 <= units, pos };
+  }
+
+  /* ---------- regra antiga do "<" → regra nova ----------
+     Antes, a marca antecipava o tempo em que o acorde estava escrito (Nashville): "<" no tempo 3 soava no "2 e".
+     Agora, ela vale dentro do próprio tempo: "<" no tempo 2 soa no "2 e". As cifras gravadas antes da mudança são convertidas ao abrir;
+     cada acorde soa no mesmo instante de antes. Antecipações na virada do compasso vão para o último tempo do compasso anterior;
+     quando isso muda o sentido (outra seção, linha repetida, bloco, "%", outra fórmula), o compasso fica como está e entra na lista de revisão. */
+  const ANT_OLD = { i: .75, '<': .5, '<<': .25 }, MK_AT = { 0.25: 'i', 0.5: '<', 0.75: '<<' };
+  function migrateDraft(text, meter0) {
+    const src = String(text || '');
+    if (!/<|(^|[\s(\-~])i[b#]?[1-7]/m.test(src)) return { draft: text, changed: false, review: [] };
+    const lines = src.replace(/\r\n?/g, '\n').split('\n'), P = parseDraft(src), review = [];
+    const M = []; let curM = METERS[meter0] ? meter0 : '4/4', pend = null;
+    for (const it of P.items) {
+      if (it.type !== 'sec' || it.repeatOf) continue;
+      let inBlk = false;
+      for (const l of it.lines) {
+        if (!l.measures) continue;
+        if (l.bStart) inBlk = true;
+        l.measures.forEach((m, k) => {
+          if (pend) { curM = pend; pend = null; }
+          if (m.meterStart) curM = m.meterStart;
+          M.push({ m, mt: curM, sec: it, line: l, k, blk: inBlk || !!l.ending });
+          if (m.meterNext) pend = m.meterNext;
+        });
+        if (l.blockEnd) inBlk = false;
+      }
+    }
+    const hasMk = x => x.m.kind === 'ch' && x.m.els.some(e => e.mk);
+    // tempos do compasso pela regra antiga: base (no tempo) e acordes no contratempo de cada tempo
+    const slotsOf = x => {
+      if (x.S) return x.S;
+      const U = METERS[x.mt][0], S = Array.from({ length: U }, () => ({ base: null, push: [] })), cross = [];
+      const tm = timing(x.m, x.mt, true), beat = new Map(tm.pos);
+      let cur = 1;
+      for (const e of x.m.els) {
+        if (e.t === 'rest') { for (let q = 0; q < e.n; q++) if (S[cur - 1 + q]) S[cur - 1 + q].base = { raw: '_', rest: true }; cur += e.n; }
+        else if (e.t === 'dots') cur += e.n;
+        else {
+          const st = beat.get(e) - 1 - (ANT_OLD[e.mk] || 0); cur++;
+          if (st < 0) { cross.push({ e, st }); continue; }
+          const sl = Math.floor(st + 1e-9), fr = Math.round((st - sl) * 4) / 4;
+          if (!S[sl]) { x.bad = 'passa do fim do compasso'; continue; }
+          if (!fr) S[sl].base = { raw: e.raw }; else S[sl].push.push({ raw: e.raw, mk: MK_AT[fr] });
+        }
+      }
+      x.S = S; x.cross = cross; return S;
+    };
+    const emit = x => {
+      const S = x.S, U = S.length, second = METERS[x.mt][1];
+      const full = S.map((s, i) => (s.base || s.push.length) ? i : -1).filter(i => i >= 0);
+      const txt = s => { let a = s.base ? s.base.raw : ''; s.push.sort((p, q) => ANT[p.mk] - ANT[q.mk]).forEach((p, j) => { if ((s.base || j) && p.mk === 'i') x.bad = 'dois acordes no mesmo tempo com “i”'; a += p.mk + p.raw; }); return a; };
+      const chordy = s => !(s.base && s.base.rest) || s.push.length;
+      let parts;
+      // dois acordes nos tempos 1 e do meio: a forma curta "a-b" (sem pontos divide o compasso ao meio)
+      if (full.length === 2 && full[0] === 0 && full[1] === second - 1 && full.every(i => chordy(S[i]) && !(S[i].base && S[i].base.rest))) parts = [txt(S[0]), txt(S[second - 1])];
+      else {
+        parts = []; const last = full.length ? full[full.length - 1] : 0;
+        for (let i = 0; i <= last; i++) {
+          const s = S[i], v = (s.base || s.push.length) ? txt(s) : '.';
+          const pv = parts[parts.length - 1];
+          if (v === '.' && pv && /^\.+$/.test(pv)) parts[parts.length - 1] += '.';
+          else if (v === '_' && pv && /^_+$/.test(pv)) parts[parts.length - 1] += '_';
+          else parts.push(v);
+        }
+        const nCh = parts.filter(p => !/^[._]+$/.test(p)).length;
+        if (parts.length === 2 && nCh === 2 && second !== 2) parts.push('.');
+      }
+      let s = parts.join('-'); if (x.m.paren) s = '(' + s + ')'; if (x.m.meterStart) s = '~' + x.m.meterStart + '~' + s;
+      return s;
+    };
+    const flag = (x, why) => { review.push({ line: x.line.ln, tok: x.m.src, why }); x.keep = true; };
+    M.forEach((x, i) => {
+      if (!hasMk(x)) return;
+      slotsOf(x);
+      if (!x.cross.length) { x.dirty = true; return; }
+      const pv = M[i - 1], nx = M[i + 1];
+      const why = !pv ? 'é o primeiro compasso da música' : pv.sec !== x.sec ? 'o compasso anterior é de outra seção' : x.blk || pv.blk ? 'está num bloco { }'
+        : pv.line !== x.line && (pv.line.rep || x.line.rep) ? 'a linha se repete' : pv.mt !== x.mt ? 'muda a fórmula de compasso'
+        : pv.m.kind !== 'ch' || pv.keep ? 'o compasso anterior é “%” ou sequência de notas' : nx && nx.m.kind === 'pct' && nx.line === x.line ? 'o compasso seguinte é “%”' : '';
+      if (why) { flag(x, why); return; }
+      const PS = slotsOf(pv), U = PS.length;
+      for (const c of x.cross) { const st = U + c.st, sl = Math.floor(st + 1e-9), fr = Math.round((st - sl) * 4) / 4; PS[sl].push.push({ raw: c.e.raw, mk: MK_AT[fr] }); }
+      pv.dirty = true; x.dirty = true;
+    });
+    const byLine = new Map(); let changed = false;
+    for (const x of M) {
+      if (!x.dirty || x.keep) continue;
+      const nt = emit(x);
+      if (x.bad) { flag(x, x.bad); continue; }
+      if (nt !== x.m.src) { (byLine.get(x.line.ln) || byLine.set(x.line.ln, new Map()).get(x.line.ln)).set(x.k, nt); changed = true; }
+    }
+    for (const [ln, ch] of byLine) {
+      const raw = lines[ln - 1], lead = /^\s*/.exec(raw)[0], toks = splitTokens(raw);
+      if (toks.length > 1 && parseRep(toks[toks.length - 1]) != null) { const rp = toks.pop(); ch.forEach((v, k) => { toks[k] = v; }); toks.push(rp); }
+      else ch.forEach((v, k) => { toks[k] = v; });
+      lines[ln - 1] = lead + toks.join(' ');
+    }
+    return { draft: changed ? lines.join('\n') : text, changed, review };
   }
 
   // radicais: qualquer forma do verbo vale (sobe, suba, subir, subimos, aumente, elevar, alçar…)
@@ -1863,7 +1973,7 @@ const Cifra = (() => {
               pct: `Linha ${ln}: “${t}” — “%” combinado com outros elementos no mesmo compasso.`,
               repj: `Linha ${ln}: “${t}” — termo de repetição unido por “-” a um compasso.`,
               sym: `Linha ${ln}: “${t}” — símbolo ou grau não reconhecido (“${m.el}”).`,
-              dots: `Linha ${ln}: “${t}” — pontos soltos, sem acorde no compasso. Para repetir o compasso anterior, use “%”.`,
+              glue: `Linha ${ln}: “${t}” — acordes colados fora de ordem (“${m.el}”). Colado ao anterior, o acorde entra depois dele no mesmo tempo: use “<” (no e) ou “<<” (no a), em ordem, como 6m<1.`,
             };
             q(E[m.err], ln); return;
           }
@@ -1957,7 +2067,7 @@ const Cifra = (() => {
     const octStr = o => String(o || '').replace(/'/g, '↑').replace(/,/g, '↓');
     const seqStr = m => m.notes.map(n => conv(n.deg, n.acc) + octStr(n.oct)).join(' ');
     const labelOf = e => e.t === 'nc' ? 'N.C.' : conv(e.deg, e.acc) + (e.q === 'm' ? 'm' : '') + e.suf + (e.bdeg ? '/' + conv(e.bdeg, e.bacc) : '');
-    // antecipação sempre como "<" (convenção do Nashville); losango ◇ antes; acento ^ e fermata 𝄐 depois do acorde
+    // contratempo sempre como "<" (o tempo exato fica na dica); losango ◇ antes; acento ^ e fermata 𝄐 depois do acorde
     const chordStr = e => (e.dia ? '◇' : '') + (e.mk ? '<' : '') + labelOf(e) + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
     // barras de tempo da lead sheet: cada ponto do rascunho vira uma "/"; cada "_" vira uma pausa de tempo 𝄽
     const slashes = n => Array(n).fill('/').join(' ');
@@ -1971,19 +2081,21 @@ const Cifra = (() => {
     };
     const ordinal = (e, beat) => {
       const mk = e.mk === 'i' ? 'i' : e.mk === '<' ? 'e' : e.mk === '<<' ? 'a' : '';
-      return `tempo ${beat}${mk}`;
+      return mk ? `${beat} ${mk}` : `tempo ${beat}`;
     };
     let curMeter = meter;
     const measureTip = (m, mt) => {
       if (m.kind === 'pct') return 'Repete o compasso anterior';
       if (m.kind === 'seq') return 'Sequência de notas, sem ritmo definido (↑ oitava acima, ↓ oitava abaixo)';
       const t = timing(m, mt);
+      if (!t.pos.length && !m.els.some(e => e.t === 'rest')) return 'O acorde anterior continua soando';
       if (m.els.some(e => e.t === 'rest')) {
         // com pausa: lista acordes e silêncios na ordem em que acontecem
         const parts = []; let cur = 1;
         for (const e of m.els) {
           if (e.t === 'rest') { parts.push(e.n > 1 ? `pausa nos tempos ${cur} a ${cur + e.n - 1}` : `pausa no tempo ${cur}`); cur += e.n; }
           else if (e.t === 'dots') cur += e.n;
+          else if (e.glue) parts.push(`${labelOf(e)} no ${ordinal(e, cur - 1)}`);
           else { parts.push(`${labelOf(e)} no ${ordinal(e, cur)}`); cur++; }
         }
         return parts.join(', ');
@@ -1997,10 +2109,10 @@ const Cifra = (() => {
       if (m.kind === 'seq') return { kind: 'seq', text: seqStr(m), tip: measureTip(m, mt), notes: m.notes.map(n => ({ n: conv(n.deg, n.acc), o: (String(n.oct || '').match(/'/g) || []).length - (String(n.oct || '').match(/,/g) || []).length })) };
       if (m.kind !== 'ch') return { kind: m.kind, text, tip: measureTip(m, mt) };
       const t = timing(m, mt); const beat = new Map(t.pos.map(([e, b]) => [e, b]));
-      // para tocar: início de cada acorde e pausa no compasso, em unidades (antecipação "i", "<" e "<<" entra 3/4, 1/2 e 1/4 de tempo antes)
-      const ANT = { i: .75, '<': .5, '<<': .25 }, restAt = new Map();
-      { let cu = 1; for (const e of m.els) { if (e.t === 'rest') restAt.set(e, cu); cu += e.t === 'ch' || e.t === 'nc' ? 1 : e.n; } }
-      const at = e => beat.get(e) - 1 - (ANT[e.mk] || 0);
+      // para tocar: início de cada acorde e pausa no compasso, em unidades ("i", "<" e "<<" entram 1/4, 1/2 e 3/4 de tempo depois do tempo)
+      const restAt = new Map();
+      { let cu = 1; for (const e of m.els) { if (e.t === 'rest') restAt.set(e, cu); cu += e.t === 'ch' || e.t === 'nc' ? (e.glue ? 0 : 1) : e.n; } }
+      const at = e => beat.get(e) - 1 + (ANT[e.mk] || 0);
       const items = m.els.map((e, i) => {
         if (e.t === 'dots') return { t: 'dots', text: slashes(e.n) };
         if (e.t === 'rest') return { t: 'rest', text: rests(e.n), at: restAt.get(e) - 1 };
@@ -2079,7 +2191,7 @@ const Cifra = (() => {
   }
   // chave de seção: o mesmo nome que o rascunho produz ("pre" → PRÉ-REFRÃO, "refrão 2x" → REFRÃO)
   const secKey = s => sectionName(stripHeaderTail(String(s || '')));
-  return { convert, parseKey, shiftKey, parseDraft, degreeNote, titleCase, chordInfo, tempoStr, secKey, meters: Object.keys(METERS) };
+  return { convert, migrateDraft, parseKey, shiftKey, parseDraft, degreeNote, titleCase, chordInfo, tempoStr, secKey, meters: Object.keys(METERS) };
 })();
 </script>
 <script data-app>
@@ -2904,9 +3016,17 @@ function setStore() {
     w.append(d, el('span', null, t));
   });
 }
+// notação 2: o "<" vale dentro do tempo em que está escrito. Cifras gravadas antes são convertidas só na memória; vão para o banco quando salvas
+const migNotes = new Map();
+function migSong(id, v) {
+  if (v.nv >= 2 || !v.draft) return v;
+  let r; try { r = Cifra.migrateDraft(v.draft, v.meter); } catch (e) { return v; }
+  if (r.changed || r.review.length) migNotes.set(id, r); else migNotes.delete(id);
+  return Object.assign({}, v, { draft: r.draft, nv: 2 });
+}
 function ingest(entries) {
   store.songs = new Map(); store.reps = new Map();
-  for (const [id, v] of entries) { if (!v) continue; (v.kind === 'rep' ? store.reps : store.songs).set(id, v); }
+  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, v); else store.songs.set(id, migSong(id, v)); }
 }
 const LS_SEED = 'cifras_seed_v1';
 function readSeed() { try { const s = document.getElementById('seed'); return s ? JSON.parse(s.textContent) : null; } catch (e) { return null; } }
@@ -3032,6 +3152,8 @@ function fbAccount(user) {
   const lbl = 'Sair da conta · ' + (user.email || 'Google'); b.setAttribute('aria-label', lbl); b.querySelector('.ntip').textContent = lbl;
 }
 async function putDoc(id, data) {
+  // importação de dados antigos: converte a notação antes de gravar
+  if (data.kind !== 'rep') data = migSong(id, data);
   if (store.mode === 'db') await store.col.doc(id).set(data);
   (data.kind === 'rep' ? store.reps : store.songs).set(id, data); if (store.mode !== 'db') persistLocal();
 }
@@ -3383,7 +3505,10 @@ const GD = {
       ['6m-1', 'Dois acordes no compasso', 'Sem pontos, dividem o compasso ao meio: no 4/4 caem nos tempos 1 e 3; no 6/8, nas colcheias 1 e 4.', inC('6m-1')],
       ['6m-..-1', 'Segurar o acorde', 'Cada ponto segura o acorde por mais um tempo (no /8, por mais uma colcheia) e aparece como “/”. Aqui: Am nos tempos 1, 2 e 3; C no 4.', inC('6m-..-1')],
       ['(1-4-5-1)', 'Sequência rápida', 'Entre parênteses, um compasso inteiro com um acorde em cada tempo. Na cifra, os parênteses aparecem em negrito para destacar a passagem rápida.', inC('(1-4-5-1)')],
-      ['6m-<1-..', 'Antecipação', '“<” antes do acorde: ele entra um pouco antes do tempo, no contratempo (o “push” do Nashville). Para ser exato, conte cada tempo como “1 i e a”: “i” entra no i, “<” no e, “<<” no a. Na cifra, todos aparecem como “<”; a posição exata fica na dica ao passar o mouse.', inC('6m-<1-..')],
+      ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 e”. Conte cada tempo como “1 i e a”: “i” entra no i, “<” no e, “<<” no a. Na cifra, todos aparecem como “<”; a posição exata fica na dica ao passar o mouse.', inC('1-<4-..')],
+      ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “<” entra depois dele, no mesmo tempo. Aqui: Am no 1, C no “1 e”.', inC('6m<1-..')],
+      ['1-..-<5 .', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 e” e continua soando no compasso seguinte (o ponto sozinho).', inC('1-..-<5 .')],
+      ['1 .', 'Compasso sem acorde novo', 'Só pontos: o acorde anterior continua soando no compasso inteiro.', inC('1 .')],
       ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): ninguém toca acorde nesse compasso ou tempo. Use em paradas, breques e trechos à capela.', inC('1 NC 4')],
       ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ antes do acorde.', inC('1 4*')],
       ['1-_-4-.', 'Pausa', '“_” é um tempo de silêncio: ninguém toca. Use “__” para dois tempos. Na cifra cada pausa aparece como 𝄽.', inC('1-_-4-.')],
@@ -3435,7 +3560,7 @@ const GD = {
       ['Subdivisão', 'A parte menor do tempo. Nas fórmulas em /8, cada ponto do rascunho vale uma colcheia, que é subdivisão, e não um tempo inteiro.'],
       ['Andamento', 'A velocidade do pulso, escrita como na partitura: ♩ = 72, ou ♩. = 60 no 6/8. É o campo “Tempo” do editor.'],
       ['Barra de tempo', 'A “/” da cifra: o acorde anterior continua soando nesse tempo.'],
-      ['Antecipação', '“<”: o acorde entra antes do tempo, no contratempo. No Nashville se chama “push”. Para marcar a posição exata, “i”, “<” e “<<” entram no i, no e e no a do tempo (“1 i e a”); na cifra, todos aparecem como “<”.'],
+      ['Contratempo', '“<”: o acorde entra no contratempo do tempo em que está escrito (“i”, “<” e “<<”: no i, no e e no a, contando “1 i e a”). Diferente do “push” do Nashville, que antecipa o tempo seguinte: aqui o acorde fica escrito onde soa, antes da barra quando chega antes da virada.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
       ['Losango', '◇ antes do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
       ['Pausa', '𝄽: um tempo de silêncio, sem acorde e sem batida.'],
@@ -3791,6 +3916,7 @@ function parseImport(text) {
     if (v.kind === 'rep') out[id] = { kind: 'rep', name: String(v.name || 'Sem nome').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : todayStr(), desc: String(v.desc || '').slice(0, 280), songIds: Array.isArray(v.songIds) ? v.songIds.filter(x => typeof x === 'string') : [], createdAt: String(v.createdAt || ''), updatedAt: String(v.updatedAt || '') };
     else out[id] = { name: String(v.name || 'Sem nome').slice(0, 120), singer: String(v.singer || '').slice(0, 120), key: String(v.key || '').slice(0, 8), meter: Cifra.meters.includes(v.meter) ? v.meter : '', bpm: String(v.bpm || '').slice(0, 8), draft: String(v.draft || '').slice(0, 50000), order: Number.isFinite(v.order) ? v.order : undefined, updatedAt: String(v.updatedAt || '') };
     if (out[id].order === undefined) delete out[id].order;
+    if (v.kind !== 'rep' && v.nv >= 2) out[id].nv = 2;
     if (v.kind !== 'rep') { const mp = cleanMap(v.map); if (mp) out[id].map = mp; if (typeof v.video === 'string' && Video.ytId(v.video)) out[id].video = v.video.trim().slice(0, 300); }
   }
   return { exportedAt: payload.exportedAt || '', data: out };
@@ -5640,6 +5766,12 @@ function openEditor(id, gotoLine, presetDraft) {
   const msTog = foldBtn('Seções do mapa', () => msBox.classList.contains('mfold'), on => msBox.classList.toggle('mfold', on), LS_MFOLD);
   const msSum = el('span', 'sum');
   msTog.append(msSum);
+  const mg = id && migNotes.get(id);
+  if (mg) {
+    const nb = el('div', 'mignote'); nb.append(el('b', null, 'Rascunho convertido para a nova regra do “<”. '), document.createTextNode('Agora “<” vale dentro do tempo em que está escrito (no 2, soa no “2 e”); os acordes continuam soando no mesmo lugar de antes. Confira e salve.'));
+    if (mg.review.length) { const ul = el('ul'); mg.review.forEach(x => ul.append(el('li', null, `Linha ${x.line}: “${x.tok}” começa antes da barra e não foi movido (${x.why}). Passe o acorde para o fim do compasso anterior.`))); nb.append(el('p', null, 'Revise à mão:'), ul); }
+    fDraft.append(nb);
+  }
   edw.append(gut, ta); fDraft.append(edw, el('span', 'hint', 'Linha em branco separa seções. Use “Mostrar sintaxe” para consultar a notação.'), msBox);
   form.append(fTog, fName, fSinger, fKey, fBpm, fMeter, fVid, fDraft);
   setFold(!!s && lsGet(LS_FFOLD) === true, true);
@@ -5932,7 +6064,7 @@ function openEditor(id, gotoLine, presetDraft) {
     const sid = id || pendingId || (pendingId = newId());
     const order = s && s.order != null ? s.order : (sorted().reduce((mx, x) => Math.max(mx, x.order ?? -1), -1) + 1);
     try {
-      const doc = { name: b.name, singer: Cifra.titleCase(b.singer || ''), key: b.key.trim(), meter: b.meter, bpm: String(b.bpm).trim(), draft: b.draft, order, updatedAt: new Date().toISOString() };
+      const doc = { name: b.name, singer: Cifra.titleCase(b.singer || ''), key: b.key.trim(), meter: b.meter, bpm: String(b.bpm).trim(), draft: b.draft, nv: 2, order, updatedAt: new Date().toISOString() };
       if (b.map) doc.map = cleanMap(b.map);
       if (b.video) doc.video = b.video.slice(0, 300);
       await putSong(sid, doc);
