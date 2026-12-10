@@ -980,9 +980,10 @@ svg.i.g16{width:16px;height:16px}
 svg.i .st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* execução: dock no rodapé, centralizado na cifra; acima dele, as seções */
 .pd-dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:6px;height:72px;padding:0 12px 0 8px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.4)}
-.pd-rail{position:fixed;left:50%;bottom:106px;transform:translateX(-50%);z-index:61;display:flex;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd2);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.pd-rail{position:fixed;left:50%;bottom:106px;transform:translateX(-50%);z-index:61;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:min(1240px,calc(100vw - 48px));padding:5px;border-radius:20px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd2);box-shadow:0 12px 32px rgba(0,0,0,.3)}
 /* vídeo ao lado: o dock fica no meio da coluna da cifra */
 body.vd-split .pd-dock,body.vd-split .pd-rail,body.vd-split .pd-help{left:calc(50% - (var(--vdw) - 16px) / 2)}
+body.vd-split .pd-rail{max-width:calc(100vw - var(--vdw) - 96px)}
 /* tocando com o vídeo aberto: a barra do vídeo no rodapé sai (o vídeo mantém os controles do YouTube) e o mapa fica mais curto */
 body.playmode .pager .vd-bar{display:none}
 body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
@@ -1051,7 +1052,7 @@ body.playmode #stage .m{cursor:pointer;-webkit-user-select:none;user-select:none
 .m.ploop.pnow{background:color-mix(in srgb,var(--lav) 26%,transparent)}
 .tools .ib .badge{pointer-events:none}
 /* tocando: a cifra termina acima das seções e do dock, sem passar por baixo deles */
-body.playmode .app{padding-bottom:172px}
+body.playmode .app{padding-bottom:var(--pd-pad,172px)}
 body.playmode #stage .scrollarea{padding-bottom:24px}
 body.playmode #stage .chd{cursor:pointer}
 .chd.pnow{background:color-mix(in srgb,var(--lime) 38%,var(--chip));box-shadow:0 0 0 2px color-mix(in srgb,var(--lime) 70%,transparent)}
@@ -2622,7 +2623,7 @@ const Player = (() => {
   const toneOf = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--lime)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
   const setTip = (b, label) => { b.setAttribute('aria-label', label); const tp = b.querySelector('.ntip'); if (tp && tp.firstChild && tp.firstChild.nodeValue !== label) tp.firstChild.nodeValue = label; };
   const setIcon = (b, k) => { if (b.dataset.ic === k) return; b.dataset.ic = k; const s = b.querySelector('svg'); if (s) s.outerHTML = ic(k); };
-  function dockKill() { if (!D) return; [D.root, D.rail, D.tip, D.help].forEach(x => x.remove()); D = null; }
+  function dockKill() { if (!D) return; [D.root, D.rail, D.tip, D.help].forEach(x => x.remove()); if (D.ro) D.ro.disconnect(); removeEventListener('resize', D.fit); document.body.style.removeProperty('--pd-pad'); D = null; }
   function dockBuild() {
     const key = P.song + '#' + P.secs.map(s => s.name + '@' + s.t.toFixed(3)).join('|') + '#' + P.end.toFixed(3);
     if (D && D.key === key && D.root.isConnected) return;
@@ -2678,7 +2679,15 @@ const Player = (() => {
     row(['T'], 'Tom de exibição'); row(['E'], 'Editar a música');
     hl.append(el('h4', null, 'Atalhos da execução'), g); if (help) hl.classList.add('on');
     document.body.append(rail, root, tip, hl);
-    D = { key, root, rail, tip, tGo, tLp, help: hl, hb, prev, next, ring, svg, pp, beat, now, tot, map, segs, dn, br, ph, ag, hd, lp, mb, cn, pills, n: 0, k: null, cin: null, si: null, q: null, ld: null };
+    // a cifra termina acima da faixa de seções (uma ou duas linhas): nada fica por baixo do dock
+    const fit = () => {
+      const pad = Math.ceil(innerHeight - rail.getBoundingClientRect().top + 14) + 'px';
+      if (document.body.style.getPropertyValue('--pd-pad') === pad) return;
+      document.body.style.setProperty('--pd-pad', pad);
+      const c = document.querySelector('#stage .chart.cols'); if (c) layoutCols(c, state.cols);
+    };
+    const ro = new ResizeObserver(fit); ro.observe(rail); addEventListener('resize', fit); fit();
+    D = { ro, fit, key, root, rail, tip, tGo, tLp, help: hl, hb, prev, next, ring, svg, pp, beat, now, tot, map, segs, dn, br, ph, ag, hd, lp, mb, cn, pills, n: 0, k: null, cin: null, si: null, q: null, ld: null };
     dockSync();
   }
   function toggleHelp(on) { if (!D) return; const v = on == null ? !D.help.classList.contains('on') : on; D.help.classList.toggle('on', v); D.hb.classList.toggle('on', v); D.hb.setAttribute('aria-expanded', String(v)); }
@@ -4315,6 +4324,11 @@ function renderStage() {
    Mostra N colunas; as excedentes ficam à direita, fora da tela, e entram com rolagem lateral (Alt+setas, gesto ou indicador). */
 const COLGAP = 56;
 const colState = { song: null, off: 0, total: 0, n: 0, colW: 0 };
+// a área da cifra mudou de largura (modo play, palco, vídeo, menu): refaz as colunas com a largura nova
+const colRO = new ResizeObserver(() => {
+  const sa = colRO.sa; if (!sa || !sa.isConnected || Math.abs(sa.clientWidth - (colState.W || 0)) < 2) return;
+  clearTimeout(colRO.t); colRO.t = setTimeout(() => { const c = document.querySelector('#stage .chart.cols'); if (c) layoutCols(c, state.cols); }, 60);
+});
 function layoutCols(chart, n) {
   const secs = [...chart.querySelectorAll(':scope > .c-sec, :scope > .ccol > .c-sec')];
   document.querySelectorAll('.colnav').forEach(x => x.remove());
@@ -4322,6 +4336,8 @@ function layoutCols(chart, n) {
   const sa = chart.closest('.scrollarea');
   const W = sa ? sa.clientWidth : chart.clientWidth;
   const colW = Math.max(160, Math.floor((W - COLGAP * (n - 1)) / n));
+  colState.W = W;
+  if (sa && colRO.sa !== sa) { colRO.disconnect(); colRO.observe(sa); colRO.sa = sa; }
   chart.classList.add('cols', 'noanim'); chart.style.setProperty('--cgap', COLGAP + 'px'); chart.dataset.cols = n;
   chart.style.transform = '';
   chart.textContent = '';
@@ -4357,7 +4373,9 @@ function applyColOffset(animate) {
   chart.style.transform = colState.off ? `translateX(${-colState.off * (colState.colW + COLGAP)}px)` : '';
   if (!animate) requestAnimationFrame(() => chart.classList.remove('noanim'));
   // colunas visíveis: as de fora ficam inertes (sem foco por teclado)
-  [...chart.children].forEach((c, i) => { const out = i < colState.off || i >= colState.off + colState.n; c.inert = out; c.setAttribute('aria-hidden', String(out)); });
+  [...chart.children].forEach((c, i) => { const out = i < colState.off || i >= colState.off + colState.n; c.inert = out; c.setAttribute('aria-hidden', String(out)); c.style.visibility = out && !animate ? 'hidden' : ''; });
+  // ao deslizar, as que saíram somem depois da animação
+  if (animate) { clearTimeout(colRO.h); colRO.h = setTimeout(() => [...chart.children].forEach((c, i) => { if (i < colState.off || i >= colState.off + colState.n) c.style.visibility = 'hidden'; }), 420); }
   const app = $('.app'); document.querySelectorAll('.colnav').forEach(x => x.remove());
   if (colState.total <= colState.n) return;
   const sa = chart.closest('.scrollarea'), ar = app.getBoundingClientRect(), sr = sa.getBoundingClientRect();
