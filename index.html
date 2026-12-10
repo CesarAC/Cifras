@@ -197,6 +197,60 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .ga-res.none{color:var(--fa);font-weight:400}
 .ga-dl .ga-tr{grid-template-columns:150px minmax(0,1fr)}
 .ga-dl .ga-tr p{margin:0;font-size:13px}
+/* guia: menu de tópicos, coluna de leitura e "Nesta página" (modelo "Sobre esta tela" do Saiborg) */
+.gd{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:48px;margin-top:28px;padding-top:24px;box-shadow:inset 0 1px 0 var(--bd2);align-items:start}
+.gd-nav,.gd-toc{position:sticky;top:12px;max-height:calc(100dvh - 140px);overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+.gd-ng{margin:18px 0 6px;padding:0 10px;font-size:12.5px;font-weight:650;color:var(--tx)}
+.gd-ng:first-child{margin-top:0}
+.gd-ni{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--mu);font:inherit;font-size:13.5px;cursor:pointer;line-height:1.3}
+.gd-ni:hover{color:var(--tx);background:var(--panel)}
+.gd-ni.on{color:var(--tx);font-weight:600;background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.gd-c{max-width:720px;width:100%;justify-self:center;min-width:0}
+.gd-cr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fa)}
+.gd-cr i{font-style:normal}
+.gd-cr b{color:var(--limeT);font-weight:600}
+.gd-h1{margin:10px 0 0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.gd-lead{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--mu)}
+.gd-s{margin-top:44px;scroll-margin-top:16px}
+.gd-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.gd-sh h3{display:flex;align-items:center;gap:8px;margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.gd-sh p{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--mu)}
+.gd-list>*{padding:14px 4px;box-shadow:inset 0 -1px 0 var(--bd2);border-radius:6px;transition:background .3s}
+.gd-list>:first-child{box-shadow:inset 0 1px 0 var(--bd2),inset 0 -1px 0 var(--bd2)}
+.gd-x{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;align-items:baseline}
+.gd-x b,.gd-d b{font-size:13.5px;font-weight:650}
+.gd-x p,.gd-d p{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--mu)}
+.gd-out{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.gd-out span{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--fa)}
+.gd-out code{font-family:inherit;font-size:13px;font-weight:650;color:var(--mintT);white-space:pre-wrap}
+.gd-d{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:baseline}
+.gd-d p{margin:0}
+.gd-d.ga-note b{display:flex;align-items:center;gap:8px}
+.gd-d.ga-note .ga-pl{display:inline-block;margin:0 0 6px}
+.gd-steps,.gd-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.gd-feats.one{grid-template-columns:1fr}
+.gd-st,.gd-f{padding:14px 4px 18px;box-shadow:inset 0 1px 0 var(--bd2);border-radius:6px;transition:background .3s}
+.gd-st b,.gd-f b{display:block;font-size:14px;font-weight:650}
+.gd-st p,.gd-f p{margin:5px 0 0;font-size:13.5px;line-height:1.55;color:var(--mu)}
+.gd-n{display:block;margin-bottom:6px;font-size:12px;font-weight:650;color:var(--fa);font-variant-numeric:tabular-nums}
+.gd-flash{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.gd-s .ga-try{max-width:460px}
+.gd-tt{font-size:12.5px;font-weight:650;color:var(--tx);margin-bottom:8px}
+.gd-toc a{display:block;padding:5px 0 5px 12px;font-size:13px;line-height:1.35;color:var(--mu);text-decoration:none;box-shadow:inset 1px 0 0 var(--bd2)}
+.gd-toc a:hover{color:var(--tx)}
+.gd-toc a.on{color:var(--limeT);font-weight:600;box-shadow:inset 2px 0 0 var(--limeT)}
+.gd-q{position:relative}
+.gd-q kbd{font-size:11px;min-width:0;padding:1px 7px}
+.gd-rl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;padding:6px;border-radius:10px;background:var(--panel2);box-shadow:0 0 0 1px var(--bd),0 14px 34px rgba(0,0,0,.4);max-height:60vh;overflow-y:auto}
+.gd-rl[hidden]{display:none}
+.gd-ri{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.gd-ri b{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.gd-ri b .ga-k{font-size:11.5px;padding:0 6px}
+.gd-ri span{font-size:12px;color:var(--fa)}
+.gd-ri.on,.gd-ri:hover{background:var(--btnH)}
+.gd-rn{padding:10px;font-size:13px;color:var(--fa)}
+@media (max-width:1240px){.gd{grid-template-columns:190px minmax(0,1fr);gap:36px}.gd-toc{display:none}}
+@media (max-width:760px){.gd{grid-template-columns:1fr;gap:20px}.gd-nav{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:4px}.gd-ng{width:100%;margin:10px 0 2px}.gd-ni{width:auto}.gd-x,.gd-d,.gd-steps,.gd-feats{grid-template-columns:1fr;gap:6px}}
 @media (max-width:1200px){.ga-grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1000px){.ga-mas{columns:1}.ga-intro{grid-template-columns:1fr}.ga-grid.g3{grid-template-columns:1fr}}
 @media (max-width:700px){.ga-grid.g2,.ga-grid.g4{grid-template-columns:1fr}.ga-tr{grid-template-columns:1fr}.ga-th{display:none}}
@@ -3641,95 +3695,243 @@ const GD = {
       ['Pendência', 'Problema que impede a conversão. A cifra só aparece depois de resolvida.'],
       ['Sugestão de revisão', 'Ponto que costuma ser engano, mas não impede salvar.']] }]
 };/* ---------------- guia de notação: mesmo layout do "Sobre esta tela" do Saiborg ---------------- */
-// selo + trilha no topo, abas sublinhadas e uma coluna de leitura com seções, exemplos e grupos de linhas
-const guia = { tab: 'g' };
+// menu de tópicos à esquerda (uma página por vez), coluna de leitura no centro, "Nesta página" à direita
+// e busca no topo (tecla /). O conteúdo vem de GD; cada página só reagrupa as seções.
+function guiaPages() {
+  const S = Object.fromEntries(GD.s().map(g => [g.id, g]));
+  const C = Object.fromEntries(GD.c.map(g => [g.id, g]));
+  const G = Object.fromEntries(GD.g.filter(g => g.id).map(g => [g.id, g]));
+  const F = Object.fromEntries(G.recursos.feats);
+  const pick = (g, codes) => codes.map(c => g.items.find(it => it[0] === c)).filter(Boolean);
+  const sx = (id, h, p, items) => ({ id, h, p, sx: items });
+  const ft = (id, h, p, names) => ({ id, h, p, feats: names.map(n => [n, F[n]]) });
+  const df = (id, h, p, items) => ({ id, h, p, defs: items });
+  return [
+    { grp: 'Começar', id: 'visao', t: 'Visão geral', lead: 'Você escreve a música em graus, de 1 a 7, e o app gera a cifra com acordes reais no tom escolhido. Ao trocar o tom, tudo se ajusta, inclusive as mudanças de tom no meio da música.',
+      secs: [{ id: 'pratica', h: 'Na prática', p: 'A mesma linha em graus, lida em dois tons.', tryit: true },
+             { id: 'como', h: G.como.h, p: G.como.p, steps: G.como.steps },
+             { id: 'exemplo', h: G.exemplo.h, p: G.exemplo.p, pair: true },
+             { id: 'avisos', h: G.avisos.h, p: G.avisos.p, cards: G.avisos.cards }] },
+    { grp: 'Escrever', id: 'acordes', t: 'Acordes', lead: S.acordes.p,
+      secs: [sx('base', 'Grau, qualidade e baixo', 'O grau sozinho é maior; letras logo depois dele mudam a qualidade.', pick(S.acordes, ['1', '6m', '6M · 6M7', 'b7 · #4', '5/7'])),
+             sx('ext', 'Sétimas, tensões e outros', 'Tudo colado no grau, sem espaço.', pick(S.acordes, ['47M · 4maj7', '57 · 579 · 57b9', '7ø · 2m7b5 · 5° · 5°7', '1sus · 1add9 · 19']))] },
+    { grp: 'Escrever', id: 'ritmo', t: 'Ritmo', lead: S.ritmo.p,
+      secs: [sx('divisao', 'Dividir o compasso', 'Onde cada acorde entra e por quantos tempos ele fica.', pick(S.ritmo, ['1 4', '6m-1', '6m-..-1', '(1-4-5-1)'])),
+             sx('contra', 'Contratempo', 'Acordes que entram entre um tempo e outro.', pick(S.ritmo, ['1-<4-..', '6m<1-..', '1-..-<5 4'])),
+             sx('soar', 'Ligadura, pausa e parada', 'Deixar soar, silenciar tudo ou parar só a harmonia.', pick(S.ritmo, ['1-..5 ~~~~', '1-_-4-.', '1 _ 4', '1 NC 4'])),
+             sx('marcas', 'Marcas no acorde', 'Como o acorde é atacado.', pick(S.ritmo, ['1 4*', '1 5^', '1!'])),
+             sx('outros', 'Repetir e escrever notas', null, pick(S.ritmo, ['1 %', "[5,-1-3-1']"]))] },
+    { grp: 'Escrever', id: 'formula', t: 'Fórmula de compasso', lead: S.formula.p,
+      secs: [sx('mudar', 'Mudar a fórmula', null, S.formula.items)] },
+    { grp: 'Escrever', id: 'secoes', t: 'Seções e repetições', lead: S.secoes.p,
+      secs: [sx('repetir', 'Repetir', 'Seção, linha ou bloco, sem reescrever.', pick(S.secoes, ['coro 2x', '1 5 6m 4 2x', '{ … } 2x', '1ª vez · 2ª vez'])),
+             sx('nomes', 'Nomear e reaproveitar', null, pick(S.secoes, ['verso ...', 'passagem pro refrão:']))] },
+    { grp: 'Escrever', id: 'controle', t: 'Dinâmica e tom', lead: 'Linhas de controle: ficam sozinhas na linha e mudam o que vem depois.',
+      secs: [sx('dinamica', S.dinamica.h, S.dinamica.p, S.dinamica.items), sx('tom', S.tom.h, S.tom.p, S.tom.items)] },
+    { grp: 'Escrever', id: 'anotar', t: 'Anotações', lead: S.anotar.p,
+      secs: [sx('textos', 'Textos na cifra', null, S.anotar.items)] },
+    { grp: 'Usar o app', id: 'mapa', t: 'Mapear a música', lead: G.mapa.p,
+      secs: [{ id: 'passos', h: 'Passo a passo', steps: G.mapa.steps }] },
+    { grp: 'Usar o app', id: 'tocar', t: 'Tocar a música', lead: 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam.',
+      secs: [df('dock', 'O dock do rodapé', 'Os controles da música enquanto ela toca.', [
+               ['Seções', 'Seção anterior e seguinte (← →). Acima do dock ficam as seções: clique numa para ir até ela.'],
+               ['Pausar', 'Espaço pausa e retoma. O anel marca cada tempo e mostra o número do tempo.'],
+               ['Tempo e mapa', 'O tempo da música fica em volta do mapa das seções: clique ou arraste para ir a qualquer ponto.'],
+               ['Repetir e segurar', 'R repete a seção mais uma vez; H segura a seção até soltar.'],
+               ['Loop de trecho', 'Shift+clique nos compassos marca o trecho que repete; L desfaz.'],
+               ['Metrônomo e contagem', 'Liga o metrônomo e a contagem antes de começar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
+               ['Atalhos', '? mostra os atalhos do modo de tocar.']]),
+             df('cifra', 'Na cifra e na barra de cima', null, [
+               ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
+               ['Barra de cima', 'Continuam o tamanho do texto, as colunas, o tom, a grafia, editar (pausa a música) e parar.']])] },
+    { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Modo palco', 'Vídeo da música'])] },
+    { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
+      secs: [df('acorde', 'Ouvir o acorde', null, [
+               ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
+               ['Forma do acorde', 'O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita.'],
+               ['Estilo do piano', 'No quadro do acorde: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2).'],
+               ['Som do piano', 'Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).']]),
+             ft('teclado', 'Teclado no editor', null, ['Teclado no editor'])] },
+    { grp: 'Usar o app', id: 'dados', t: 'Dados e conta', lead: 'Onde ficam as cifras e como levá-las para outro lugar.',
+      secs: [ft('onde', 'Suas cifras', null, ['Cifras sem repertório', 'Exportar e importar', 'Conta Google'])] },
+    { grp: 'Referência', id: 'glossario', t: 'Glossário', lead: 'O significado dos termos usados no app e neste guia.',
+      secs: ['partes', 'harmonia', 'ritmo2', 'avisos2'].map(k => df(k, C[k].h, C[k].p, C[k].items)) },
+    { grp: 'Referência', id: 'intervalos', t: 'Intervalos do acorde', lead: C.graus.p,
+      secs: [df('nums', 'Os números do popup', null, C.graus.items)] }];
+}
+const guia = { page: 'visao', q: '', sel: 0 };
+const gNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// linhas pesquisáveis de uma seção: [título, texto, código]
+function gRows(s) {
+  if (s.sx) return s.sx.map(([code, t, p, res]) => [t, p + ' ' + (res || ''), code]);
+  if (s.defs) return s.defs.map(([k, v]) => [k, v, '']);
+  if (s.feats) return s.feats.map(([k, v]) => [k, v, '']);
+  if (s.steps) return s.steps.map(([k, v]) => [k, v, '']);
+  if (s.cards) return s.cards.map(([k, v]) => [k, v, '']);
+  return [];
+}
+function gSearch(q) {
+  const terms = gNorm(q).split(/\s+/).filter(Boolean); if (!terms.length) return [];
+  const out = [];
+  guiaPages().forEach(P => P.secs.forEach(s => {
+    const rows = gRows(s);
+    const hit = txt => { const n = gNorm(txt); return terms.every(t => n.includes(t)); };
+    rows.forEach(([t, p, code], i) => { if (hit(t + ' ' + p + ' ' + code)) out.push({ P, s, i, t, code, sc: hit(t + ' ' + code) ? 0 : 1 }); });
+    if (!rows.length && hit(s.h + ' ' + (s.p || ''))) out.push({ P, s, i: -1, t: s.h, code: '', sc: 0 });
+    if (rows.length && hit(s.h) && !out.some(o => o.s === s)) out.push({ P, s, i: -1, t: s.h, code: '', sc: 0 });
+  }));
+  return out.sort((a, b) => a.sc - b.sc).slice(0, 8);
+}
+function guiaGo(pid, sid, i) {
+  guia.page = pid; renderGuia();
+  const m = document.querySelector('.app>main');
+  const tg = (i >= 0 && document.querySelector(`[data-gk="${sid}/${i}"]`)) || (sid && document.getElementById('gs-' + sid));
+  if (tg) { tg.scrollIntoView({ block: i >= 0 ? 'center' : 'start' }); if (i >= 0) { tg.classList.add('gd-flash'); setTimeout(() => tg.classList.remove('gd-flash'), 1600); } }
+  else if (m) m.scrollTop = 0;
+  guiaSpy();
+}
+// "Nesta página": marca a seção que está no alto da área de leitura
+function guiaSpy() {
+  const toc = document.querySelector('.gd-toc'); if (!toc) return;
+  const m = document.querySelector('.app>main'); if (!m) return;
+  const top = m.getBoundingClientRect().top + 90;
+  const secs = [...document.querySelectorAll('.gd-s')]; let cur = secs[0];
+  secs.forEach(s => { if (s.getBoundingClientRect().top <= top) cur = s; });
+  if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) cur = secs[secs.length - 1];
+  toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', !!cur && a.dataset.s === cur.id));
+}
 function renderGuia() {
   const w = $('#stage'); w.textContent = ''; closePop();
-  const pg = el('div', 'pgw ga');
-  const tabName = GD.tabs.find(t => t[0] === guia.tab)[1];
-  // cabeçalho
-  const hd = el('header', 'ga-h'); const ht = el('div');
-  const ey = el('span', 'ga-e'); ey.innerHTML = ic('book'); ey.append(document.createTextNode('Sobre a notação'));
-  const cr = el('h1', 'ga-cr'); cr.append(el('span', null, 'Guia de notação'), el('i', null, '›'), el('span', 'cl', tabName));
-  ht.append(ey, cr); hd.append(ht); pg.append(hd);
-  // abas
-  const tabs = el('div', 'ga-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Partes do guia');
-  GD.tabs.forEach(([k, l]) => {
-    const on = guia.tab === k;
-    const b = el('button', 'ga-tab' + (on ? ' on' : ''), l); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on));
-    b.addEventListener('click', () => { guia.tab = k; renderGuia(); const m = document.querySelector('.app>main'); m && (m.scrollTop = 0); const nb = document.querySelector('.ga-tab.on'); nb && nb.focus(); });
-    tabs.append(b);
+  const pages = guiaPages(); const P = pages.find(p => p.id === guia.page) || pages[0]; guia.page = P.id;
+  const pg = el('div', 'pgw ga gd-pg');
+  const hd = el('header', 'ph'); const ht = el('div', 'ph-t');
+  ht.append(phEyebrow('book', 'Sobre a notação'), el('h1', 'ph-title', 'Guia de notação'));
+  hd.append(ht); pg.append(hd);
+  // busca no alto da tela (como em Cifras); / foca a busca
+  const sr = el('label', 'search gd-q'); sr.innerHTML = ic('search');
+  const si = el('input'); si.placeholder = 'Buscar no guia'; si.setAttribute('aria-label', 'Buscar no guia'); si.value = guia.q; si.autocomplete = 'off';
+  const kb = el('kbd', null, '/');
+  const rl = el('div', 'gd-rl'); rl.setAttribute('role', 'listbox'); rl.hidden = true;
+  sr.append(si, kb, rl);
+  const showRes = () => {
+    rl.textContent = ''; const res = gSearch(si.value); guia.q = si.value;
+    if (!si.value.trim()) { rl.hidden = true; return; }
+    rl.hidden = false;
+    if (!res.length) { rl.append(el('div', 'gd-rn', 'Nada encontrado no guia.')); return; }
+    guia.sel = Math.min(guia.sel, res.length - 1);
+    res.forEach((r, k) => {
+      const b = el('button', 'gd-ri' + (k === guia.sel ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'option');
+      const tt = el('b', null, r.t); if (r.code) tt.append(el('code', 'ga-k', r.code));
+      b.append(tt, el('span', null, r.P.t + (r.i >= 0 ? ' › ' + r.s.h : '')));
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => { guia.q = ''; guiaGo(r.P.id, r.s.id, r.i); });
+      rl.append(b);
+    });
+    rl._res = res;
+  };
+  si.addEventListener('input', () => { guia.sel = 0; showRes(); });
+  si.addEventListener('focus', showRes);
+  si.addEventListener('blur', () => setTimeout(() => { rl.hidden = true; }, 120));
+  si.addEventListener('keydown', e => {
+    const res = rl._res || [];
+    if (e.key === 'Escape') { e.stopPropagation(); if (si.value) { si.value = ''; guia.q = ''; showRes(); } else si.blur(); return; }
+    if (rl.hidden || !res.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); guia.sel = (guia.sel + (e.key === 'ArrowDown' ? 1 : -1) + res.length) % res.length; showRes(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const r = res[guia.sel]; guia.q = ''; guiaGo(r.P.id, r.s.id, r.i); }
   });
-  pg.append(tabs);
-  const body = el('div', 'ga-b'); const c = el('div', 'ga-c'); body.append(c); pg.append(body);
-  // blocos: cabeçalho de seção, cartões e tabelas compactas
-  const sh = (parent, h, p, side) => { const d = el('div', 'ga-sh'); const t = el('div'); t.append(el('h2', null, h)); if (p) t.append(el('p', null, p)); d.append(t); if (side) d.append(side); parent.append(d); return d; };
-  const sec = (h, p, side) => { const s = el('section', 'ga-s'); sh(s, h, p, side); c.append(s); return s; };
-  if (guia.tab === 'g') {
-    // visão geral + exemplo lado a lado
-    const intro = el('section', 'ga-intro');
-    const it = el('div'); it.append(el('h2', null, 'Escreva em graus, leia em qualquer tom'), el('p', null, 'Você escreve a música em graus, de 1 a 7, e o app gera a cifra com acordes reais no tom escolhido. Ao trocar o tom, tudo se ajusta, inclusive as mudanças de tom no meio da música.'));
-    const ex = el('div', 'ga-card ga-try'); ex.append(el('b', 'ga-lb', 'Na prática'));
-    [['Rascunho', '1 5/7 6m 4'], ['Em D', convLine('1 5/7 6m 4', 'D')], ['Em E', convLine('1 5/7 6m 4', 'E')]].forEach(([l, v], i) => { const d = el('div', 'ga-kv' + (i ? '' : ' src')); d.append(el('span', null, l), el('code', null, v)); ex.append(d); });
-    intro.append(it, ex); c.append(intro);
-    GD.g.forEach(s => {
-      if (s.rel) {
-        const x = sec(s.h); const gr = el('div', 'ga-grid g3');
-        [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.']].forEach(([href, i, t, d]) => {
-          const a = el('a', 'ga-card ga-link'); a.href = href; const tt = el('b'); tt.innerHTML = ic(i); tt.append(document.createTextNode(t)); const ar = el('span', 'ga-ar'); ar.innerHTML = ic('arrR'); tt.append(ar); a.append(tt, el('p', null, d)); gr.append(a);
-        });
-        x.append(gr); return;
-      }
-      if (s.pair) {
-        const cb = el('button', 'btn sm', 'Copiar modelo'); cb.type = 'button'; cb.addEventListener('click', () => copyText(TEMPLATE, 'Modelo copiado.'));
-        const x = sec(s.h, s.p, cb);
-        const r0 = Cifra.convert({ name: 'Modelo', key: 'C', meter: '4/4', bpm: '', draft: TEMPLATE });
-        const gr = el('div', 'ga-grid g2');
-        [['Rascunho em graus', TEMPLATE], ['Cifra em C', r0.ok ? r0.text.split('\n').slice(2).join('\n') : '—']].forEach(([l, v]) => { const d = el('div', 'ga-card ga-code'); d.append(el('b', 'ga-lb', l), el('pre', null, v)); gr.append(d); });
-        x.append(gr); return;
-      }
-      const x = sec(s.h, s.p);
-      if (s.feats) {
-        const gr = el('div', 'ga-grid g3');
-        s.feats.forEach(([ft, fp]) => { const d = el('div', 'ga-card'); d.append(el('b', null, ft), el('p', null, fp)); gr.append(d); });
-        x.append(gr);
-      }
-      if (s.steps) {
-        const gr = el('div', 'ga-grid g4');
-        s.steps.forEach(([t, p], i) => { const d = el('div', 'ga-card ga-step'); d.append(el('span', 'ga-n', String(i + 1)), el('b', null, t), el('p', null, p)); gr.append(d); });
-        x.append(gr);
-      }
-      if (s.cards) {
-        const gr = el('div', 'ga-grid g2');
-        s.cards.forEach(([t, p, tone]) => { const d = el('div', 'ga-card ga-note ' + tone); const b = el('b'); b.append(el('span', 'ga-dot'), document.createTextNode(t), el('span', 'ga-pl ' + tone, tone === 'dan' ? 'Impede a conversão' : 'Não impede salvar')); d.append(b, el('p', null, p)); gr.append(d); });
-        x.append(gr);
-      }
-    });
-  } else if (guia.tab === 's') {
-    const items = GD.s();
-    sec('Tudo o que o rascunho entende', 'Organizado pelo que você quer escrever. Cada linha mostra o que digitar, o que acontece e, quando dá para converter sozinho, o resultado no tom de C.');
-    const ms = el('div', 'ga-mas');
-    items.forEach(g => {
-      const card = el('section', 'ga-card ga-tbl');
-      const hh = el('header'); const ht = el('div'); const h3 = el('h3', null, g.h); h3.append(el('span', 'ga-cnt', String(g.items.length))); ht.append(h3); if (g.p) ht.append(el('p', null, g.p)); hh.append(ht); card.append(hh);
-      const th = el('div', 'ga-tr ga-th'); th.append(el('span', null, 'Digite'), el('span', null, 'O que faz'), el('span', null, 'Em C')); card.append(th);
-      g.items.forEach(([code, t, p, res]) => { const r = el('div', 'ga-tr'); const m = el('div'); m.append(el('b', null, t), el('p', null, p)); const kc = el('span'); kc.append(el('code', 'ga-k', code)); r.append(kc, m, el('span', 'ga-res' + (res ? '' : ' none'), res || '—')); card.append(r); });
-      ms.append(card);
-    });
-    c.append(ms);
-  } else {
-    sec('O que cada termo quer dizer', 'O significado dos termos usados no app e neste guia.');
-    const ms = el('div', 'ga-mas');
-    GD.c.forEach(g => {
-      const card = el('section', 'ga-card ga-tbl ga-dl');
-      const hh = el('header'); const ht = el('div'); const h3 = el('h3', null, g.h); h3.append(el('span', 'ga-cnt', String(g.items.length))); ht.append(h3); if (g.p) ht.append(el('p', null, g.p)); hh.append(ht); card.append(hh);
-      g.items.forEach(([k, v]) => { const r = el('div', 'ga-tr'); r.append(el('b', null, k), el('p', null, v)); card.append(r); });
-      ms.append(card);
-    });
-    c.append(ms);
-  }
+  document.querySelectorAll('.topbar .cif-find').forEach(x => x.remove());
+  const find = el('div', 'cif-find'); find.append(sr); $('.topbar').append(find);
+  // três colunas
+  const body = el('div', 'gd');
+  const nav = el('nav', 'gd-nav'); nav.setAttribute('aria-label', 'Tópicos do guia');
+  let lastG = '';
+  pages.forEach(p => {
+    if (p.grp !== lastG) { lastG = p.grp; nav.append(el('span', 'gd-ng', p.grp)); }
+    const b = el('button', 'gd-ni' + (p === P ? ' on' : ''), p.t); b.type = 'button';
+    if (p === P) b.setAttribute('aria-current', 'page');
+    b.addEventListener('click', () => guiaGo(p.id));
+    nav.append(b);
+  });
+  const c = el('article', 'gd-c');
+  const crumb = el('div', 'gd-cr'); crumb.append(el('span', null, P.grp), el('i', null, '›'), el('b', null, P.t));
+  c.append(crumb, el('h2', 'gd-h1', P.t), el('p', 'gd-lead', P.lead));
+  const secs = P.secs.concat([{ id: 'rel', h: 'Telas relacionadas', rel: true }]);
+  secs.forEach(s => {
+    const x = el('section', 'gd-s'); x.id = 'gs-' + s.id;
+    const h = el('h3', null, s.h); const n = gRows(s).length; if (n > 2) h.append(el('span', 'ga-cnt', String(n)));
+    const sh = el('div', 'gd-sh'); const st = el('div'); st.append(h); if (s.p) st.append(el('p', null, s.p)); sh.append(st); x.append(sh);
+    const key = (node, i) => { node.dataset.gk = s.id + '/' + i; return node; };
+    if (s.tryit) {
+      const ex = el('div', 'ga-card ga-try');
+      [['Rascunho', '1 5/7 6m 4'], ['Em D', convLine('1 5/7 6m 4', 'D')], ['Em E', convLine('1 5/7 6m 4', 'E')]].forEach(([l, v], i) => { const d = el('div', 'ga-kv' + (i ? '' : ' src')); d.append(el('span', null, l), el('code', null, v)); ex.append(d); });
+      x.append(ex);
+    }
+    if (s.pair) {
+      const cb = el('button', 'btn sm', 'Copiar modelo'); cb.type = 'button'; cb.addEventListener('click', () => copyText(TEMPLATE, 'Modelo copiado.')); sh.append(cb);
+      const r0 = Cifra.convert({ name: 'Modelo', key: 'C', meter: '4/4', bpm: '', draft: TEMPLATE });
+      const gr = el('div', 'ga-grid g2');
+      [['Rascunho em graus', TEMPLATE], ['Cifra em C', r0.ok ? r0.text.split('\n').slice(2).join('\n') : '—']].forEach(([l, v]) => { const d = el('div', 'ga-card ga-code'); d.append(el('b', 'ga-lb', l), el('pre', null, v)); gr.append(d); });
+      x.append(gr);
+    }
+    if (s.steps) {
+      const gr = el('div', 'gd-steps');
+      s.steps.forEach(([t, p], i) => { const d = key(el('div', 'gd-st'), i); d.append(el('span', 'gd-n', String(i + 1).padStart(2, '0')), el('b', null, t), el('p', null, p)); gr.append(d); });
+      x.append(gr);
+    }
+    if (s.cards) {
+      const ls = el('div', 'gd-list');
+      s.cards.forEach(([t, p, tone], i) => { const r = key(el('div', 'gd-d ga-note ' + tone), i); const b = el('b'); b.append(el('span', 'ga-dot'), document.createTextNode(t)); const m = el('div'); m.append(el('span', 'ga-pl ' + tone, tone === 'dan' ? 'Impede a conversão' : 'Não impede salvar'), el('p', null, p)); r.append(b, m); ls.append(r); });
+      x.append(ls);
+    }
+    if (s.sx) {
+      const ls = el('div', 'gd-list');
+      s.sx.forEach(([code, t, p, res], i) => {
+        const r = key(el('div', 'gd-x'), i); const kc = el('div'); kc.append(el('code', 'ga-k', code));
+        const m = el('div'); m.append(el('b', null, t), el('p', null, p));
+        if (res && res !== '—') { const o = el('div', 'gd-out'); o.append(el('span', null, 'Em C'), el('code', null, res)); m.append(o); }
+        r.append(kc, m); ls.append(r);
+      });
+      x.append(ls);
+    }
+    if (s.defs) {
+      const ls = el('div', 'gd-list');
+      s.defs.forEach(([k, v], i) => { const r = key(el('div', 'gd-d'), i); r.append(el('b', null, k), el('p', null, v)); ls.append(r); });
+      x.append(ls);
+    }
+    if (s.feats) {
+      const gr = el('div', 'gd-feats' + (s.feats.length === 1 ? ' one' : ''));
+      s.feats.forEach(([t, p], i) => { const d = key(el('div', 'gd-f'), i); d.append(el('b', null, t), el('p', null, p)); gr.append(d); });
+      x.append(gr);
+    }
+    if (s.rel) {
+      const gr = el('div', 'ga-grid g3');
+      [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.']].forEach(([href, i, t, d]) => {
+        const a = el('a', 'ga-card ga-link'); a.href = href; const tt = el('b'); tt.innerHTML = ic(i); tt.append(document.createTextNode(t)); const ar = el('span', 'ga-ar'); ar.innerHTML = ic('arrR'); tt.append(ar); a.append(tt, el('p', null, d)); gr.append(a);
+      });
+      x.append(gr);
+    }
+    c.append(x);
+  });
+  const toc = el('aside', 'gd-toc'); toc.append(el('span', 'gd-tt', 'Nesta página'));
+  secs.forEach(s => {
+    const a = el('a', null, s.h); a.href = '#guia'; a.dataset.s = 'gs-' + s.id;
+    a.addEventListener('click', e => { e.preventDefault(); const t = document.getElementById('gs-' + s.id); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    toc.append(a);
+  });
+  body.append(nav, c, toc); pg.append(body);
   w.append(pg);
+  const m = document.querySelector('.app>main');
+  if (m && !m._gSpy) { m._gSpy = true; m.addEventListener('scroll', guiaSpy, { passive: true }); }
+  guiaSpy();
 }
+// "/" foca a busca do guia
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !document.body.classList.contains('pg-guia')) return;
+  const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+  if (document.querySelector('.scrim')) return;
+  const i = document.querySelector('.gd-q input'); if (i) { e.preventDefault(); i.focus(); i.select(); }
+});
 
 // "?" abre a tela de atalhos
 document.addEventListener('keydown', e => {
@@ -5867,7 +6069,7 @@ function openEditor(id, gotoLine, presetDraft) {
   setFold(!!s && lsGet(LS_FFOLD) === true, true);
   // pré-visualização
   const prev = el('div', 'prev');
-  // sintaxe rápida: aparece no lugar da pré-visualização só quando pedida (mesmo conteúdo da aba Sintaxe do guia)
+  // sintaxe rápida: aparece no lugar da pré-visualização só quando pedida (mesmo conteúdo das páginas “Escrever” do guia)
   const syn = el('aside', 'syn'); syn.setAttribute('aria-label', 'Sintaxe rápida');
   syn.append(el('div', 'lbl', 'Sintaxe rápida · resultados no tom de C'));
   GD.s().forEach(g => {
