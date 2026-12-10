@@ -752,6 +752,8 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 body.vd-split .app{padding-right:calc(var(--vdw) + 56px)!important}
 /* com colunas, o vão entre a cifra e o vídeo cabe a aba de colunas (colnav) */
 body.vd-split .app.cols-mode{padding-right:calc(var(--vdw) + 80px)!important}
+body.vd-split #stageHead{margin-right:calc(40px - var(--vdw) - 56px)}
+body.vd-split .app.cols-mode #stageHead{margin-right:calc(40px - var(--vdw) - 80px)}
 /* tela dividida fora do palco: a cifra ocupa a coluna toda (o painel do repertório sai), as ferramentas continuam */
 body.vd-split .app{grid-template-columns:minmax(0,1fr)!important}
 body.vd-split .app>aside.rep,body.vd-split #repToggle{display:none!important}
@@ -774,7 +776,8 @@ body.vd-resizing,body.vd-resizing *{cursor:col-resize!important;user-select:none
 .vd-acts .vd-b{width:32px;height:32px;color:var(--mu)}
 .vd-acts .vd-b:hover{color:var(--tx)}
 .vd-grip,.vd-mini{display:none}
-.vd-player[data-mode="split"]{top:24px;right:24px;bottom:92px;width:var(--vdw);padding-left:18px}
+/* vídeo ao lado: centralizado na vertical, abaixo da barra de ferramentas; a barra volta a ir até a borda direita */
+.vd-player[data-mode="split"]{top:104px;right:24px;bottom:92px;width:var(--vdw);padding-left:18px;justify-content:center}
 .vd-player[data-mode="split"] .vd-frame{width:100%}
 .vd-player[data-mode="split"] .vd-grip{display:block;position:absolute;left:0;top:0;bottom:0;width:10px;cursor:col-resize;border-radius:999px;touch-action:none}
 .vd-player[data-mode="split"] .vd-grip::after{content:'';position:absolute;left:4px;top:50%;width:3px;height:56px;margin-top:-28px;border-radius:999px;background:color-mix(in srgb,var(--tx) 25%,transparent);transition:background-color .15s,height .15s}
