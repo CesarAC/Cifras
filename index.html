@@ -1227,7 +1227,7 @@ body.playmode #stage .chd{cursor:pointer}
 .syn .st{font-size:13px;color:var(--mu)}
 .syn .sv{grid-column:2;font-size:12.5px;font-weight:650;color:var(--tx);white-space:pre-wrap}
 /* cartões de repertório: mesma arte de faixas, com acabamento atual */
-.rgrid{grid-template-columns:repeat(auto-fill,minmax(250px,284px));gap:32px 28px}
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(250px,284px));gap:32px 60px}
 .rcard{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .rcard:hover,.rcard:focus-visible{transform:translateY(-4px)}
 .rc-art{height:104px;padding:0 4px 24px 18px;align-items:flex-end}
@@ -1247,6 +1247,21 @@ body.playmode #stage .chd{cursor:pointer}
 .rc-foot .pl.up{background:color-mix(in srgb,var(--lime) 16%,transparent);color:var(--limeT)}
 .rc-go{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lime);color:var(--limeTx);font-size:11px;opacity:0;transform:translateX(-6px) scale(.9);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
 .rcard:hover .rc-go,.rcard:focus-visible .rc-go{opacity:1;transform:none}
+/* editar e excluir: saem de trás do card, à direita, um em cima do outro e centralizados na altura do card */
+.rwrap{position:relative;display:flex;flex-direction:column}
+.rwrap>.rcard{z-index:1;flex:1}
+.rc-act{position:absolute;right:0;top:50%;z-index:0;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transform:translate(-8px,-50%) scale(.85);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.rc-act .ib{background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 0 0 1px var(--bd2)}
+.rc-act .ib:hover{color:var(--tx);background:var(--panel2)}
+.rc-act .ib.danger:hover{color:var(--dan)}
+.rc-act .ib:nth-child(2){transition-delay:.04s}
+.rwrap.hov .rc-act,.rwrap:focus-within .rc-act{opacity:1;pointer-events:auto;transform:translate(calc(100% + 10px),calc(-50% - 4px))}
+.rwrap.hov>.rcard,.rwrap:focus-within>.rcard{transform:translateY(-4px)}
+.rwrap.hov .stripes i,.rwrap:focus-within .stripes i{transform:translateX(-14px)}
+.rwrap.hov .rc-body,.rwrap:focus-within .rc-body{background:var(--glassH);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent),0 18px 40px rgba(0,0,0,.38)}
+.rwrap.hov .rc-go,.rwrap:focus-within .rc-go{opacity:1;transform:none}
+.ib .ntip.side{top:50%;left:calc(100% + 8px);transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){.rc-act{transition:opacity .15s}}
 .h-past .rc-day b{color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.rcard,.stripes i,.rc-go{transition:none}.rcard:hover,.rcard:focus-visible{transform:none}}
 /* selo do repertório na barra da música: ícone, nome e posição */
@@ -3796,7 +3811,17 @@ function repCard(id, r, opts) {
   body.append(ft);
   const go = el('span', 'rc-go'); go.setAttribute('aria-hidden', 'true'); go.innerHTML = ic('chevR'); body.append(go);
   a.append(art, body);
-  return a;
+  if (id === ORPH || (opts && opts.ghost)) return a;
+  // editar e excluir aparecem no hover, saindo de trás do card
+  const w = el('div', 'rwrap'), act = el('div', 'rc-act');
+  const eb = iconBtn('edit', 'Editar repertório', 'sm', 'side'), xb = iconBtn('del', 'Excluir repertório', 'sm danger', 'side');
+  eb.addEventListener('click', () => openRepForm(id)); xb.addEventListener('click', () => deleteRep(id));
+  act.append(eb, xb); w.append(a, act);
+  // o hover dura mais 1 s depois que o mouse sai, para dar tempo de chegar aos botões
+  let ht = 0;
+  w.addEventListener('mouseenter', () => { clearTimeout(ht); w.classList.add('hov'); });
+  w.addEventListener('mouseleave', () => { clearTimeout(ht); ht = setTimeout(() => w.classList.remove('hov'), 1000); });
+  return w;
 }/* painel "Próximo repertório": o de data mais próxima a partir de hoje; sem nenhum futuro, o mais recente */
 function nextPanel(reps) {
   if (!reps.length) return null;
@@ -4174,7 +4199,9 @@ async function deleteRep(id) {
       for (const sid of own) await delDoc(sid);
       await delDoc(id);
       delete state.selMap[id]; lsSet(LS_SELMAP, state.selMap);
-      location.hash = '#repertorios'; toast('Repertório excluído.');
+      // excluído pelo card da tela inicial: já está em Repertórios, então só redesenha
+      if (location.hash === '#repertorios') route(); else location.hash = '#repertorios';
+      toast('Repertório excluído.');
     } catch (e) { toast('Não foi possível excluir (' + errText(e) + ').'); route(); }
   });
 }
