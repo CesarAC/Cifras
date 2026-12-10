@@ -5767,9 +5767,9 @@ function openEditor(id, gotoLine, presetDraft) {
   const msSum = el('span', 'sum');
   msTog.append(msSum);
   const mg = id && migNotes.get(id);
-  if (mg) {
-    const nb = el('div', 'mignote'); nb.append(el('b', null, 'Rascunho convertido para a nova regra do “<”. '), document.createTextNode('Agora “<” vale dentro do tempo em que está escrito (no 2, soa no “2 e”); os acordes continuam soando no mesmo lugar de antes. Confira e salve.'));
-    if (mg.review.length) { const ul = el('ul'); mg.review.forEach(x => ul.append(el('li', null, `Linha ${x.line}: “${x.tok}” começa antes da barra e não foi movido (${x.why}). Passe o acorde para o fim do compasso anterior.`))); nb.append(el('p', null, 'Revise à mão:'), ul); }
+  if (mg && mg.review.length) {
+    const nb = el('div', 'mignote');
+    { const ul = el('ul'); mg.review.forEach(x => ul.append(el('li', null, `Linha ${x.line}: “${x.tok}” começa antes da barra e não foi movido (${x.why}). Passe o acorde para o fim do compasso anterior.`))); nb.append(el('p', null, 'Revise à mão:'), ul); }
     fDraft.append(nb);
   }
   edw.append(gut, ta); fDraft.append(edw, el('span', 'hint', 'Linha em branco separa seções. Use “Mostrar sintaxe” para consultar a notação.'), msBox);
