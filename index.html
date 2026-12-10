@@ -2443,7 +2443,8 @@ const Player = (() => {
   // duração da unidade da cifra (tempo nos compassos simples, colcheia nos /8) e pulsos do metrônomo
   const compound = mt => { const [n, d] = mt.split('/').map(Number); return d === 8 && n > 3 && n % 3 === 0; };
   const unitSec = (mt, bpm) => { const d = +mt.split('/')[1]; return d === 8 ? (compound(mt) ? 20 / bpm : 30 / bpm) : 60 / bpm * 4 / d; };
-  const pulses = (mt, units) => compound(mt) ? { step: 3, n: units / 3 } : { step: 1, n: units };
+  // cada colcheia conta como um tempo também no 6/8, 9/8 e 12/8 (anel, contagem e metrônomo mostram 6, 9 ou 12); o andamento continua na semínima pontuada
+  const pulses = (mt, units) => ({ step: 1, n: units });
   // ordem em que as linhas são tocadas; cada passada de seção começa com um marcador {sec}
   function order(lines) {
     const secs = []; let cur = null;
