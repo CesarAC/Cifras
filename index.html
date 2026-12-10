@@ -1456,8 +1456,8 @@ const Cifra = (() => {
   const REP_RE = /^\(?(?:(\d+)[xX]|[xX](\d+))\)?$/;
   function parseRep(tok) { const m = REP_RE.exec(tok); return m ? parseInt(m[1] || m[2], 10) : null; }
   // grau, qualidade ("m" menor; "M" maior explícito; o "m" de "maj" é sufixo), sufixo, marcas (! fermata, * ataca e deixa soar, ^ acento) e baixo;
-  // "/~" no lugar do baixo: pedal tonal, ou sostenuto (o baixo do acorde anterior continua soando, sem novo ataque)
-  const CHORD_RE = /^(<<|<|i)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?([^./!*^_<]*)([!*^]*)(?:\/(?:([b#]?)([1-7])|(~)))?([!*^]*)/;
+  // "pt" no lugar do baixo: pedal tonal, ou sostenuto (o baixo do acorde anterior continua soando, sem novo ataque)
+  const CHORD_RE = /^(<<|<|i)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?((?:(?!pt)[^./!*^_<])*)([!*^]*)(?:\/([b#]?)([1-7])|(pt))?([!*^]*)/;
   const NC_RE = /^N\.?C\.?/i;
   // grafia única dos sufixos, no padrão brasileiro (Chediak): 7M, 7(9), m7(b5), °, (add9)
   function normSuffix(q, suf) {
@@ -1560,8 +1560,8 @@ const Cifra = (() => {
         if (glue && !(ANT[c[1]] > (prv.t === 'ch' ? ANT[prv.mk] || 0 : 0))) return { err: 'glue', tok, el: p };
         els.push({ t: 'ch', glue, raw: c[0].slice((c[1] || '').length), mk: c[1] || '', acc: c[2], deg: +c[3], q: ns.q, suf: ns.suf, rawSuf: c[5], bacc: c[7], bdeg: c[8] ? +c[8] : null, ped: !!c[9], ferm: /!/.test(c[6] + c[10]), dia: /\*/.test(c[6] + c[10]), hit: /\^/.test(c[6] + c[10]) });
         p = p.slice(c[0].length);
-        // "4/~5": o pedal tonal não leva outro baixo
-        if (c[9] && /^[b#]?[1-7]/.test(p)) return { err: 'sym', tok, el: '/~' + p };
+        // "4pt5": o pedal tonal não leva outro baixo
+        if (c[9] && /^[b#]?[1-7]/.test(p)) return { err: 'sym', tok, el: 'pt' + p };
         if (p.startsWith('/')) return { err: 'sym', tok, el: '/' + p.slice(1) };
       }
     }
@@ -1584,7 +1584,6 @@ const Cifra = (() => {
   function parseMeasureM(tok) {
     let start = null, next = null, rest = '', last = 0, m;
     const re = /~([^~]+)~/g;
-    const src = tok; tok = tok.replace(/\/~/g, '/\u0001');   // o "~" do pedal tonal "/~" não abre fórmula
     while ((m = re.exec(tok))) {
       const v = m[1].trim();
       if (!METERS[v]) return { err: 'meter', tok, el: m[0] };
@@ -1592,7 +1591,7 @@ const Cifra = (() => {
       if (before) return { err: 'metermid', tok, el: m[0] }; else start = v;
       rest += tok.slice(last, m.index); last = re.lastIndex;
     }
-    rest += tok.slice(last); rest = rest.replace(/\u0001/g, '~'); tok = src;
+    rest += tok.slice(last);
     if (start == null && next == null) return parseMeasure(tok);
     const clean = rest.replace(/^-+|-+$/g, '').replace(/\(-+/g, '(').replace(/-+\)/g, ')');
     if (!clean.replace(/[-()]/g, '')) return { err: 'meteronly', tok };
@@ -1805,7 +1804,7 @@ const Cifra = (() => {
       const okN = toks.filter(t => parseRep(t) != null || !parseMeasureM(t).err).length;
       return toks.length >= 2 && !parseMeasureM(toks[0]).err && okN * 2 >= toks.length;
     }
-    const words = line.replace(/sus|add|dim|aug|maj/gi, '').match(/[a-zA-Zà-úÀ-Ú]{3,}/g);
+    const words = line.replace(/sus|add|dim|aug|maj/gi, '').replace(/pt(?=[!*^]*(?:[\s)-]|$))/g, '').match(/[a-zA-Zà-úÀ-Ú]{3,}/g);
     return !words;
   }
   function titleCase(s) {
@@ -2151,7 +2150,7 @@ const Cifra = (() => {
         } }
       }
     }
-    // pedal tonal "/~": recebe o baixo do acorde anterior (o baixo escrito ou, sem ele, a fundamental).
+    // pedal tonal "pt": recebe o baixo do acorde anterior (o baixo escrito ou, sem ele, a fundamental).
     // Começo de seção, mudança de tom, pausa, N.C. e notas avulsas encerram o baixo que vinha soando.
     {
       let lb = null;
@@ -2164,7 +2163,7 @@ const Cifra = (() => {
             if (e.t === 'rest' || e.t === 'nc') { lb = null; continue; }
             if (e.t !== 'ch') continue;
             if (e.ped) {
-              if (!lb) { issues.push({ msg: `Linha ${l.ln}: “${m.src}” usa o pedal tonal “/~”, mas não há baixo anterior para segurar (começo de seção, depois de pausa ou de N.C.). Escreva o baixo, como “4/1”.`, line: l.ln }); continue; }
+              if (!lb) { issues.push({ msg: `Linha ${l.ln}: “${m.src}” usa o pedal tonal “pt”, mas não há baixo anterior para segurar (começo de seção, depois de pausa ou de N.C.). Escreva o baixo, como “4/1”.`, line: l.ln }); continue; }
               // baixo igual à fundamental do acorde: sem barra (A7, e não A7/A), com o "ped." embaixo da fundamental
               if (!(lb.deg === e.deg && (lb.acc || '') === (e.acc || ''))) { e.bdeg = lb.deg; e.bacc = lb.acc; }
             }
@@ -2637,7 +2636,7 @@ const Player = (() => {
     chords.forEach(e => { const nx = ev.find(x => x.t > e.t + 1e-6 && (x.ch || x.stop)); e.dur = (nx ? nx.t : end + off + 1.5) - e.t; });
     const vs = Voicing.plan(chords.map(e => e.ch), Voicing.style());
     chords.forEach((e, i) => { e.notes = vs[i]; });
-    // pedal tonal: sem pausa entre eles e com o mesmo baixo, o baixo do acorde de origem soa até o fim do último "/~"
+    // pedal tonal: sem pausa entre eles e com o mesmo baixo, o baixo do acorde de origem soa até o fim do último "pt"
     for (let i = 1; i < chords.length; i++) {
       const e = chords[i]; if (!e.ch.ped || !e.notes || !e.notes.length) continue;
       const src = chords[i - 1].pedOf || chords[i - 1];
@@ -3663,7 +3662,7 @@ const GD = {
       ['6M · 6M7', 'Maior explícito', '“M” logo após o grau força o acorde maior. Cuidado: “6M7” é A7, com sétima menor; para sétima maior, escreva 67M.', inC('6M 6M7')],
       ['b7 · #4', 'Grau alterado', '“b” abaixa e “#” sobe o grau em meio tom.', inC('b7 #4')],
       ['5/7', 'Baixo diferente', 'Depois da barra, o grau da nota do baixo.', inC('5/7')],
-      ['1 4/~ 5/~ 1', 'Pedal tonal', '“/~” no lugar do baixo: o baixo do acorde anterior continua soando, sem novo ataque, enquanto a mão direita troca o acorde por cima. É o efeito do pedal tonal do piano (o pedal do meio, chamado “sostenuto”), que segura só as notas que estavam apertadas. Na cifra, o acorde aparece com esse baixo e “sost.” embaixo dele; quando o baixo é a própria fundamental, sem barra (A7, e não A7/A). Vale dentro do compasso (1-4/~) e atravessa a barra; termina no primeiro acorde sem “/~”, numa pausa ou num N.C. Não pode abrir uma seção.', inC('1 4/~ 5/~ 1')]] },
+      ['1 4pt 5pt 1', 'Pedal tonal', '“pt” logo depois do acorde, no lugar do baixo: o baixo do acorde anterior continua soando, sem novo ataque, enquanto a mão direita troca o acorde por cima. É o efeito do pedal tonal do piano (o pedal do meio, chamado “sostenuto”), que segura só as notas que estavam apertadas. Na cifra, o acorde aparece com esse baixo e “sost.” embaixo dele; quando o baixo é a própria fundamental, sem barra (A7, e não A7/A). Vale dentro do compasso (1-4pt) e atravessa a barra; termina no primeiro acorde sem “pt”, numa pausa ou num N.C. Não pode abrir uma seção.', inC('1 4pt 5pt 1')]] },
     { id: 'ritmo', h: 'Marcar o ritmo', p: 'Sem indicação, o acorde dura o compasso inteiro. Na cifra, cada tempo sem acorde novo aparece como uma barra “/”, como na lead sheet.', items: [
       ['1 4', 'Um acorde por compasso', 'O espaço separa os compassos.', inC('1 4')],
       ['6m-1', 'Dois acordes no compasso', 'Sem pontos, dividem o compasso ao meio: no 4/4 caem nos tempos 1 e 3; no 6/8, nas colcheias 1 e 4.', inC('6m-1')],
@@ -3714,7 +3713,7 @@ const GD = {
       ['Qualidade', 'Maior (sem letra), menor (“m”) ou maior explícito (“M”).'],
       ['Sufixo', 'O que vem depois do grau e da qualidade (7, 7M, 9, sus4, °…). O app padroniza a grafia: 7M, tensões entre parênteses, m7(b5).'],
       ['Tensão', 'Nota acrescentada acima da sétima (9, 11, 13 e alterações). Fica entre parênteses para não se confundir com a sétima: 7(9). Toda tensão pressupõe a sétima: sem sétima escrita, vale a menor (C9 = C7(9)). As exceções são a nota adicionada (add9) e o acorde com sexta, 6(9).'],
-      ['Pedal tonal', 'O pedal do meio do piano, chamado “sostenuto”: segura só as notas que estavam apertadas quando ele desceu. Aqui, “/~”: o baixo continua soando enquanto a mão direita troca os acordes. Na cifra, “sost.” embaixo do baixo. Não confundir com o pedal de sustentação (o da direita), que segura todas as notas.'],
+      ['Pedal tonal', 'O pedal do meio do piano, chamado “sostenuto”: segura só as notas que estavam apertadas quando ele desceu. Aqui, “pt” depois do acorde: o baixo continua soando enquanto a mão direita troca os acordes. Na cifra, “sost.” embaixo do baixo. Não confundir com o pedal de sustentação (o da direita), que segura todas as notas.'],
       ['Baixo', 'Nota mais grave do acorde, indicada depois da barra. No popup do acorde, aparece primeiro e entre parênteses.'],
       ['Tom', 'O tom salvo na música. Mudanças com “sobe/desce” valem a partir da seção seguinte.'],
       ['Tom de exibição', 'Transposição só para leitura, escolhida na barra de ferramentas. Não altera a cifra salva e fica guardada neste aparelho.'],
@@ -3761,7 +3760,7 @@ function guiaPages() {
              { id: 'exemplo', h: G.exemplo.h, p: G.exemplo.p, pair: true },
              { id: 'avisos', h: G.avisos.h, p: G.avisos.p, cards: G.avisos.cards }] },
     { grp: 'Escrever', id: 'acordes', t: 'Acordes', lead: S.acordes.p,
-      secs: [sx('base', 'Grau, qualidade e baixo', 'O grau sozinho é maior; letras logo depois dele mudam a qualidade.', pick(S.acordes, ['1', '6m', '6M · 6M7', 'b7 · #4', '5/7', '1 4/~ 5/~ 1'])),
+      secs: [sx('base', 'Grau, qualidade e baixo', 'O grau sozinho é maior; letras logo depois dele mudam a qualidade.', pick(S.acordes, ['1', '6m', '6M · 6M7', 'b7 · #4', '5/7', '1 4pt 5pt 1'])),
              sx('ext', 'Sétimas, tensões e outros', 'Tudo colado no grau, sem espaço.', pick(S.acordes, ['47M · 4maj7', '57 · 579 · 57b9', '7ø · 2m7b5 · 5° · 5°7', '1sus · 1add9 · 19']))] },
     { grp: 'Escrever', id: 'ritmo', t: 'Ritmo', lead: S.ritmo.p,
       secs: [sx('divisao', 'Dividir o compasso', 'Onde cada acorde entra e por quantos tempos ele fica.', pick(S.ritmo, ['1 4', '6m-1', '6m-..-1', '(1-4-5-1)'])),
