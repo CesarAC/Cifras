@@ -294,6 +294,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .chd .ac{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);font-size:1em;font-weight:800;line-height:1;color:var(--limeT);pointer-events:none}
 .chd.ferm.hit .ac{left:auto;right:2px;transform:none}
 .m .rs{color:var(--mu);font-weight:400;font-size:1.15em;letter-spacing:.12em;cursor:default}
+.m .rs.whole{min-width:calc(48px*var(--z));text-align:center;letter-spacing:0}
 .c-dyn{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mu);font-size:calc(14px*var(--z));line-height:1.3;width:fit-content}
 .c-dyn b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:1.25em;letter-spacing:.02em}
 .c-dyn.lvl{color:var(--tx)}
@@ -2086,8 +2087,11 @@ const Cifra = (() => {
     const ties = n => Array(n).fill('‿').join(' ');
     const rests = n => Array(n).fill('𝄽').join(' ');
     const elStr = e => e.t === 'dots' ? (e.tie ? ties(e.n) : slashes(e.n)) : e.t === 'rest' ? rests(e.n) : chordStr(e);
+    // compasso só com pausas: pausa de compasso inteiro (𝄻), como na partitura, qualquer que seja a fórmula
+    const allRest = m => m.kind === 'ch' && m.els.length > 0 && m.els.every(e => e.t === 'rest');
     const measureStr = m => {
       if (m.kind === 'pct') return '%';
+      if (allRest(m)) return m.paren ? '(𝄻)' : '𝄻';
       if (m.kind === 'seq') return '[' + seqStr(m) + ']';
       const s = m.els.map(elStr).join(' ');
       return m.paren ? `(${s})` : s;
@@ -2100,6 +2104,7 @@ const Cifra = (() => {
     const measureTip = (m, mt) => {
       if (m.kind === 'pct') return 'Repete o compasso anterior';
       if (m.kind === 'seq') return 'Sequência de notas, sem ritmo definido (↑ oitava acima, ↓ oitava abaixo)';
+      if (allRest(m)) return 'Pausa no compasso inteiro: ninguém toca';
       const t = timing(m, mt);
       if (!t.pos.length && !m.els.some(e => e.t === 'rest')) return 'O acorde anterior continua soando';
       if (m.els.some(e => e.t === 'rest')) {
@@ -2126,7 +2131,7 @@ const Cifra = (() => {
       const restAt = new Map();
       { let cu = 1; for (const e of m.els) { if (e.t === 'rest') restAt.set(e, cu); cu += e.t === 'ch' || e.t === 'nc' ? (e.glue ? 0 : 1) : e.n; } }
       const at = e => beat.get(e) - 1 + (ANT[e.mk] || 0);
-      const items = m.els.map((e, i) => {
+      const items = allRest(m) ? [{ t: 'rest', whole: true, text: '𝄻', at: 0 }] : m.els.map((e, i) => {
         if (e.t === 'dots') return e.tie ? { t: 'dots', tie: e.n, first: i === 0, text: ties(e.n) } : { t: 'dots', text: slashes(e.n) };
         if (e.t === 'rest') return { t: 'rest', text: rests(e.n), at: restAt.get(e) - 1 };
         if (e.t === 'nc') return { t: 'nc', text: 'N.C.', tip: `Sem acorde (N.C.) no ${ordinal(e, beat.get(e))}`, at: at(e) };
@@ -3550,9 +3555,10 @@ const GD = {
       ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “<” (no e) ou “<<” (no a) entra depois dele, no mesmo tempo. O “i” não pode ser colado. Aqui: Am no 1, C no “1 e”.', inC('6m<1-..')],
       ['1-..-<5 4', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 e”, antes da barra. Para ele continuar soando no compasso seguinte, use a ligadura.', inC('1-..-<5 4')],
       ['1-..5 ~~~~', 'Ligadura', 'Cada “~” é um tempo em que o acorde anterior continua soando, sem novo ataque. Na cifra aparece a ligadura, que atravessa a barra de compasso como na partitura; quantos “~”, quantos tempos ela cobre. Aqui: G entra no tempo 4 e soa o compasso seguinte inteiro. Um compasso só com pontos ou com “/” não vale: use a ligadura.', inC('1-..5 ~~~~')],
-      ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): ninguém toca acorde nesse compasso ou tempo. Use em paradas, breques e trechos à capela.', inC('1 NC 4')],
+      ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): não há acorde nesse compasso ou tempo. A harmonia para, mas a voz, a bateria ou um riff podem continuar. Use em breques, trechos à capela ou com só a bateria. Para silêncio total, use a pausa “_”.', inC('1 NC 4')],
       ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ depois do acorde.', inC('1 4*')],
-      ['1-_-4-.', 'Pausa', '“_” é um tempo de silêncio: ninguém toca. Use “__” para dois tempos. Na cifra cada pausa aparece como 𝄽.', inC('1-_-4-.')],
+      ['1-_-4-.', 'Pausa', '“_” é um tempo de silêncio total: ninguém toca, nem harmonia nem ritmo (diferente do N.C., em que só a harmonia para). Use “__” para dois tempos. Na cifra cada pausa aparece como 𝄽.', inC('1-_-4-.')],
+      ['1 _ 4', 'Pausa no compasso inteiro', 'Um compasso só com “_” fica em silêncio do começo ao fim, em qualquer fórmula. Na cifra aparece uma só pausa de compasso inteiro, 𝄻, como na partitura.', inC('1 _ 4')],
       ['1 5^', 'Acento', '“^” depois do acorde: ataque marcado e curto, a banda inteira junto. Na cifra aparece o ^ sobre o acorde.', inC('1 5^')],
       ['1!', 'Fermata', '“!” logo depois do acorde: segura além do tempo, até o regente soltar. Na cifra aparece o 𝄐 sobre o acorde.', inC('1!')],
       ['1 %', 'Repetir o compasso', '“%” repete o compasso anterior inteiro.', inC('1 %')],
@@ -3605,10 +3611,10 @@ const GD = {
       ['Ligadura', 'O arco que liga o acorde aos tempos seguintes, atravessando a barra de compasso: o acorde continua soando, sem ser tocado de novo.'],
       ['Fermata', '𝄐 sobre o acorde: segure além do tempo, até o regente soltar.'],
       ['Losango', '◇ depois do acorde: um ataque só, deixando soar. No Nashville é o “diamond”.'],
-      ['Pausa', '𝄽: um tempo de silêncio, sem acorde e sem batida.'],
+      ['Pausa', '𝄽: um tempo de silêncio total, sem acorde e sem batida. 𝄻: o compasso inteiro em silêncio. No N.C. só a harmonia para; na pausa, todos param.'],
       ['Acento', '^ sobre o acorde: ataque curto e marcado, com toda a banda junto (o “hit”).'],
       ['Dinâmica', 'A intensidade do som: p (piano, suave), mf (meio forte), f (forte) e variações.'],
-      ['N.C.', 'Sigla de “no chord”: ninguém toca acorde nesse trecho.']] },
+      ['N.C.', 'Sigla de “no chord”: não há acorde nesse trecho, mas a voz, a bateria ou um riff podem continuar. Para silêncio total, use a pausa.']] },
     { id: 'graus', h: 'Intervalos no popup do acorde', p: 'No popup, os números contam a partir da nota do próprio acorde, e não do tom da música.', items: [
       ['1', 'Fundamental, a nota que dá nome ao acorde.'], ['2 · 9', 'Segunda maior / nona.'], ['b3 · 3', 'Terça menor / terça maior.'],
       ['4 · 11', 'Quarta justa / décima primeira.'], ['b5 · 5 · #5', 'Quinta diminuta / justa / aumentada.'],
@@ -4803,7 +4809,7 @@ function renderChart(w, r) {
             lg.append(el('span', 'sr', it.text)); m.append(lg); continue;
           }
           if (it.t === 'dots') { m.append(el('span', 'd', it.text)); continue; }
-          if (it.t === 'rest') { const z = el('span', 'rs', it.text); z.title = 'Pausa: silêncio no tempo'; m.append(z); continue; }
+          if (it.t === 'rest') { const z = el('span', 'rs' + (it.whole ? ' whole' : ''), it.text); z.title = it.whole ? 'Pausa: silêncio no compasso inteiro' : 'Pausa: silêncio no tempo'; m.append(z); continue; }
           if (it.t === 'nc') { const n = el('span', 'nc', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; m.append(n); continue; }
           const b = el('button', 'chd' + (it.ferm ? ' ferm' : '') + (it.dia ? ' dia' : '') + (it.hit ? ' hit' : '')); b.type = 'button'; b.dataset.tip = it.tip;
           if (it.mk) b.append(el('span', 'mk', it.mk));
