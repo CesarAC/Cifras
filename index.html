@@ -789,6 +789,21 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
 .modal{position:relative;width:100%;max-width:1180px;max-height:100%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--bd2);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .modal.narrow{max-width:440px}
+/* anotações pessoais */
+.ann-s{margin:6px 0 0;width:fit-content;max-width:640px;padding:5px 10px;border-left:3px solid var(--pd-peach,#F6A994);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--pd-peach,#F6A994) 12%,transparent);color:var(--tx);font-size:calc(12.5px*var(--z));font-weight:550;line-height:1.4;white-space:pre-wrap}
+.m.has-ann{position:relative}
+.ann-m{position:absolute;left:calc(6px*var(--z));top:calc(100% - 2px);max-width:calc(220px*var(--z));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--pd-peach,#F6A994) 18%,var(--bg));color:var(--tx);font-size:calc(11px*var(--z));font-weight:600;line-height:1.5;pointer-events:auto}
+.c-line:has(.ann-m){padding-bottom:calc(16px*var(--z))}
+.chart.annon .c-sec > h3,.chart.annon .ann-s{cursor:text;border-radius:6px}
+.chart.annon .c-sec > h3:hover{background:var(--hover)}
+.chart.annon .m[data-pid]{cursor:text;border-radius:calc(8px*var(--z))}
+.chart.annon .m[data-pid]:hover{background:var(--hover)}
+.ann-hint{display:flex;align-items:center;gap:14px;margin:0 0 6px;padding:8px 8px 8px 14px;border-radius:12px;background:color-mix(in srgb,var(--pd-peach,#F6A994) 12%,transparent);font-size:13px;color:var(--mu)}
+.ann-hint span{flex:1}
+.ann-pop{position:fixed;z-index:70;width:340px;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.ann-pop .h{margin:0 0 8px;font-size:13px;font-weight:700}
+.ann-pop textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--field);color:var(--tx);font:inherit;font-size:14px;line-height:1.45}
+.ann-pop .f{display:flex;gap:8px;margin-top:10px}
 .modal.arr-dlg{width:min(1180px,calc(100vw - 48px));max-width:none}
 .arr-dlg .mb{overflow-x:hidden}
 .arr-lead{margin:-6px 0 14px;font-size:13px;color:var(--mu)}
@@ -1081,6 +1096,15 @@ select.in option{background:var(--pop);color:var(--tx)}
 .mnu button:hover,.mnu button:focus-visible{background:var(--hover);outline:0}
 .mnu button:disabled{opacity:.45;cursor:default}
 .mnu kbd.mk{margin-left:auto;padding-left:18px;font:inherit;font-size:11.5px;font-weight:600;color:var(--fa);background:none;border:0;box-shadow:none}
+.mnu .mh{max-width:300px;padding:8px 12px 6px;font-size:12px;font-weight:650;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnu .mh + .msep{display:none}
+.qe-pop input{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--bd2);background:var(--field);color:var(--tx);font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em}
+.qe-pop input:focus{outline:2px solid var(--lime);outline-offset:-1px}
+.qe-pv{min-height:20px;margin-top:8px;font-size:13px;line-height:1.45;color:var(--mu)}
+.qe-pv b{color:var(--tx);font-weight:650}
+.qe-pv.bad{color:var(--yl)}
+.qe-hint{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--fa)}
+.qe-note{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--mu)}
 .mnu .msep{height:1px;margin:5px 8px;background:var(--bd2)}
 @media (prefers-reduced-motion:reduce){.mnu{animation:none}}
 /* excluir saiu da leitura (fica no editor e no formulário do repertório) */
@@ -2449,7 +2473,7 @@ const Cifra = (() => {
     });
     return { draft: changed ? out.join('\n') : text, changed };
   }
-  return { convert, migrateDraft, dotsToTies, parseKey, shiftKey, parseDraft, degreeNote, titleCase, chordInfo, tempoStr, secKey, meters: Object.keys(METERS) };
+  return { convert, parseRep, migrateDraft, dotsToTies, parseKey, shiftKey, parseDraft, degreeNote, titleCase, chordInfo, tempoStr, secKey, meters: Object.keys(METERS) };
 })();
 </script>
 <script data-app>
@@ -2813,7 +2837,9 @@ const Player = (() => {
     const me = P;
     await Promise.race([Promise.all([Piano.load(), loadClicks()]), new Promise(res => setTimeout(res, 4000))]);
     if (P !== me) return false;
-    P.loading = false; go(0, false, true); return true;
+    P.loading = false; go(0, false, true);
+    if (o.from) { if (o.from.c) seekPid(o.from.c); else if (o.from.m) seekMeasure(o.from.m); }
+    return true;
   }
   function livePos() {
     const n = Piano.ctx().currentTime;
@@ -3359,13 +3385,13 @@ const AutoScroll = (() => {
   window.addEventListener('hashchange', () => setTimeout(sync, 50));
   return { toggle: () => bar ? close(true) : open(), close: () => close(false), sync, isOpen: () => !!bar };
 })();
-function setPlay(on, mute) {
+function setPlay(on, mute, from) {
   if (!on) { Player.stop(true); document.body.classList.remove('playmode'); renderStage(); const b = document.querySelector('[data-act="play"]'); b && b.focus(); return; }
   const s = state.sel && store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
   closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close();
   document.body.classList.add('playmode');
-  Player.start({ r: stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: arrNow(stageR) });
+  Player.start({ r: stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: arrNow(stageR), from });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
   renderStage();
   const b = document.querySelector('[data-act="pp"]'); b && b.focus();
@@ -3433,7 +3459,7 @@ function cuesOf(s) {
   const m = s && s.map; if (!m || !Array.isArray(m.families)) return null;
   const o = {}; Mapa.refreshCues({ families: m.families.map(f => Object.assign({}, f)) }).families.forEach(f => { if (f && f.name && f.cue) o[Cifra.secKey(f.name)] = String(f.cue); }); return o;
 }
-const conv = (s, id) => Cifra.convert({ name: s.name, key: s.key, meter: s.meter, bpm: s.bpm, draft: s.draft, cues: cuesOf(s), simplify: simpOf(id), transpose: id ? trOf(id) : 0 });
+const conv = (s, id, draft) => Cifra.convert({ name: s.name, key: s.key, meter: s.meter, bpm: s.bpm, draft: draft == null ? s.draft : draft, cues: cuesOf(s), simplify: simpOf(id), transpose: id ? trOf(id) : 0 });
 
 /* ---------------- armazenamento ---------------- */
 const store = { mode: 'loading', songs: new Map(), reps: new Map(), col: null, stale: false };
@@ -3686,23 +3712,284 @@ document.addEventListener('click', e => {
   if (!annMode || !e.target.closest) return;
   const st = e.target.closest('#stage .chart'); if (!st) return;
   const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
-  const M = annMap(stageR), A = s.ann || {};
+  const M = annMap(stageR);
   const h = e.target.closest('.c-sec > h3, .ann-s');
-  if (h) {
-    const sec = h.closest('.c-sec'), i = M.secs.findIndex(x => String(x.line) === sec.dataset.line); if (i < 0) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const nm = M.secs[i].name, cur = Object.entries(A.s || {}).find(([k, v]) => M.fix(+k, v.n) === i);
-    annEdit(h, 'Anotação · ' + nm, cur && cur[1].t, t => { if (cur && +cur[0] !== i) delete s.ann.s[cur[0]]; annSave('s', String(i), nm, t); });
-    return;
-  }
-  const m = e.target.closest('.m[data-pid]'); if (!m) return;
-  const at = M.byPid.get(m.dataset.pid); if (!at) return;
-  e.preventDefault(); e.stopImmediatePropagation();
-  const nm = at.si >= 0 ? M.secs[at.si].name : '', key = at.si + ':' + at.ord;
-  const cur = Object.entries(A.m || {}).find(([k, v]) => { const [a, o] = k.split(':'); return +o === at.ord && M.fix(+a, v.n) === at.si; });
-  annEdit(m, 'Anotação · ' + (nm ? nm + ', ' : '') + 'compasso ' + (at.ord + 1), cur && cur[1].t, t => { if (cur && cur[0] !== key) delete s.ann.m[cur[0]]; annSave('m', key, nm, t); });
+  if (h) { e.preventDefault(); e.stopImmediatePropagation(); annEditSec(h.closest('.c-sec')); return; }
+  const m = e.target.closest('.m[data-pid]'); if (!m || !M.byPid.get(m.dataset.pid)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); annEditMeasure(m);
 }, true);
 document.addEventListener('mousedown', e => { if (annPop && !e.target.closest('.ann-pop')) annClose(); }, true);
+function annShowOn(t) { if (t && !annShow()) lsSet(LS_ANNV, true); }
+function annEditSec(sec) {
+  const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok || !sec) return;
+  const M = annMap(stageR), A = s.ann || {}, i = M.secs.findIndex(x => String(x.line) === sec.dataset.line); if (i < 0) return;
+  const nm = M.secs[i].name, cur = Object.entries(A.s || {}).find(([k, v]) => M.fix(+k, v.n) === i);
+  annEdit(sec.querySelector(':scope > h3') || sec, 'Anotação · ' + nm, cur && cur[1].t, t => { if (cur && +cur[0] !== i) delete s.ann.s[cur[0]]; annShowOn(t); annSave('s', String(i), nm, t); });
+}
+function annEditMeasure(m) {
+  const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
+  const M = annMap(stageR), A = s.ann || {}, at = M.byPid.get(m.dataset.pid); if (!at) return;
+  const nm = at.si >= 0 ? M.secs[at.si].name : '', key = at.si + ':' + at.ord;
+  const cur = Object.entries(A.m || {}).find(([k, v]) => { const [a, o] = k.split(':'); return +o === at.ord && M.fix(+a, v.n) === at.si; });
+  annEdit(m, 'Anotação · ' + (nm ? nm + ', ' : '') + 'compasso ' + (at.ord + 1), cur && cur[1].t, t => { if (cur && cur[0] !== key) delete s.ann.m[cur[0]]; annShowOn(t); annSave('m', key, nm, t); });
+}
+/* edição rápida pelo menu do botão direito: um compasso ou o nome de uma seção, direto no rascunho, conferido antes de salvar */
+// posições dos compassos numa linha do rascunho (como o leitor divide: espaço dentro de ( ) e [ ] não separa)
+function draftSpans(line) {
+  const out = []; let a = -1, dp = 0, db = 0;
+  for (let i = 0; i <= line.length; i++) {
+    const c = i < line.length ? line[i] : ' ';
+    if (c === '(') dp++; else if (c === ')') dp = Math.max(0, dp - 1); else if (c === '[') db++; else if (c === ']') db = Math.max(0, db - 1);
+    if (/\s/.test(c) && !dp && !db) { if (a >= 0) out.push([a, i]); a = -1; } else if (a < 0) a = i;
+  }
+  return out;
+}
+// cabeçalho de seção: nome + o que vem depois (2x, ...) como o leitor separa
+function headParts(raw) {
+  const m = /^(\s*)(.*?)\s*$/.exec(raw); let body = m[2], colon = '';
+  if (body.endsWith(':')) { colon = ':'; body = body.slice(0, -1); }
+  const toks = body.split(/\s+/), tail = []; let copy = false;
+  while (toks.length > 1) {
+    const last = toks[toks.length - 1];
+    if (Cifra.parseRep(last) != null) { tail.unshift(toks.pop()); continue; }
+    if (last === '...' || last === '…') { copy = true; tail.unshift(toks.pop()); continue; }
+    const e = /(\.\.\.|…)$/.exec(last); if (e && last.length > e[1].length) { copy = true; tail.unshift(e[1]); toks[toks.length - 1] = last.slice(0, -e[1].length); continue; }
+    break;
+  }
+  return { pre: m[1], name: toks.join(' '), tail: tail.length ? ' ' + tail.join(' ') : '', colon, copy };
+}
+// quadro pequeno junto do que foi clicado, com campo, conferência ao vivo e salvar
+function quickEdit(anchor, o) {
+  annClose(); closePop(); hideTip(); closeMenu(false);
+  const p = el('div', 'ann-pop qe-pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', o.title);
+  const inp = el('input'); inp.type = 'text'; inp.value = o.value; inp.spellcheck = false; inp.autocomplete = 'off'; inp.setAttribute('aria-label', o.label);
+  const pv = el('div', 'qe-pv'); pv.setAttribute('aria-live', 'polite');
+  const f = el('div', 'f'), ed = el('button', 'btn sm ghost', 'Abrir no editor'), c = el('button', 'btn sm', 'Cancelar'), ok = el('button', 'btn sm pri', 'Salvar');
+  [ed, c, ok].forEach(b => { b.type = 'button'; }); ed.style.marginRight = 'auto';
+  let res = null;
+  const check = () => { res = o.check(inp.value.trim()); pv.textContent = ''; pv.classList.toggle('bad', !!res.err); if (res.err) pv.textContent = res.err; else pv.append(res.view); ok.disabled = !res.next; };
+  const save = () => { check(); if (!res.next) { inp.focus(); return; } annClose(); o.save(res.next); };
+  ed.addEventListener('click', () => { annClose(); o.editor(); }); c.addEventListener('click', annClose); ok.addEventListener('click', save);
+  inp.addEventListener('input', check);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); annClose(); } });
+  f.append(ed, c, ok);
+  p.append(el('div', 'h', o.title)); if (o.note) p.append(el('p', 'qe-note', o.note));
+  p.append(inp, pv); if (o.hint) p.append(el('p', 'qe-hint', o.hint)); p.append(f);
+  document.body.append(p); annPop = p; check();
+  const rc = anchor.getBoundingClientRect(), W = p.offsetWidth, H = p.offsetHeight;
+  p.style.left = Math.max(12, Math.min(innerWidth - W - 12, rc.left)) + 'px';
+  p.style.top = (rc.bottom + 8 + H > innerHeight - 12 ? Math.max(12, rc.top - H - 8) : rc.bottom + 8) + 'px';
+  inp.focus(); inp.select();
+}
+const draftLines = s => String(s.draft || '').replace(/\r\n?/g, '\n').split('\n');
+// salva a música e oferece desfazer (volta os campos alterados como estavam)
+async function songPatch(id, patch, msg) {
+  const s = store.songs.get(id); if (!s) return;
+  const prev = {}; Object.keys(patch).forEach(k => { prev[k] = s[k]; });
+  try { await putDoc(id, Object.assign({}, s, patch, { updatedAt: new Date().toISOString() })); } catch (e) { toast('Não foi possível salvar (' + errText(e) + ').'); return; }
+  if (state.sel === id) renderStage();
+  toast(msg, 'Desfazer', async () => { const cur = store.songs.get(id); if (!cur) return; try { await putDoc(id, Object.assign({}, cur, prev, { updatedAt: new Date().toISOString() })); } catch (e) { toast('Não foi possível desfazer.'); return; } if (state.sel === id) renderStage(); });
+}
+function measEdit(m) {
+  const s = store.songs.get(state.sel), r = stageR, id = state.sel; if (!s || !r || !r.ok) return;
+  const [li, ci] = m.dataset.pid.split('.').map(Number), L = r.lines[li]; if (!L || L.k !== 'grid' || !L.ln) return;
+  const lines = draftLines(s), raw = lines[L.ln - 1];
+  const sp = raw == null ? [] : draftSpans(raw);
+  const rep = sp.length > 1 && Cifra.parseRep(raw.slice(...sp[sp.length - 1])) != null;
+  if (sp.length - (rep ? 1 : 0) !== L.cells.length || !sp[ci]) { openEditor(id, L.ln); return; }
+  const [a, b] = sp[ci], old = raw.slice(a, b);
+  const M = annMap(r), at = M.byPid.get(m.dataset.pid), secNm = at && at.si >= 0 ? Cifra.titleCase(M.secs[at.si].name) : '';
+  const uses = r.lines.filter(x => x.k === 'grid' && x.ln === L.ln).length;
+  const view = c => { const w = el('span'); w.append(el('b', null, c.text || '—')); const tp = c.tip || (c.items || []).map(x => x.tip).filter(Boolean).join('; '); if (tp) w.append(document.createTextNode(' · ' + tp)); return w; };
+  quickEdit(m, {
+    title: 'Alterar compasso' + (secNm ? ' · ' + secNm : '') + ', ' + ((at ? at.ord : ci) + 1) + 'º',
+    label: 'Compasso na escrita do editor', value: old,
+    note: uses > 1 ? `Esta linha aparece ${uses} vezes na música (seção repetida): a mudança vale para todas.` : '',
+    hint: 'Na escrita do editor, em graus. O “-” divide o compasso: 4-5 (metade e metade), 1-.-.-5 (três tempos e um). “~~~~” mantém o acorde anterior; “%” repete o compasso anterior.',
+    check: v => {
+      if (!v) return { err: 'Escreva o compasso.' };
+      if (v === old) return { view: view(L.cells[ci]) };
+      const nd = lines.map((x, i) => i === L.ln - 1 ? raw.slice(0, a) + v + raw.slice(b) : x).join('\n');
+      const r2 = conv(s, id, nd);
+      if (!r2.ok) { const is = r2.issues.find(i => i.line === L.ln) || r2.issues[0]; return { err: is ? String(is.msg).replace(/^Linha \d+: /, '') : 'Não deu para ler este compasso.' }; }
+      const L2 = r2.lines[li];
+      if (!L2 || L2.k !== 'grid' || L2.ln !== L.ln || L2.cells.length !== L.cells.length) return { err: 'Isso muda a quantidade de compassos da linha. Para dividir o tempo, use “-”, sem espaços.' };
+      return { view: view(L2.cells[ci]), next: nd };
+    },
+    save: nd => songPatch(id, { draft: nd }, 'Compasso alterado.'),
+    editor: () => openEditor(id, L.ln),
+  });
+}
+function secRename(sec) {
+  const s = store.songs.get(state.sel), r = stageR, id = state.sel; if (!s || !r || !r.ok) return;
+  const ln = +sec.dataset.line, lines = draftLines(s), raw = lines[ln - 1]; if (raw == null) return;
+  const oldN = secsOf(r).map(x => x.name), M = annMap(r), i = M.secs.findIndex(x => x.line === ln); if (i < 0) return;
+  const hp = headParts(raw);
+  if (hp.copy) { toast(`“${Cifra.titleCase(oldN[i])}” repete outra seção (com “...”): renomeie a seção original.`); return; }
+  const oldKey = Cifra.secKey(hp.name);
+  // as cópias ("refrão ...") seguem o nome novo, se nenhuma outra seção escrita ficar com o nome antigo
+  const heads = r.lines.filter(L => L.k === 'sec' && L.line && L.line !== ln).map(L => ({ ln: L.line, hp: headParts(lines[L.line - 1] || '') }));
+  const keep = heads.some(h => !h.hp.copy && Cifra.secKey(h.hp.name) === oldKey);
+  const copies = keep ? [] : heads.filter(h => h.hp.copy && Cifra.secKey(h.hp.name) === oldKey);
+  // nome que o leitor não conhece só vira seção com uma linha em branco antes: entra uma, se faltar
+  const build = (v, gap) => {
+    const out = lines.slice(); out[ln - 1] = hp.pre + v + hp.tail + hp.colon; copies.forEach(h => { out[h.ln - 1] = h.hp.pre + v + h.hp.tail + h.hp.colon; });
+    if (gap) [ln, ...copies.map(h => h.ln)].sort((x, y) => y - x).forEach(n => { if (n > 1 && out[n - 2].trim()) out.splice(n - 1, 0, ''); });
+    return out.join('\n');
+  };
+  const same = r2 => r2.ok && secsOf(r2).length === oldN.length && r2.lines.filter(L => L.k === 'grid').length === r.lines.filter(L => L.k === 'grid').length;
+  let plan = null;
+  quickEdit(sec.querySelector(':scope > h3') || sec, {
+    title: 'Renomear seção', label: 'Nome da seção', value: hp.name,
+    note: copies.length ? `As ${copies.length === 1 ? 'repetição' : copies.length + ' repetições'} desta seção (com “...”) ganham o nome novo.` : '',
+    hint: 'Anotações, arranjos e deixas do mapa continuam ligados à seção.',
+    check: v => {
+      plan = null;
+      if (!v) return { err: 'Escreva o nome da seção.' };
+      if (/\s(\d+x|x\d+|\.\.\.|…)$/i.test(' ' + v) || /[\[\]{}]/.test(v)) return { err: 'Só o nome: repetições como “2x” continuam como estão.' };
+      if (v === hp.name) return { view: el('b', null, Cifra.titleCase(oldN[i])) };
+      let nd = build(v, false), r2 = conv(s, id, nd);
+      if (!same(r2)) { const nd2 = build(v, true), r3 = conv(s, id, nd2); if (same(r3)) { nd = nd2; r2 = r3; } }
+      if (!r2.ok) { const is = r2.issues[0]; return { err: is ? String(is.msg).replace(/^Linha \d+: /, '') : 'Não deu para ler a cifra com esse nome.' }; }
+      const newN = secsOf(r2).map(x => x.name);
+      if (!same(r2)) return { err: 'Esse nome muda a estrutura da cifra (parece um acorde ou outra marcação). Escolha outro.' };
+      const changed = new Set(oldN.map((n, k) => n !== newN[k] ? k : -1).filter(k => k >= 0));
+      if (!changed.has(i)) return { view: el('b', null, Cifra.titleCase(newN[i])) };
+      plan = { nd, newN, changed, key: v };
+      return { view: el('b', null, Cifra.titleCase(newN[i])), next: nd };
+    },
+    save: () => {
+      if (!plan) return;
+      const { nd, newN, changed } = plan, oldSecs = secsOf(r);
+      const at = (n, k) => oldSecs[k] && oldSecs[k].name === n ? k : oldN.indexOf(n);
+      const ann = { s: Object.assign({}, s.ann && s.ann.s), m: Object.assign({}, s.ann && s.ann.m) };
+      Object.entries(ann.s).forEach(([k, v]) => { const j = M.fix(+k, v.n); if (changed.has(j)) { delete ann.s[k]; ann.s[String(j)] = Object.assign({}, v, { n: newN[j] }); } });
+      Object.entries(ann.m).forEach(([k, v]) => { const [a, o] = k.split(':'), j = M.fix(+a, v.n); if (changed.has(j)) { delete ann.m[k]; ann.m[j + ':' + o] = Object.assign({}, v, { n: newN[j] }); } });
+      const fixList = list => list.map(x => { const j = at(x.n, x.i); return changed.has(j) ? { i: j, n: newN[j] } : x; });
+      const patch = { draft: nd, ann };
+      if (Array.isArray(s.arrs) && s.arrs.length) patch.arrs = s.arrs.map(v => Object.assign({}, v, { list: fixList(v.list || []) }));
+      if (s.map && Array.isArray(s.map.families) && !keep) patch.map = Object.assign({}, s.map, { families: s.map.families.map(f => f && Cifra.secKey(f.name) === oldKey ? Object.assign({}, f, { name: plan.key }) : f) });
+      // arranjos antigos guardados direto no repertório
+      store.reps.forEach((rp, rid) => { const v = rp.arr && rp.arr[id]; if (Array.isArray(v)) setRepArr(rid, id, fixList(v)).catch(() => {}); });
+      songPatch(id, patch, 'Seção renomeada.');
+    },
+    editor: () => openEditor(id, ln),
+  });
+}
+function playFrom(cpid, mpid) {
+  if (Player.active()) { if (cpid) Player.seekPid(cpid); else Player.seekMeasure(mpid); return; }
+  setPlay(true, false, { c: cpid, m: mpid });
+}
+/* menu do botão direito: cada tela oferece as ações do que está sob o ponteiro.
+   Shift + botão direito, campos de texto e texto selecionado mantêm o menu do navegador. */
+function tidyMenu(a) { const o = []; a.forEach(x => { if (x === null) { if (o.length > 1 && o[o.length - 1] !== null) o.push(null); } else if (x) o.push(x); }); while (o[o.length - 1] === null) o.pop(); return o; }
+const ctxAct = (act, icn, label, kb) => { const b = document.querySelector(`#stageHead [data-act="${act}"]`); return b ? [icn, label, () => { const x = document.querySelector(`#stageHead [data-act="${act}"]`); x && x.click(); }, b.disabled, kb] : false; };
+function ctxSong(s) {
+  const playing = Player.active();
+  return tidyMenu([Cifra.titleCase(s.name) || 'Música',
+    playing ? ['x', 'Parar', () => setPlay(false), false, 'Esc'] : ctxAct('play', 'play', 'Tocar a música', 'P'),
+    !playing && ctxAct('autoscroll', 'autoscroll', AutoScroll.isOpen() ? 'Fechar a rolagem automática' : 'Rolagem automática', 'R'),
+    null,
+    ctxAct('tr', 'tr', 'Tom de exibição…', 'T'),
+    ctxAct('arrb', 'reps', 'Arranjo da música…', 'A'),
+    null,
+    ctxAct('align', 'align', state.align ? 'Desalinhar as barras' : 'Alinhar as barras', 'B'),
+    ctxAct('cols', 'cols', state.cols > 1 ? 'Voltar para 1 coluna' : 'Dividir em 2 colunas', 'C'),
+    null,
+    ctxAct('edit', 'edit', 'Editar a música', 'E'),
+    ['copy', 'Copiar cifra', () => copyText(stageR.text), !stageR.ok],
+    ctxAct('stage', 'stage', state.stage ? 'Sair do modo palco' : 'Modo palco', state.stage ? 'Esc' : 'F')]);
+}
+function ctxMeasure(m, b) {
+  const r = stageR, M = annMap(r), at = M.byPid.get(m.dataset.pid); if (!at) return null;
+  const sec = at.si >= 0 ? Cifra.titleCase(M.secs[at.si].name) : '', where = (sec ? sec + ', ' : '') + (at.ord + 1) + 'º compasso';
+  const playing = Player.active(), c = b && b._chord;
+  const [li] = m.dataset.pid.split('.').map(Number), ln = r.lines[li] && r.lines[li].ln;
+  return tidyMenu([c ? c.label + ' · ' + where : where,
+    c && ['volH', 'Ouvir o acorde', () => playChord(b), false, 'Ctrl+clique'],
+    c && ['music', 'Ver as notas do acorde', () => openPop(b)],
+    null,
+    ['play', playing ? 'Ir para ' + (c ? 'este acorde' : 'este compasso') : 'Tocar a partir daqui', () => playFrom(c ? b.dataset.pid : null, m.dataset.pid)],
+    playing && ['loopr', 'Repetir este compasso', () => Player.loopMeasure(m.dataset.pid), false, 'Shift+clique'],
+    null,
+    ['edit', 'Alterar o compasso…', () => measEdit(m)],
+    ['note', 'Anotar neste compasso', () => annEditMeasure(m)],
+    ln && ['fileO', 'Abrir no editor, nesta linha', () => openEditor(state.sel, ln)]]);
+}
+function ctxSec(sec) {
+  const M = annMap(stageR), i = M.secs.findIndex(x => String(x.line) === sec.dataset.line); if (i < 0) return null;
+  const m0 = sec.querySelector('.m[data-pid]');
+  return tidyMenu([Cifra.titleCase(M.secs[i].name),
+    m0 && ['play', Player.active() ? 'Ir para esta seção' : 'Tocar a partir desta seção', () => playFrom(null, m0.dataset.pid)],
+    null,
+    ['edit', 'Renomear a seção…', () => secRename(sec)],
+    ['note', 'Anotar nesta seção', () => annEditSec(sec)],
+    ctxAct('arrb', 'reps', 'Arranjo da música…', 'A'),
+    ['fileO', 'Abrir no editor, nesta seção', () => openEditor(state.sel, +sec.dataset.line)]]);
+}
+function ctxRepRow(li) {
+  const id = li.dataset.id, s = store.songs.get(id); if (!s) return null;
+  const mv = d => { const sib = d < 0 ? li.previousElementSibling : li.nextElementSibling; if (!sib) return; if (d < 0) ol.insertBefore(li, sib); else ol.insertBefore(sib, li); commitOrder(); };
+  return tidyMenu([Cifra.titleCase(s.name) || 'Música',
+    ['fileO', 'Abrir', () => select(id)],
+    ['edit', 'Editar a música', () => openEditor(id)],
+    null,
+    ['sortU', 'Subir na ordem', () => mv(-1), !li.previousElementSibling, 'Alt+↑'],
+    ['sortD', 'Descer na ordem', () => mv(1), !li.nextElementSibling, 'Alt+↓'],
+    null,
+    ['reps', 'Repertórios da música…', () => openReps(id), !store.reps.size],
+    ['del', state.rep === ORPH ? 'Excluir a cifra' : 'Excluir deste repertório', () => removeWithUndo(id)]]);
+}
+function ctxRepCard(a) {
+  const m = /#r-(.+)$/.exec(a.getAttribute('href') || ''); if (!m) return null;
+  const id = m[1], r = store.reps.get(id); if (!r) return null;
+  return tidyMenu([r.name || 'Repertório',
+    ['homeO', 'Abrir', () => { location.hash = '#r-' + id; }],
+    ['edit', 'Editar o repertório…', () => openRepForm(id)],
+    null,
+    ['del', 'Excluir o repertório…', () => deleteRep(id)]]);
+}
+function delSongAsk(id) {
+  const s = store.songs.get(id); if (!s) return; const reps = songReps(id);
+  confirmDlg('Excluir esta cifra?', (reps.length ? `Ela será removida de ${reps.length === 1 ? '1 repertório' : reps.length + ' repertórios'} e excluída. ` : '') + 'Essa ação não pode ser desfeita.', 'Excluir', async () => {
+    try { for (const r of reps) await setRepSongs(r.id, repSongIds(r.id).filter(x => x !== id)); await delDoc(id); toast(`“${Cifra.titleCase(s.name) || 'Cifra'}” excluída.`); }
+    catch (e) { toast('Não foi possível excluir (' + errText(e) + ').'); }
+  });
+}
+function ctxCifRow(tr) {
+  const id = tr.dataset.id, s = store.songs.get(id); if (!s) return null;
+  return tidyMenu([Cifra.titleCase(s.name) || 'Música',
+    ['fileO', 'Abrir', () => openSong(id)],
+    ['edit', 'Editar a música', () => openEditor(id)],
+    ['reps', 'Repertórios da música…', () => openReps(id), !store.reps.size],
+    null,
+    ['del', 'Excluir a cifra…', () => delSongAsk(id)]]);
+}
+function ctxItems(t) {
+  const li = t.closest('#list .it[data-id]'); if (li) return ctxRepRow(li);
+  const rc = t.closest('a.rcard'); if (rc) return ctxRepCard(rc);
+  const tr = t.closest('table.cif tr[data-id]'); if (tr) return ctxCifRow(tr);
+  if (t.closest('#stage .scrollarea') && document.querySelector('#stageHead')) {
+    const s = state.sel && store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return null;
+    if (t.closest('#stage .chart')) {
+      const h = t.closest('.c-sec > h3, .ann-s'); if (h) return ctxSec(h.closest('.c-sec'));
+      const m = t.closest('.m[data-pid]'); if (m) return ctxMeasure(m, t.closest('.chd'));
+    }
+    return ctxSong(s);
+  }
+  return null;
+}
+document.addEventListener('contextmenu', e => {
+  const t = e.target; if (e.shiftKey || !t || !t.closest) return;
+  if (t.closest('input,textarea,select,[contenteditable="true"],.scrim,.mnu,.pop,.ann-pop')) return;
+  const sel = window.getSelection ? String(window.getSelection()) : ''; if (sel.trim()) return;
+  const items = ctxItems(t); if (!items || items.length < 2) return;
+  e.preventDefault(); annClose(); closePop(); hideTip(); closeTranspose(false);
+  // tecla de menu ou Shift+F10: abre junto do elemento em foco
+  let x = e.clientX, y = e.clientY;
+  if (!x && !y) { const rc = t.getBoundingClientRect(); x = rc.left + 12; y = rc.bottom + 4; }
+  openMenu(t, items, { x, y });
+});
 /* arranjo por repertório: rep.arr[songId] = [{ i, n }] (índice e nome da seção quando foi salvo).
    Se a cifra mudar, cada item volta pelo índice com o mesmo nome, senão pelo nome; o que não existe mais sai. */
 function secsOf(r) {
@@ -4164,7 +4451,7 @@ function renderCifras() {
     th.append(tr0); tbl.append(th);
     const tbody = el('tbody');
     list.forEach(s => {
-      const tr = el('tr', 'click'); tr.tabIndex = 0;
+      const tr = el('tr', 'click'); tr.tabIndex = 0; tr.dataset.id = s.id;
       const k = Cifra.parseKey(s.key);
       tr.append(el('td', 'nm', Cifra.titleCase(s.name) || 'Sem nome'), el('td', 'sg', s.singer ? Cifra.titleCase(s.singer) : '—'), el('td', 'c-eq', k ? k.name : (s.key || '—')), el('td', 'c-eq', s.meter || '—'), el('td', 'c-eq', s.bpm ? Cifra.tempoStr(s.meter, s.bpm) : '—'));
       if (hasUpd) tr.append(el('td', 'c-up', s.updatedAt ? fmtShort(s.updatedAt) : '—'));
@@ -4224,6 +4511,7 @@ const GD = {
               ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
               ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
               ['Barra da música', 'Os botões seguem a ordem do uso: primeiro tocar, rolagem automática e vídeo; depois preparar a música (tom e, num repertório, arranjo); depois a leitura (tamanho do texto e colunas); por fim editar e o menu ⋯, que guarda o que se usa menos: anotar, mostrar ou ocultar anotações, simplificar a grafia, copiar, baixar e repertórios da música. À direita, o modo palco.'],
+              ['Menu do botão direito', 'Clique com o botão direito no que quer mudar. Num acorde: ouvir, ver as notas, tocar a partir dali, alterar o compasso (com a conferência na hora, antes de salvar) e anotar. No nome da seção: tocar dali, renomear (anotações, arranjos e deixas acompanham o nome novo), anotar e abrir no editor. Num espaço vazio da cifra: os comandos da barra. Nas listas de repertórios, de músicas do repertório e de cifras: abrir, editar, mudar a ordem, repertórios e excluir. Alterar e renomear podem ser desfeitos no aviso que aparece. Shift + botão direito mostra o menu do navegador.'],
               ['Repertório e próxima música', 'Dentro de um repertório, o navegador do canto de baixo mostra o nome do repertório, a posição da música (por exemplo, 2 de 5) e qual é a próxima. As setas, ou ← e →, trocam de música.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
@@ -4375,7 +4663,7 @@ function guiaPages() {
                ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
                ['Barra de cima', 'Continuam o tom, o tamanho do texto, as colunas, editar (pausa a música) e parar.']])] },
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
-      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
       secs: [df('acorde', 'Ouvir o acorde', null, [
                ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
@@ -4606,6 +4894,7 @@ function renderAtalhos() {
     g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
     g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
+    g('Menu do botão direito', 'Na cifra e nas listas', [['Botão direito', 'Ações do acorde, compasso, seção ou item da lista sob o ponteiro'], ['Tecla Menu / Shift+F10', 'O mesmo menu, para o item em foco'], ['↑ ↓ e Enter', 'Escolher no menu'], ['Shift+botão direito', 'Menu do navegador']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
@@ -5438,17 +5727,17 @@ document.addEventListener('keydown', e => {
 let mnuEl = null;
 // aberto pelo atalho M: mesmo comportamento do tom, sem devolver o foco ao botão
 let mnuKb = false;
-function closeMenu(refocus) { if (!mnuEl) return; const a = mnuEl._anchor; mnuEl.remove(); mnuEl = null; document.removeEventListener('mousedown', mnuOutside, true); a && a.setAttribute('aria-expanded', 'false'); if (mnuKb) { const f = document.activeElement; f && f !== document.body && f.blur && f.blur(); } else if (refocus && a) a.focus(); mnuKb = false; }
+function closeMenu(refocus) { if (!mnuEl) return; const a = mnuEl._anchor, rt = mnuEl._ret; mnuEl.remove(); mnuEl = null; document.removeEventListener('mousedown', mnuOutside, true); a && a.setAttribute('aria-expanded', 'false'); if (mnuKb) { const f = document.activeElement; f && f !== document.body && f.blur && f.blur(); } else if (refocus && (a || rt)) { const f = a || rt; f.focus && f.focus(); } mnuKb = false; }
 const mnuOutside = e => { if (mnuEl && !mnuEl.contains(e.target) && e.target !== mnuEl._anchor) closeMenu(false); };
-function openMenu(anchor, items) {
-  if (mnuEl) { closeMenu(true); return; }
+function openMenu(anchor, items, pt) {
+  if (mnuEl) { if (!pt) { closeMenu(true); return; } closeMenu(false); }
   closePop(); hideTip();
-  const m = el('div', 'mnu'); m.setAttribute('role', 'menu'); m._anchor = anchor;
-  items.forEach(it => { if (!it) { m.append(el('div', 'msep')); return; } const [icn, label, fn, dis, kb] = it; const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ic(icn); b.append(document.createTextNode(label)); if (kb) { b.append(el('kbd', 'mk', kb)); b.setAttribute('aria-keyshortcuts', kb); } b.disabled = !!dis; b.addEventListener('click', () => { closeMenu(false); fn(); }); m.append(b); });
+  const m = el('div', 'mnu' + (pt ? ' ctx' : '')); m.setAttribute('role', 'menu'); m._anchor = pt ? null : anchor; if (pt) m._ret = anchor;
+  items.forEach(it => { if (!it) { m.append(el('div', 'msep')); return; } if (typeof it === 'string') { const h = el('div', 'mh', it); h.setAttribute('role', 'presentation'); m.append(h); return; } const [icn, label, fn, dis, kb] = it; const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ic(icn); b.append(document.createTextNode(label)); if (kb) { b.append(el('kbd', 'mk', kb)); b.setAttribute('aria-keyshortcuts', kb); } b.disabled = !!dis; b.addEventListener('click', () => { closeMenu(false); fn(); }); m.append(b); });
   document.body.append(m); mnuEl = m;
   const r = anchor.getBoundingClientRect(), mr = m.getBoundingClientRect();
-  m.style.left = Math.min(innerWidth - mr.width - 12, Math.max(12, r.right - mr.width)) + 'px'; m.style.top = (r.bottom + 8) + 'px';
-  anchor.setAttribute('aria-expanded', 'true');
+  if (pt) { m.style.left = Math.max(8, Math.min(innerWidth - mr.width - 8, pt.x)) + 'px'; m.style.top = (pt.y + mr.height > innerHeight - 8 ? Math.max(8, pt.y - mr.height) : pt.y) + 'px'; }
+  else { m.style.left = Math.min(innerWidth - mr.width - 12, Math.max(12, r.right - mr.width)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; anchor.setAttribute('aria-expanded', 'true'); }
   document.addEventListener('mousedown', mnuOutside, true);
   const f = m.querySelector('button:not(:disabled)'); f && f.focus();
 }
