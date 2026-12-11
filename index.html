@@ -782,64 +782,62 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
 .modal{position:relative;width:100%;max-width:1180px;max-height:100%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--bd2);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .modal.narrow{max-width:440px}
-.modal.arr-dlg{max-width:520px}
-.ann-s{margin:6px 0 0;width:fit-content;max-width:640px;padding:5px 10px;border-left:3px solid var(--pd-peach,#F6A994);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--pd-peach,#F6A994) 12%,transparent);color:var(--tx);font-size:calc(12.5px*var(--z));font-weight:550;line-height:1.4;white-space:pre-wrap}
-.m.has-ann{position:relative}
-.ann-m{position:absolute;left:calc(6px*var(--z));top:calc(100% - 2px);max-width:calc(220px*var(--z));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--pd-peach,#F6A994) 18%,var(--bg));color:var(--tx);font-size:calc(11px*var(--z));font-weight:600;line-height:1.5;pointer-events:auto}
-.c-line:has(.ann-m){padding-bottom:calc(16px*var(--z))}
-.chart.annon .c-sec > h3,.chart.annon .ann-s{cursor:text;border-radius:6px}
-.chart.annon .c-sec > h3:hover{background:var(--hover)}
-.chart.annon .m[data-pid]{cursor:text;border-radius:calc(8px*var(--z))}
-.chart.annon .m[data-pid]:hover{background:var(--hover)}
-.ann-hint{display:flex;align-items:center;gap:14px;margin:0 0 6px;padding:8px 8px 8px 14px;border-radius:12px;background:color-mix(in srgb,var(--pd-peach,#F6A994) 12%,transparent);font-size:13px;color:var(--mu)}
-.ann-hint span{flex:1}
-.ann-pop{position:fixed;z-index:70;width:340px;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.4)}
-.ann-pop .h{margin:0 0 8px;font-size:13px;font-weight:700}
-.ann-pop textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--field);color:var(--tx);font:inherit;font-size:14px;line-height:1.45}
-.ann-pop .f{display:flex;gap:8px;margin-top:10px}
-.arr-dlg{width:min(760px,calc(100vw - 32px))}
-.arr-lead{margin:-6px 0 16px;font-size:13px;color:var(--mu)}
-.arr-th{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
-.arr-st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--mu);background:var(--field);border:1px solid var(--bd2)}
-.arr-st::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--fa)}
-.arr-st.own{color:var(--tx)}
-.arr-st.own::before{background:var(--lime)}
-.arr-cnt{font-size:12px;color:var(--fa);font-variant-numeric:tabular-nums}
-.arr-tl{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:92px;max-height:min(40vh,300px);overflow-y:auto;overflow-x:hidden;padding:12px;border-radius:16px;background:var(--field);border:1px solid var(--bd2)}
-.arr-b,.arr-p{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:var(--tx);cursor:grab;user-select:none;transition:transform .12s,box-shadow .12s,opacity .12s}
-.arr-b{width:72px;height:66px;padding:6px 4px 4px}
-.arr-b::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c)}
-.arr-b b,.arr-p b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:20px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.arr-b span{max-width:100%;font-size:10.5px;font-weight:600;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arr-b em{position:absolute;top:4px;left:6px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--fa);font-variant-numeric:tabular-nums}
-.arr-b i,.arr-p i{position:absolute;top:4px;right:5px;font-style:normal;font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:6px;background:var(--c);color:#151515}
-.arr-b:hover{transform:translateY(-1px)}
-.arr-b.sel{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
-.arr-b:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.arr-b.ghost{opacity:.35}
-.arr-b.drop::before,.arr-end.drop::before{content:'';position:absolute;left:-6px;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--lime)}
-.arr-end{position:relative;width:8px;height:66px}
-.arr-selbar{display:flex;align-items:center;gap:4px;height:40px;margin:8px 0 0}
-.arr-selbar .ib{transition:opacity .15s}
-.arr-selbar:not(.on) .ib{opacity:0;pointer-events:none}
-.arr-selbar:not(.on) .arr-sn{font-weight:500;color:var(--fa);font-size:12px}
-.arr-sn{margin-right:auto;padding-left:4px;font-size:13px;font-weight:650}
-.arr-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.modal.arr-dlg{width:min(820px,calc(100vw - 32px))}
+.arr-dlg .mb{overflow-x:hidden}
+.arr-lead{margin:-6px 0 14px;font-size:13px;color:var(--mu)}
+.arr-vers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.arr-v{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--bd2);background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+.arr-v:hover{background:var(--hover)}
+.arr-v .du{font-size:12px;font-weight:500;color:var(--fa);font-variant-numeric:tabular-nums}
+.arr-v.on{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.arr-v.on .du{color:var(--mu)}
+.arr-v .ck{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.arr-v.add{border-style:dashed;color:var(--mu);font-weight:550}
+.arr-v.add svg{width:11px;height:11px;fill:currentColor}
+.arr-v.edit{padding:0 4px 0 12px}
+.arr-v.edit input{width:150px;height:26px;border:0;background:transparent;color:var(--tx);font:inherit;outline:none}
+.arr-stage{position:relative;padding:26px 12px 12px;border-radius:16px;background:var(--field);border:1px solid var(--bd2)}
+.arr-ruler{position:absolute;left:12px;right:12px;top:7px;height:14px;font-size:10.5px;color:var(--fa);font-variant-numeric:tabular-nums}
+.arr-ruler span{position:absolute;top:0;transform:translateX(-2px);white-space:nowrap}
+.arr-ruler span::before{content:'';position:absolute;left:1px;top:14px;width:1px;height:6px;background:var(--bd2)}
+.arr-ruler .end{left:auto!important;right:0;transform:none}
+.arr-ruler .end::before{left:auto;right:1px}
+.arr-tl{position:relative;display:flex;gap:3px;height:64px}
+.arr-b{position:relative;flex:1 1 0;min-width:22px;display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px 7px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--c) 26%,var(--panel));box-shadow:inset 0 -3px 0 var(--c);color:var(--tx);cursor:grab;user-select:none;transition:filter .12s,opacity .12s}
+.arr-b b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:16px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.arr-b .tp{display:flex;align-items:baseline;gap:6px;min-width:0}
+.arr-b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mu);white-space:nowrap}
+.arr-b .nm{font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arr-b:hover{filter:brightness(1.12)}
+.arr-b.sel{outline:2px solid var(--lime);outline-offset:1px}
+.arr-b:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.arr-b.ghost{opacity:.3}
+.arr-b.drop::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--lime)}
+.arr-tl.drop-end::after{content:'';position:absolute;right:-6px;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--lime)}
+.arr-selbar{display:flex;align-items:center;gap:4px;min-height:44px;margin:8px 0 0;padding:4px 6px 4px 12px;border-radius:12px;background:transparent;transition:background .15s}
+.arr-selbar.on{background:var(--panel2)}
+.arr-selbar :is(.ib,.arr-step){transition:opacity .15s}
+.arr-selbar:not(.on) :is(.ib,.arr-step){opacity:0;pointer-events:none}
+.arr-sn{margin-right:auto;font-size:13px;font-weight:650}
+.arr-selbar:not(.on) .arr-sn{padding-left:0;font-weight:500;color:var(--fa);font-size:12px}
+.arr-step{display:inline-flex;align-items:center;gap:2px;height:30px;padding:0 3px;margin-right:6px;border-radius:999px;border:1px solid var(--bd2)}
+.arr-step b{min-width:28px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.arr-pm{width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--tx);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.arr-pm:hover:not(:disabled){background:var(--hover)}
+.arr-pm:disabled{color:var(--fa);cursor:default}
+.arr-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:16px 0 10px}
 .arr-sub span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
 .arr-sub small{font-size:11.5px;color:var(--fa)}
 .arr-pal{display:flex;flex-wrap:wrap;gap:8px}
-.arr-p{flex-direction:row;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:12px;cursor:pointer}
-.arr-p b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:8px;font-size:14px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.arr-p{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 5px;border-radius:11px;background:color-mix(in srgb,var(--c) 16%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent);color:var(--tx);cursor:pointer;user-select:none}
+.arr-p b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:8px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--c) 34%,transparent)}
 .arr-p span{font-size:13px;font-weight:650}
-.arr-p i{position:static;margin-left:-2px}
-.arr-p:hover{background:color-mix(in srgb,var(--c) 28%,var(--panel))}
+.arr-p small{font-size:11.5px;color:var(--fa);font-variant-numeric:tabular-nums}
+.arr-p:hover{background:color-mix(in srgb,var(--c) 26%,var(--panel))}
 .arr-p:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.arr-rs svg{width:13px;height:13px;margin-right:6px;fill:currentColor}
-.arr-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px;padding:6px 10px 6px 6px;border-radius:14px;border:1px dashed var(--bd2);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
-.arr-strip:hover{border-color:var(--mu)}
-.arr-strip .k{padding:0 8px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
-.arr-strip .c{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);font-size:12.5px;font-weight:650}
-.arr-strip .c b{font-size:11px;color:var(--mu)}
+.arr-vt{display:flex;gap:2px}
+.arr-vt[hidden]{display:none}
+.arr-vt svg{width:12px;height:12px;margin-right:6px;fill:currentColor}
 .modal.mid{max-width:920px}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px 16px 26px}
 .mh h2{font-size:18px;font-weight:600}
@@ -3284,6 +3282,7 @@ const Player = (() => {
   return {
     setMute, muted: () => !!(P && P.mute), start, pause, resume, stop, refresh, reload, dockSync, toggleHelp, helpOpen: () => !!(D && D.help.classList.contains('on')), metro, setMetro, seekPid, seekMeasure, gotoSec, stepSec, again, hold, loopMeasure, clearLoop, scrub, frac, info,
     seekFrac: fr => P && seek(fr * P.end), hasLoop: () => !!(P && P.loop),
+    dur: (r, bpm, meter, arr) => { try { return build(r, bpm, meter, arr).end || 0; } catch (e) { return 0; } },
     active: () => !!P, song: () => P && P.song, paused: () => !!(P && P.paused), loading: () => !!(P && P.loading), time: () => P ? fmt(P.pos) + ' / ' + fmt(P.end) : ''
   };
 })();
@@ -3688,16 +3687,25 @@ function secsOf(r) {
   const out = []; (r && r.lines || []).forEach(L => { if (L.k !== 'sec') return; const m = /^(.*?)( \((\d+)x\))?$/.exec(L.text || ''); out.push({ name: (m ? m[1] : L.text) || 'Seção', rep: L.rep || 1 }); });
   return out;
 }
-function arrNow(r) {
-  const rep = state.page !== 'song' && state.rep && state.rep !== ORPH ? store.reps.get(state.rep) : null;
-  const sv = rep && rep.arr && rep.arr[state.sel]; if (!Array.isArray(sv) || !sv.length) return null;
+// arranjo: as versões ficam na música (s.arrs = [{id, name, list:[{i,n}]}]); cada repertório escolhe uma (rep.arr[songId] = {v:id}).
+// Repertórios antigos guardavam a lista direto (rep.arr[songId] = [{i,n}]): continua valendo até ser trocada por uma versão.
+function arrResolve(r, list) {
+  if (!Array.isArray(list) || !list.length) return null;
   const secs = secsOf(r); if (!secs.length) return null;
-  const out = sv.map(x => secs[x.i] && secs[x.i].name === x.n ? x.i : secs.findIndex(s => s.name === x.n)).filter(i => i >= 0);
+  const out = list.map(x => secs[x.i] && secs[x.i].name === x.n ? x.i : secs.findIndex(s => s.name === x.n)).filter(i => i >= 0);
   return out.length ? out : null;
 }
-async function setRepArr(repId, songId, list) {
+function arrChoice() {
+  const rep = state.page !== 'song' && state.rep && state.rep !== ORPH ? store.reps.get(state.rep) : null;
+  const sv = rep && rep.arr && rep.arr[state.sel]; if (!sv) return null;
+  if (Array.isArray(sv)) return sv.length ? { legacy: true, name: rep.name, list: sv } : null;
+  const s = store.songs.get(state.sel), v = s && (s.arrs || []).find(x => x.id === sv.v);
+  return v ? { id: v.id, name: v.name, list: v.list } : null;
+}
+function arrNow(r) { const c = arrChoice(); return c ? arrResolve(r, c.list) : null; }
+async function setRepArr(repId, songId, val) {
   const r = store.reps.get(repId); if (!r) return;
-  const arr = Object.assign({}, r.arr || {}); if (list && list.length) arr[songId] = list; else delete arr[songId];
+  const arr = Object.assign({}, r.arr || {}); if (val) arr[songId] = val; else delete arr[songId];
   const patch = { arr, updatedAt: new Date().toISOString() };
   if (store.mode === 'db') await store.col.doc(repId).update(patch);
   store.reps.set(repId, Object.assign({}, r, patch));
@@ -3720,110 +3728,165 @@ function secSigs(r) {
   (r && r.lines || []).forEach(L => { if (L.k === 'sec') { cur = []; out.push(cur); } else if (cur) cur.push(JSON.stringify(L, strip)); });
   return out.map(x => x.join('|'));
 }
-// editor do arranjo (inspirado no Playback): a ordem é uma linha de blocos coloridos com a sigla da seção; arrastar reordena,
-// a paleta embaixo traz as seções da cifra (clique acrescenta no fim; arrastar põe na posição). O bloco selecionado
-// pode andar, ser duplicado ou sair. "Restaurar a ordem da cifra" volta a lista; ao salvar igual à cifra, o arranjo é apagado.
+// editor do arranjo: no alto, as versões da música (a ordem da cifra e as salvas, com a duração); no meio, a trilha:
+// cada bloco é uma seção, com largura proporcional ao tempo e a régua de minutos em cima; passadas seguidas da mesma
+// seção formam um bloco só, com − n× +. Arrastar reordena; a paleta embaixo acrescenta (clique no fim, arraste na posição).
+// "Usar" grava a versão na música e a escolha no repertório; escolher "Ordem da cifra" apaga o arranjo do repertório.
 function openArr(s, r) {
   const rep = store.reps.get(state.rep); if (!rep) return;
-  const secs = secsOf(r), sigs = secSigs(r), orig = secs.map((x, i) => i), had = !!arrNow(r);
-  let cur = (arrNow(r) || orig).slice(), sel = -1, drag = null;
+  const secs = secsOf(r), sigs = secSigs(r), orig = secs.map((x, i) => i);
+  const bpm = Number(String(s.bpm || '').replace(',', '.')) || 80, meter = s.meter || '4/4';
+  const secDur = secs.map((x, i) => Math.max(1, Player.dur(r, bpm, meter, [i]) || 1));  // já com o "(2x)" da seção
+  const totDur = list => list.reduce((a, i) => a + secDur[i], 0);
+  const fmtT = x => { x = Math.round(x); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+  const toList = l => l.map(i => ({ i, n: secs[i].name }));
+  // versões em edição (cópias): a da cifra é fixa; as salvas podem mudar de nome, ser apagadas ou editadas
+  const ch = arrChoice();
+  let vers = (s.arrs || []).map(v => ({ id: v.id, name: v.name, list: arrResolve(r, v.list) || orig.slice() }));
+  if (ch && ch.legacy) vers.push({ id: 'a' + Date.now().toString(36), name: ch.name, list: arrResolve(r, ch.list) || orig.slice(), fresh: true });
+  let curV = ch ? (ch.legacy ? vers[vers.length - 1].id : ch.id) : 'orig';
+  if (!vers.some(v => v.id === curV)) curV = 'orig';
+  const removed = new Set();
+  let sel = -1, drag = null, renaming = false;
+  const V = () => vers.find(v => v.id === curV);
+  const list = () => curV === 'orig' ? orig : V().list;
+  // blocos: passadas seguidas da mesma seção viram um bloco com contagem
+  const groups = () => { const L = list(), g = []; L.forEach(i => { const last = g[g.length - 1]; if (last && last.i === i) last.k++; else g.push({ i, k: 1 }); }); return g; };
+  const setGroups = g => { const L = []; g.forEach(x => { for (let q = 0; q < x.k; q++) L.push(x.i); }); editable().list = L; };
+  // mexer na ordem da cifra cria uma versão nova
+  const editable = () => {
+    if (curV !== 'orig') return V();
+    const n = vers.length + 1, v = { id: 'a' + Date.now().toString(36), name: 'Versão ' + n, list: orig.slice(), fresh: true };
+    vers.push(v); curV = v.id; renaming = true; return v;
+  };
   const d = modal('arr-dlg', 'Arranjo');
   d.mb.append(el('p', 'arr-lead', (Cifra.titleCase(s.name) || 'Sem nome') + ' · ' + rep.name));
-  const same = () => cur.length === orig.length && cur.every((v, k) => v === k);
-  // cabeçalho da linha do tempo: estado e contagem
-  const th = el('div', 'arr-th'), st = el('span', 'arr-st'), cnt = el('span', 'arr-cnt');
-  th.append(st, cnt);
-  const tl = el('div', 'arr-tl'); tl.setAttribute('role', 'listbox'); tl.setAttribute('aria-label', 'Ordem das seções'); tl.setAttribute('aria-orientation', 'horizontal');
-  // barra da seleção
-  const sb = el('div', 'arr-selbar'), sn = el('span', 'arr-sn');
-  const act = (icn, lab, kb, fn) => { const b = iconBtn(icn, lab, 'sm', 'up'); if (kb) kbHint(b, kb); b.addEventListener('click', fn); sb.append(b); return b; };
-  sb.append(sn);
-  const bL = act('chevL', 'Mover para a esquerda', 'Shift+←', () => move(-1)), bR = act('chevR', 'Mover para a direita', 'Shift+→', () => move(1));
-  const bD = act('copy', 'Duplicar', 'D', () => dup()), bX = act('del', 'Tirar do arranjo', 'Del', () => del());
-  const tone = i => secTone(secs[i].name);
-  const block = (i, cls) => {
-    const b = el('div', cls); b.style.setProperty('--c', tone(i));
-    b.append(el('b', null, arrIni(secs[i].name)), el('span', null, Cifra.titleCase(secs[i].name)));
-    if (secs[i].rep > 1) b.append(el('i', null, secs[i].rep + '×'));
-    return b;
+  const vb = el('div', 'arr-vers'); vb.setAttribute('role', 'radiogroup'); vb.setAttribute('aria-label', 'Versões do arranjo');
+  const stage = el('div', 'arr-stage'), ruler = el('div', 'arr-ruler'), tl = el('div', 'arr-tl');
+  tl.setAttribute('role', 'listbox'); tl.setAttribute('aria-label', 'Ordem das seções'); tl.setAttribute('aria-orientation', 'horizontal');
+  stage.append(ruler, tl);
+  const sb = el('div', 'arr-selbar'), sn = el('span', 'arr-sn'), stp = el('div', 'arr-step');
+  const act = (icn, lab, kb, fn) => { const b = iconBtn(icn, lab, 'sm', 'up'); if (kb) kbHint(b, kb); b.addEventListener('click', fn); return b; };
+  const mL = act('chevL', 'Mover para a esquerda', 'Shift+←', () => move(-1)), mR = act('chevR', 'Mover para a direita', 'Shift+→', () => move(1));
+  const minus = el('button', 'arr-pm', '−'), plus = el('button', 'arr-pm', '+'), kv = el('b'); minus.type = plus.type = 'button';
+  minus.setAttribute('aria-label', 'Tocar uma vez a menos'); plus.setAttribute('aria-label', 'Tocar uma vez a mais');
+  minus.addEventListener('click', () => times(-1)); plus.addEventListener('click', () => times(1)); stp.append(minus, kv, plus);
+  const bX = act('del', 'Tirar do arranjo', 'Del', () => del());
+  sb.append(sn, stp, mL, mR, bX);
+  function move(dk) { const g = groups(), k = sel, j = k + dk; if (k < 0 || j < 0 || j >= g.length) return; [g[k], g[j]] = [g[j], g[k]]; setGroups(g); sel = Math.min(j, groups().length - 1); draw(); focusSel(); }
+  function del() { const g = groups(); if (sel < 0 || (g.length < 2 && g[0].k < 2)) return; g.splice(sel, 1); if (!g.length) return; setGroups(g); sel = Math.min(sel, groups().length - 1); draw(); focusSel(); }
+  function times(dk) { const g = groups(); if (sel < 0) return; g[sel].k = Math.max(1, Math.min(9, g[sel].k + dk)); setGroups(g); draw(); }
+  const focusSel = () => { const b = tl.querySelectorAll('.arr-b')[sel]; b && b.focus(); };
+  const drawVers = () => {
+    vb.textContent = '';
+    const pill = (id, name, dur) => {
+      const b = el('button', 'arr-v' + (id === curV ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === curV));
+      if (id === curV) b.append(el('span', 'ck')); b.append(el('span', 'nm', name), el('span', 'du', fmtT(dur)));
+      b.addEventListener('click', () => { if (curV === id) return; curV = id; sel = -1; renaming = false; draw(); });
+      vb.append(b); return b;
+    };
+    pill('orig', 'Ordem da cifra', totDur(orig));
+    vers.forEach(v => {
+      if (v.id === curV && renaming) {
+        const w = el('span', 'arr-v on edit'), inp = el('input'); inp.value = v.name; inp.maxLength = 40; inp.setAttribute('aria-label', 'Nome da versão');
+        const done = () => { if (!renaming) return; v.name = inp.value.trim() || v.name; renaming = false; draw(); };
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.value = v.name; done(); } });
+        inp.addEventListener('blur', done); w.append(inp); vb.append(w); requestAnimationFrame(() => { inp.focus(); inp.select(); });
+        return;
+      }
+      pill(v.id, v.name, totDur(v.list));
+    });
+    const nb = el('button', 'arr-v add'); nb.type = 'button'; nb.innerHTML = ic('plus'); nb.append(el('span', 'nm', 'Nova versão'));
+    nb.addEventListener('click', () => { const base = list().slice(); const v = { id: 'a' + Date.now().toString(36), name: 'Versão ' + (vers.length + 1), list: base, fresh: true }; vers.push(v); curV = v.id; renaming = true; sel = -1; draw(); });
+    vb.append(nb);
   };
-  const focusSel = () => { const b = tl.children[sel]; b && b.focus(); };
-  function move(dk) { const k = sel, j = k + dk; if (k < 0 || j < 0 || j >= cur.length) return; [cur[k], cur[j]] = [cur[j], cur[k]]; sel = j; draw(); focusSel(); }
-  function dup() { if (sel < 0) return; cur.splice(sel + 1, 0, cur[sel]); sel++; draw(); focusSel(); }
-  function del() { if (sel < 0 || cur.length < 2) return; cur.splice(sel, 1); sel = Math.min(sel, cur.length - 1); draw(); focusSel(); }
   const draw = () => {
+    drawVers();
+    const g = groups(), tot = totDur(list()), ro = curV === 'orig';
+    // régua: marcas a cada 30 s ou 1 min, conforme a duração
+    ruler.textContent = ''; const step = tot > 300 ? 60 : 30;
+    for (let x = 0; x <= tot - step * .4; x += step) { const m = el('span', null, fmtT(x)); m.style.left = (x / tot * 100) + '%'; ruler.append(m); }
+    const e = el('span', 'end', fmtT(tot)); ruler.append(e);
     tl.textContent = '';
-    cur.forEach((i, k) => {
-      const b = block(i, 'arr-b' + (k === sel ? ' sel' : '')); b.tabIndex = k === (sel < 0 ? 0 : sel) ? 0 : -1;
-      b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(k === sel)); b.setAttribute('aria-label', (k + 1) + ': ' + secs[i].name + (secs[i].rep > 1 ? ', ' + secs[i].rep + ' vezes' : ''));
-      b.prepend(el('em', null, String(k + 1)));
+    g.forEach((x, k) => {
+      const w = secDur[x.i] * x.k, b = el('div', 'arr-b' + (k === sel ? ' sel' : '')); b.style.setProperty('--c', secTone(secs[x.i].name)); b.style.flexGrow = String(w);
+      b.tabIndex = k === (sel < 0 ? 0 : sel) ? 0 : -1; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(k === sel));
+      const plays = x.k * secs[x.i].rep;
+      b.setAttribute('aria-label', (k + 1) + ': ' + secs[x.i].name + (plays > 1 ? ', ' + plays + ' vezes' : '') + ', ' + fmtT(w));
+      b.title = Cifra.titleCase(secs[x.i].name) + (plays > 1 ? ' ×' + plays : '') + ' · ' + fmtT(w);
+      const top = el('span', 'tp'); top.append(el('b', null, arrIni(secs[x.i].name))); if (plays > 1) top.append(el('i', null, '×' + plays));
+      b.append(top, el('span', 'nm', Cifra.titleCase(secs[x.i].name)));
       b.draggable = true;
       b.addEventListener('click', () => { sel = sel === k ? -1 : k; draw(); if (sel >= 0) focusSel(); });
-      b.addEventListener('dragstart', e => { drag = { from: k }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); requestAnimationFrame(() => b.classList.add('ghost')); });
+      b.addEventListener('dragstart', ev => { drag = { from: k }; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', ''); requestAnimationFrame(() => b.classList.add('ghost')); });
       b.addEventListener('dragend', () => { drag = null; mark(-1); b.classList.remove('ghost'); });
       tl.append(b);
     });
-    const end = el('div', 'arr-end'); end.setAttribute('aria-hidden', 'true'); tl.append(end);
-    st.textContent = same() ? 'Ordem da cifra' : 'Arranjo próprio'; st.classList.toggle('own', !same());
-    cnt.textContent = cur.length + (cur.length === 1 ? ' parte' : ' partes');
     sb.classList.toggle('on', sel >= 0);
-    sb.querySelectorAll('.ib').forEach(b => { b.tabIndex = sel >= 0 ? 0 : -1; });
-    if (sel < 0) sn.textContent = 'Selecione um bloco para mover, duplicar ou tirar; arraste para reordenar.';
-    if (sel >= 0) { sn.textContent = (sel + 1) + '. ' + Cifra.titleCase(secs[cur[sel]].name); bL.disabled = sel === 0; bR.disabled = sel === cur.length - 1; bX.disabled = cur.length < 2; }
-    rs.disabled = same();
+    sb.querySelectorAll('button').forEach(b => { b.tabIndex = sel >= 0 ? 0 : -1; });
+    if (sel < 0) sn.textContent = ro ? 'Mexa na ordem para criar uma versão sua: arraste os blocos ou use as seções abaixo.' : 'Selecione um bloco para mudar as vezes, mover ou tirar; arraste para reordenar.';
+    else { const x = g[sel]; sn.textContent = (sel + 1) + '. ' + Cifra.titleCase(secs[x.i].name) + ' · ' + fmtT(secDur[x.i] * x.k); kv.textContent = '×' + (x.k * secs[x.i].rep); minus.disabled = x.k <= 1; plus.disabled = x.k >= 9; mL.disabled = sel === 0; mR.disabled = sel === g.length - 1; bX.disabled = g.length < 2; }
+    // versão salva selecionada: renomear e apagar
+    vtools.hidden = ro; use.textContent = ro ? 'Usar a ordem da cifra' : 'Usar “' + V().name + '”';
   };
-  // soltar: posição pela metade do bloco sob o ponteiro
-  const slot = e => {
-    const bs = [...tl.querySelectorAll('.arr-b')]; if (!bs.length) return 0;
-    for (let k = 0; k < bs.length; k++) { const q = bs[k].getBoundingClientRect(); if (e.clientY < q.top) return k; if (e.clientY <= q.bottom && e.clientX < q.left + q.width / 2) return k; }
-    return bs.length;
-  };
-  const mark = k => { [...tl.children].forEach((c, j) => c.classList.toggle('drop', j === k)); };
-  tl.addEventListener('dragover', e => { if (!drag) return; e.preventDefault(); e.dataTransfer.dropEffect = drag.add != null ? 'copy' : 'move'; mark(slot(e)); });
-  tl.addEventListener('dragleave', e => { if (!tl.contains(e.relatedTarget)) mark(-1); });
-  tl.addEventListener('drop', e => {
-    if (!drag) return; e.preventDefault(); let k = slot(e);
-    if (drag.add != null) { cur.splice(k, 0, drag.add); sel = k; }
-    else { const [v] = cur.splice(drag.from, 1); if (k > drag.from) k--; cur.splice(k, 0, v); sel = k; }
-    drag = null; draw(); focusSel();
+  // soltar: posição pela metade do bloco sob o ponteiro (a trilha é uma linha só)
+  const slot = ev => { const bs = [...tl.querySelectorAll('.arr-b')]; for (let k = 0; k < bs.length; k++) { const q = bs[k].getBoundingClientRect(); if (ev.clientX < q.left + q.width / 2) return k; } return bs.length; };
+  const mark = k => { [...tl.querySelectorAll('.arr-b')].forEach((c, j) => c.classList.toggle('drop', j === k)); tl.classList.toggle('drop-end', k === tl.querySelectorAll('.arr-b').length); };
+  tl.addEventListener('dragover', ev => { if (!drag) return; ev.preventDefault(); ev.dataTransfer.dropEffect = drag.add != null ? 'copy' : 'move'; mark(slot(ev)); });
+  tl.addEventListener('dragleave', ev => { if (!tl.contains(ev.relatedTarget)) mark(-1); });
+  tl.addEventListener('drop', ev => {
+    if (!drag) return; ev.preventDefault(); let k = slot(ev); const g = groups();
+    if (drag.add != null) { g.splice(k, 0, { i: drag.add, k: 1 }); sel = k; }
+    else { const [v] = g.splice(drag.from, 1); if (k > drag.from) k--; g.splice(k, 0, v); sel = k; }
+    drag = null; setGroups(g); mark(-1); draw(); sel = Math.min(sel, groups().length - 1); draw(); focusSel();
   });
-  tl.addEventListener('keydown', e => {
-    if (!e.target.classList.contains('arr-b')) return;
-    const k = [...tl.children].indexOf(e.target);
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const dk = e.key === 'ArrowLeft' ? -1 : 1; if (e.shiftKey) { sel = k; move(dk); } else { sel = Math.max(0, Math.min(cur.length - 1, k + dk)); draw(); focusSel(); } }
-    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = k; del(); }
-    else if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sel = k; dup(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sel = sel === k ? -1 : k; draw(); focusSel(); }
+  tl.addEventListener('keydown', ev => {
+    if (!ev.target.classList.contains('arr-b')) return;
+    const k = [...tl.querySelectorAll('.arr-b')].indexOf(ev.target), n = groups().length;
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); const dk = ev.key === 'ArrowLeft' ? -1 : 1; if (ev.shiftKey) { sel = k; move(dk); } else { sel = Math.max(0, Math.min(n - 1, k + dk)); draw(); focusSel(); } }
+    else if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); sel = k; times(1); focusSel(); }
+    else if (ev.key === '-') { ev.preventDefault(); sel = k; times(-1); focusSel(); }
+    else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); sel = k; del(); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sel = sel === k ? -1 : k; draw(); focusSel(); }
   });
   // paleta: uma ficha por seção distinta da cifra (mesmo nome e mesmo conteúdo contam uma vez)
-  const pal = el('div', 'arr-pal'), seen = new Map();
+  const pal = el('div', 'arr-pal'), seen = new Set();
   secs.forEach((x, i) => {
-    const key = x.name + '\u0000' + sigs[i];
-    if (seen.has(key)) return; seen.set(key, i);
+    const key = x.name + '\u0000' + sigs[i]; if (seen.has(key)) return; seen.add(key);
     const twin = secs.some((y, j) => j !== i && y.name === x.name && sigs[j] !== sigs[i]);
-    const b = block(i, 'arr-p'); b.setAttribute('role', 'button'); b.tabIndex = 0; b.draggable = true;
-    if (twin) b.querySelector('span').textContent += ' · ' + (secs.slice(0, i + 1).filter(y => y.name === x.name).length) + 'ª';
+    const b = el('div', 'arr-p'); b.style.setProperty('--c', secTone(x.name)); b.setAttribute('role', 'button'); b.tabIndex = 0; b.draggable = true;
+    b.append(el('b', null, arrIni(x.name)), el('span', null, Cifra.titleCase(x.name) + (twin ? ' · ' + secs.slice(0, i + 1).filter(y => y.name === x.name).length + 'ª' : '')), el('small', null, fmtT(secDur[i])));
     b.title = 'Clique para acrescentar no fim; arraste para pôr numa posição';
-    const add = () => { cur.push(i); sel = cur.length - 1; draw(); tl.lastElementChild.previousElementSibling.scrollIntoView({ block: 'nearest' }); };
-    b.addEventListener('click', add); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(); } });
-    b.addEventListener('dragstart', e => { drag = { add: i }; e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', ''); });
+    const add = () => { const g = groups(); const last = g[g.length - 1]; if (last && last.i === i) last.k++; else g.push({ i, k: 1 }); setGroups(g); sel = groups().length - 1; draw(); tl.scrollLeft = tl.scrollWidth; };
+    b.addEventListener('click', add); b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); add(); } });
+    b.addEventListener('dragstart', ev => { drag = { add: i }; ev.dataTransfer.effectAllowed = 'copy'; ev.dataTransfer.setData('text/plain', ''); });
     b.addEventListener('dragend', () => { drag = null; mark(-1); });
     pal.append(b);
   });
-  const ph = el('div', 'arr-sub'); ph.append(el('span', null, 'Seções da cifra'), el('small', null, 'clique para acrescentar no fim ou arraste para a posição'));
-  d.mb.append(th, tl, sb, ph, pal);
-  const f = el('div', 'mf'); const rs = el('button', 'btn sm ghost arr-rs'), c = el('button', 'btn sm', 'Cancelar'), o = el('button', 'btn sm pri', 'Salvar');
-  rs.innerHTML = ic('undo'); rs.append(document.createTextNode('Restaurar a ordem da cifra'));
-  [rs, c, o].forEach(b => { b.type = 'button'; }); rs.style.marginRight = 'auto';
-  rs.addEventListener('click', () => { cur = orig.slice(); sel = -1; draw(); o.focus(); });
+  const vtools = el('div', 'arr-vt');
+  const rn = el('button', 'btn sm ghost'), rm = el('button', 'btn sm ghost'); rn.type = rm.type = 'button';
+  rn.innerHTML = ic('edit'); rn.append(document.createTextNode('Renomear')); rm.innerHTML = ic('del'); rm.append(document.createTextNode('Apagar versão'));
+  rn.addEventListener('click', () => { renaming = true; draw(); });
+  rm.addEventListener('click', () => { const v = V(); if (!v) return; if (!v.fresh) removed.add(v.id); vers = vers.filter(x => x !== v); curV = 'orig'; sel = -1; draw(); });
+  vtools.append(rn, rm);
+  const ph = el('div', 'arr-sub'); ph.append(el('span', null, 'Seções da cifra'), el('small', null, 'clique para acrescentar no fim ou arraste para a trilha'));
+  d.mb.append(vb, stage, sb, ph, pal);
+  const f = el('div', 'mf'); const c = el('button', 'btn sm', 'Cancelar'), use = el('button', 'btn sm pri');
+  [c, use].forEach(b => { b.type = 'button'; }); vtools.style.marginRight = 'auto';
   c.addEventListener('click', d.close);
-  o.addEventListener('click', async () => {
-    const plain = same(); d.close();
-    try { await setRepArr(state.rep, state.sel, plain ? null : cur.map(i => ({ i, n: secs[i].name }))); } catch (e) { toast('Não foi possível salvar o arranjo.'); return; }
-    renderStage(); toast(plain ? (had ? 'Arranjo removido: vale a ordem da cifra.' : 'Sem mudanças: vale a ordem da cifra.') : 'Arranjo salvo neste repertório.');
+  use.addEventListener('click', async () => {
+    const pick = curV; d.close();
+    // versões: grava na música as que existem agora (as apagadas saem); a da cifra não é guardada
+    const arrs = vers.map(v => ({ id: v.id, name: v.name, list: toList(v.list) }));
+    const before = JSON.stringify(s.arrs || []), after = JSON.stringify(arrs);
+    try {
+      if (before !== after) await putDoc(state.sel, Object.assign({}, store.songs.get(state.sel) || s, { arrs, updatedAt: new Date().toISOString() }));
+      await setRepArr(state.rep, state.sel, pick === 'orig' ? null : { v: pick });
+    } catch (e) { toast('Não foi possível salvar o arranjo.'); return; }
+    renderStage(); toast(pick === 'orig' ? 'Neste repertório vale a ordem da cifra.' : 'Arranjo “' + (vers.find(v => v.id === pick) || {}).name + '” neste repertório.');
   });
-  f.append(rs, c, o); d.m.append(f);
-  draw(); o.focus();
+  f.append(vtools, c, use); d.m.append(f);
+  draw(); use.focus();
 }
 async function setOrders(ids) {
   try {
@@ -4136,7 +4199,7 @@ const GD = {
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
-              ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) define a ordem das seções daquela música naquele culto ou show. A ordem aparece como uma fila de blocos com a sigla de cada seção (I para Intro, A para Parte A, C para Coro, It para Interlúdio). Clique numa seção da cifra, embaixo, para acrescentar no fim, ou arraste para a posição; arraste os blocos para reordenar; selecione um bloco para mover, duplicar ou tirar. A cifra continua como foi escrita: uma faixa “Arranjo” acima dela mostra a ordem, e o play segue essa ordem. “Restaurar a ordem da cifra” volta a lista ao original; ao salvar assim, o arranjo é apagado.'],
+              ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
               ['Anotações pessoais', 'O botão “Anotar” (Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
@@ -4518,7 +4581,7 @@ function renderAtalhos() {
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['.', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
     g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
-    g('Editor do arranjo', 'Com um bloco da ordem em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['D', 'Duplicar o bloco'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
+    g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
@@ -5089,8 +5152,10 @@ function renderStage() {
   // arranjo: só dentro de um repertório
   let arrBtn = null;
   if (state.page !== 'song' && state.rep && state.rep !== ORPH && store.reps.get(state.rep) && r.ok && secsOf(r).length) {
-    arrBtn = iconBtn('reps', 'Arranjo neste repertório', 'sm'); arrBtn.dataset.act = 'arrb'; kbHint(arrBtn, 'A');
-    if (arrNow(r)) arrBtn.classList.add('on');
+    // arranjo alterado neste repertório: o botão fica aceso (a cifra não ganha faixa extra)
+    const own = !!arrNow(r);
+    arrBtn = iconBtn('reps', own ? 'Arranjo alterado neste repertório' : 'Arranjo neste repertório', 'sm'); arrBtn.dataset.act = 'arrb'; kbHint(arrBtn, 'A');
+    if (own) { arrBtn.classList.add('on'); arrBtn.setAttribute('aria-pressed', 'true'); }
     arrBtn.addEventListener('click', () => openArr(s, r));
   }
   const stg = el('button', 'tbtn stgb'); stg.type = 'button'; stg.dataset.act = 'stage';
@@ -5142,14 +5207,6 @@ function renderStage() {
   if (!r.ok) {
     sa.append(issuesBanner(r.issues, i => openEditor(state.sel, i.line)));
     appendPager(); return;
-  }
-  const arrI = arrNow(r);
-  if (arrI) {
-    // arranjo deste repertório: a ordem em que as seções são tocadas aqui (a cifra continua na ordem escrita)
-    const secs = secsOf(r), st = el('button', 'arr-strip'); st.type = 'button'; st.dataset.act = 'arr'; st.title = 'Editar o arranjo neste repertório';
-    st.append(el('span', 'k', 'Arranjo'));
-    for (let a = 0; a < arrI.length;) { let b = a; while (b + 1 < arrI.length && arrI[b + 1] === arrI[a]) b++; const c = el('span', 'c', secs[arrI[a]].name); c.style.setProperty('--c', secTone(secs[arrI[a]].name)); if (b > a) c.append(el('b', null, '×' + (b - a + 1))); st.append(c); a = b + 1; }
-    st.addEventListener('click', () => openArr(s, r)); sa.append(st);
   }
   const chart = el('div', 'chart'); chart.style.setProperty('--z', state.zoom);
   if (state.view === 'text') chart.append(el('pre', 'plain', r.text.split('\n').slice(2).join('\n')));
