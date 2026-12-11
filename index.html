@@ -2853,8 +2853,10 @@ const Player = (() => {
     const me = P;
     await Promise.race([Promise.all([Piano.load(), loadClicks()]), new Promise(res => setTimeout(res, 4000))]);
     if (P !== me) return false;
-    P.loading = false; go(0, false, true);
-    if (o.from) { if (o.from.c) seekPid(o.from.c); else if (o.from.m) seekMeasure(o.from.m); }
+    // tocar a partir de um compasso: começa (com a contagem) direto nele, sem passar pelo início
+    P.loading = false;
+    const k0 = o.from && o.from.m ? nearMark(o.from.m, 0) : -1;
+    go(k0 >= 0 ? P.marks[k0].t : 0, false, true);
     return true;
   }
   function livePos() {
@@ -3407,7 +3409,7 @@ function setPlay(on, mute, from) {
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
   closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close();
   document.body.classList.add('playmode');
-  Player.start({ r: stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: arrNow(stageR), from });
+  Player.start({ r: stageV || stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: (stageV && stageV.arranged) ? null : arrNow(stageR), from });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
   renderStage();
   const b = document.querySelector('[data-act="pp"]'); b && b.focus();
@@ -3431,7 +3433,7 @@ document.addEventListener('keydown', e => {
   if (!run || e.repeat) return;
   e.preventDefault(); e.stopImmediatePropagation(); run();
 }, true);
-let stageR = null;
+let stageR = null, stageV = null;
 const AU_SVG = '<svg class="i au-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h4.2L12.5 19V5L7.2 9.2H3z"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.6 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 let auTimer = null;
 function playChord(b, btn) {
@@ -3678,14 +3680,12 @@ function paintAnn(chart, r, s) {
   const M = annMap(r);
   Object.entries(A.s || {}).forEach(([k, v]) => {
     const i = M.fix(+k, v.n); if (i < 0 || !v.t) return;
-    const sec = chart.querySelector(`.c-sec[data-line="${M.secs[i].line}"]`), h = sec && sec.querySelector(':scope > h3'); if (!h) return;
-    const a = el('p', 'ann-s', v.t); a.dataset.ann = 's:' + i; h.after(a);
+    chart.querySelectorAll(`.c-sec[data-line="${M.secs[i].line}"] > h3`).forEach(h => { const a = el('p', 'ann-s', v.t); a.dataset.ann = 's:' + i; h.after(a); });
   });
   const pidOf = new Map(); M.byPid.forEach((v, pid) => pidOf.set(v.si + ':' + v.ord, pid));
   Object.entries(A.m || {}).forEach(([k, v]) => {
     const [a, o] = k.split(':'), i = M.fix(+a, v.n), pid = pidOf.get(i + ':' + o); if (!pid || !v.t) return;
-    const m = chart.querySelector(`.m[data-pid="${pid}"]`); if (!m) return;
-    m.classList.add('has-ann'); const t = el('span', 'ann-m', v.t); t.title = v.t; m.append(t);
+    chart.querySelectorAll(`.m[data-opid="${pid}"], .m[data-pid="${pid}"]:not([data-opid])`).forEach(m => { m.classList.add('has-ann'); const t = el('span', 'ann-m', v.t); t.title = v.t; m.append(t); });
   });
 }
 function annClose() { if (annPop) { annPop.remove(); annPop = null; } }
@@ -3731,7 +3731,7 @@ document.addEventListener('click', e => {
   const M = annMap(stageR);
   const h = e.target.closest('.c-sec > h3, .ann-s');
   if (h) { e.preventDefault(); e.stopImmediatePropagation(); annEditSec(h.closest('.c-sec')); return; }
-  const m = e.target.closest('.m[data-pid]'); if (!m || !M.byPid.get(m.dataset.pid)) return;
+  const m = e.target.closest('.m[data-pid]'); if (!m || !M.byPid.get(opidOf(m))) return;
   e.preventDefault(); e.stopImmediatePropagation(); annEditMeasure(m);
 }, true);
 document.addEventListener('mousedown', e => { if (annPop && !e.target.closest('.ann-pop')) annClose(); }, true);
@@ -3744,7 +3744,7 @@ function annEditSec(sec) {
 }
 function annEditMeasure(m) {
   const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
-  const M = annMap(stageR), A = s.ann || {}, at = M.byPid.get(m.dataset.pid); if (!at) return;
+  const M = annMap(stageR), A = s.ann || {}, at = M.byPid.get(opidOf(m)); if (!at) return;
   const nm = at.si >= 0 ? M.secs[at.si].name : '', key = at.si + ':' + at.ord;
   const cur = Object.entries(A.m || {}).find(([k, v]) => { const [a, o] = k.split(':'); return +o === at.ord && M.fix(+a, v.n) === at.si; });
   annEdit(m, 'Anotação · ' + (nm ? nm + ', ' : '') + 'compasso ' + (at.ord + 1), cur && cur[1].t, t => { if (cur && cur[0] !== key) delete s.ann.m[cur[0]]; annShowOn(t); annSave('m', key, nm, t); });
@@ -3808,13 +3808,13 @@ async function songPatch(id, patch, msg) {
 }
 function measEdit(m) {
   const s = store.songs.get(state.sel), r = stageR, id = state.sel; if (!s || !r || !r.ok) return;
-  const [li, ci] = m.dataset.pid.split('.').map(Number), L = r.lines[li]; if (!L || L.k !== 'grid' || !L.ln) return;
+  const [li, ci] = opidOf(m).split('.').map(Number), L = r.lines[li]; if (!L || L.k !== 'grid' || !L.ln) return;
   const lines = draftLines(s), raw = lines[L.ln - 1];
   const sp = raw == null ? [] : draftSpans(raw);
   const rep = sp.length > 1 && Cifra.parseRep(raw.slice(...sp[sp.length - 1])) != null;
   if (sp.length - (rep ? 1 : 0) !== L.cells.length || !sp[ci]) { openEditor(id, L.ln); return; }
   const [a, b] = sp[ci], old = raw.slice(a, b);
-  const M = annMap(r), at = M.byPid.get(m.dataset.pid), secNm = at && at.si >= 0 ? Cifra.titleCase(M.secs[at.si].name) : '';
+  const M = annMap(r), at = M.byPid.get(opidOf(m)), secNm = at && at.si >= 0 ? Cifra.titleCase(M.secs[at.si].name) : '';
   const uses = r.lines.filter(x => x.k === 'grid' && x.ln === L.ln).length;
   const view = c => { const w = el('span'); w.append(el('b', null, c.text || '—')); const tp = c.tip || (c.items || []).map(x => x.tip).filter(Boolean).join('; '); if (tp) w.append(document.createTextNode(' · ' + tp)); return w; };
   quickEdit(m, {
@@ -3917,10 +3917,10 @@ function ctxSong(s) {
     ctxAct('stage', 'stage', state.stage ? 'Sair do modo palco' : 'Modo palco', state.stage ? 'Esc' : 'F')]);
 }
 function ctxMeasure(m, b) {
-  const r = stageR, M = annMap(r), at = M.byPid.get(m.dataset.pid); if (!at) return null;
+  const r = stageR, M = annMap(r), at = M.byPid.get(opidOf(m)); if (!at) return null;
   const sec = at.si >= 0 ? Cifra.titleCase(M.secs[at.si].name) : '', where = (sec ? sec + ', ' : '') + (at.ord + 1) + 'º compasso';
   const playing = Player.active(), c = b && b._chord;
-  const [li] = m.dataset.pid.split('.').map(Number), ln = r.lines[li] && r.lines[li].ln;
+  const [li] = opidOf(m).split('.').map(Number), ln = r.lines[li] && r.lines[li].ln;
   return tidyMenu([c ? c.label + ' · ' + where : where,
     c && ['volH', 'Ouvir o acorde', () => playChord(b), false, 'Ctrl+clique'],
     c && ['music', 'Ver as notas do acorde', () => openPop(b)],
@@ -4028,6 +4028,26 @@ function arrChoice() {
   return v ? { id: v.id, name: v.name, list: v.list } : null;
 }
 function arrNow(r) { const c = arrChoice(); return c ? arrResolve(r, c.list) : null; }
+// arranjo na tela: as seções aparecem na ordem da versão escolhida (repetidas quando ela repete).
+// Cada linha guarda "oi", a linha original: anotar e editar continuam valendo para a seção de origem.
+function arrView(r, arr) {
+  const L = r.lines, si = []; L.forEach((x, i) => { if (x.k === 'sec') si.push(i); });
+  if (!si.length || !arr || !arr.length) return r;
+  const starts = si.map((s, j) => { let a = s; const lo = j ? si[j - 1] + 1 : 0; while (a - 1 >= lo && (L[a - 1].k === 'tom' || L[a - 1].k === 'blank')) a--; return a; });
+  const out = L.slice(0, starts[0]).map((x, i) => Object.assign({}, x, { oi: i }));
+  let lastG = -1;
+  arr.forEach(j => {
+    if (si[j] == null) return;
+    const a = starts[j], b = j + 1 < si.length ? starts[j + 1] : L.length; let g = -1;
+    for (let i = a; i < b; i++) { out.push(Object.assign({}, L[i], { oi: i })); if (L[i].k === 'grid') g = out.length - 1; }
+    // fim de seção: barra dupla; a barra final fica só no fim da última seção exibida
+    if (g >= 0) { if (out[g].endBar === 'fin') out[g].endBar = 'dbl'; lastG = g; }
+  });
+  if (lastG >= 0 && out[lastG].endBar === 'dbl') out[lastG].endBar = 'fin';
+  return Object.assign({}, r, { lines: out, arranged: true });
+}
+// compasso na cifra original (com arranjo, a tela repete seções; anotar e editar usam a original)
+const opidOf = m => m.dataset.opid || m.dataset.pid;
 async function setRepArr(repId, songId, val) {
   const r = store.reps.get(repId); if (!r) return;
   const arr = Object.assign({}, r.arr || {}); if (val) arr[songId] = val; else delete arr[songId];
@@ -5445,6 +5465,7 @@ function renderStage() {
   }
   if (Player.active() && Player.song() !== state.sel) { Player.stop(true); document.body.classList.remove('playmode'); }
   const r = conv(s, state.sel); stageR = r;
+  const rv = r.ok ? arrView(r, arrNow(r)) : r; stageV = rv;
   const playing = Player.active();
   const head = el('div', 's-head');
   const tt = el('div', 's-tt'); const tr = el('div', 's-row');
@@ -5538,7 +5559,7 @@ function renderStage() {
   }
   const chart = el('div', 'chart'); chart.style.setProperty('--z', state.zoom);
   if (state.view === 'text') chart.append(el('pre', 'plain', r.text.split('\n').slice(2).join('\n')));
-  else { renderChart(chart, r, state.align); paintAnn(chart, r, s); }
+  else { renderChart(chart, rv, state.align); paintAnn(chart, r, s); }
   if (annMode && state.view !== 'text') { const hb = el('div', 'ann-hint'); hb.append(el('span', null, 'Anotando: clique no nome de uma seção ou num compasso para escrever. As anotações são suas e ficam na música.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => { annMode = false; renderStage(); }); hb.append(ok); sa.append(hb); }
   sa.append(chart);
   if (state.align && state.view !== 'text') { alignChart(chart, chartInner(chart)); alWatch(sa); }
@@ -5546,7 +5567,7 @@ function renderStage() {
   if (keep) sa.scrollTop = keep;
   appendPager();
   AutoScroll.sync();
-  if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: arrNow(r) }); }
+  if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r: rv, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: null }); }
   Player.refresh();
 }
 /* colunas: cada coluna é preenchida até a altura visível; o que não cabe vai para a próxima.
@@ -6012,7 +6033,7 @@ function renderChart(w, r, al) {
     if (al) { const ld = el('span', 'alead'); if (L.bStart) ld.append(bl(bar('start'), L.openLn)); line.append(ld); }
     else if (L.bStart) line.append(bl(bar('start'), L.openLn));
     L.cells.forEach((c, i) => {
-      const m = el('span', 'm' + (c.kind === 'pct' ? ' pct' : '')); m.dataset.pid = li + '.' + i;
+      const m = el('span', 'm' + (c.kind === 'pct' ? ' pct' : '')); m.dataset.pid = li + '.' + i; if (L.oi != null) m.dataset.opid = L.oi + '.' + i;
       if (c.sig) { const sg = el('span', 'msig', c.sig); sg.title = 'Mudança de compasso para ' + c.sig; m.append(sg); }
       if (c.kind === 'ch') {
         const par = t => { const p = el('span', 'mpar', t); p.title = 'Sequência rápida de acordes'; return p; };
