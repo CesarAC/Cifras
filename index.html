@@ -782,7 +782,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
 .modal{position:relative;width:100%;max-width:1180px;max-height:100%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--bd2);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .modal.narrow{max-width:440px}
-.modal.arr-dlg{width:min(820px,calc(100vw - 32px))}
+.modal.arr-dlg{width:min(1180px,calc(100vw - 48px));max-width:none}
 .arr-dlg .mb{overflow-x:hidden}
 .arr-lead{margin:-6px 0 14px;font-size:13px;color:var(--mu)}
 .arr-vers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
@@ -802,9 +802,9 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .arr-ruler span::before{content:'';position:absolute;left:1px;top:14px;width:1px;height:6px;background:var(--bd2)}
 .arr-ruler .end{left:auto!important;right:0;transform:none}
 .arr-ruler .end::before{left:auto;right:1px}
-.arr-tl{position:relative;display:flex;gap:3px;height:64px}
+.arr-tl{position:relative;display:flex;gap:4px;height:88px}
 .arr-b{position:relative;flex:1 1 0;min-width:22px;display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px 7px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--c) 26%,var(--panel));box-shadow:inset 0 -3px 0 var(--c);color:var(--tx);cursor:grab;user-select:none;transition:filter .12s,opacity .12s}
-.arr-b b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:16px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.arr-b b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:19px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .arr-b .tp{display:flex;align-items:baseline;gap:6px;min-width:0}
 .arr-b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mu);white-space:nowrap}
 .arr-b .nm{font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -836,6 +836,8 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .arr-p:hover{background:color-mix(in srgb,var(--c) 26%,var(--panel))}
 .arr-p:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .arr-vt{display:flex;gap:2px}
+.arr-ul{font-weight:450}
+.arr-un{font-weight:600}
 .arr-vt[hidden]{display:none}
 .arr-vt svg{width:12px;height:12px;margin-right:6px;fill:currentColor}
 .modal.mid{max-width:920px}
@@ -3827,7 +3829,7 @@ function openArr(s, r) {
     if (sel < 0) sn.textContent = ro ? 'Mexa na ordem para criar uma versão sua: arraste os blocos ou use as seções abaixo.' : 'Selecione um bloco para mudar as vezes, mover ou tirar; arraste para reordenar.';
     else { const x = g[sel]; sn.textContent = (sel + 1) + '. ' + Cifra.titleCase(secs[x.i].name) + ' · ' + fmtT(secDur[x.i] * x.k); kv.textContent = '×' + (x.k * secs[x.i].rep); minus.disabled = x.k <= 1; plus.disabled = x.k >= 9; mL.disabled = sel === 0; mR.disabled = sel === g.length - 1; bX.disabled = g.length < 2; }
     // versão salva selecionada: renomear e apagar
-    vtools.hidden = ro; use.textContent = ro ? 'Usar a ordem da cifra' : 'Usar “' + V().name + '”';
+    vtools.hidden = ro; use.textContent = ''; const ul = el('span', ro ? null : 'arr-ul', ro ? 'Usar a ordem da cifra' : 'Usar '); if (!ro) ul.append(el('b', 'arr-un', V().name)); use.append(ul);
   };
   // soltar: posição pela metade do bloco sob o ponteiro (a trilha é uma linha só)
   const slot = ev => { const bs = [...tl.querySelectorAll('.arr-b')]; for (let k = 0; k < bs.length; k++) { const q = bs[k].getBoundingClientRect(); if (ev.clientX < q.left + q.width / 2) return k; } return bs.length; };
