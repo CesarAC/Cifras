@@ -797,17 +797,44 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .ann-pop .h{margin:0 0 8px;font-size:13px;font-weight:700}
 .ann-pop textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--field);color:var(--tx);font:inherit;font-size:14px;line-height:1.45}
 .ann-pop .f{display:flex;gap:8px;margin-top:10px}
-.arr-lead{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--mu)}
-.arr-list{list-style:none;margin:0;padding:0 2px 0 0;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto}
-.arr-list li{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 6px 0 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--bd)}
-.arr-list .n{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--tx);font-size:12px;font-weight:700}
-.arr-list .nm{flex:1;min-width:0;font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.arr-list .ib[data-up] svg{transform:rotate(90deg)}
-.arr-list .ib[data-dn] svg{transform:rotate(90deg)}
-.arr-sub{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
-.arr-pal{display:flex;flex-wrap:wrap;gap:6px}
-.arr-add{height:32px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--tx);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-.arr-add:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.arr-dlg{width:min(760px,calc(100vw - 32px))}
+.arr-lead{margin:-6px 0 16px;font-size:13px;color:var(--mu)}
+.arr-th{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.arr-st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--mu);background:var(--field);border:1px solid var(--bd2)}
+.arr-st::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--fa)}
+.arr-st.own{color:var(--tx)}
+.arr-st.own::before{background:var(--lime)}
+.arr-cnt{font-size:12px;color:var(--fa);font-variant-numeric:tabular-nums}
+.arr-tl{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:92px;max-height:min(40vh,300px);overflow-y:auto;overflow-x:hidden;padding:12px;border-radius:16px;background:var(--field);border:1px solid var(--bd2)}
+.arr-b,.arr-p{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:var(--tx);cursor:grab;user-select:none;transition:transform .12s,box-shadow .12s,opacity .12s}
+.arr-b{width:72px;height:66px;padding:6px 4px 4px}
+.arr-b::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c)}
+.arr-b b,.arr-p b{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:20px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.arr-b span{max-width:100%;font-size:10.5px;font-weight:600;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arr-b em{position:absolute;top:4px;left:6px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--fa);font-variant-numeric:tabular-nums}
+.arr-b i,.arr-p i{position:absolute;top:4px;right:5px;font-style:normal;font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:6px;background:var(--c);color:#151515}
+.arr-b:hover{transform:translateY(-1px)}
+.arr-b.sel{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.arr-b:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.arr-b.ghost{opacity:.35}
+.arr-b.drop::before,.arr-end.drop::before{content:'';position:absolute;left:-6px;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--lime)}
+.arr-end{position:relative;width:8px;height:66px}
+.arr-selbar{display:flex;align-items:center;gap:4px;height:40px;margin:8px 0 0}
+.arr-selbar .ib{transition:opacity .15s}
+.arr-selbar:not(.on) .ib{opacity:0;pointer-events:none}
+.arr-selbar:not(.on) .arr-sn{font-weight:500;color:var(--fa);font-size:12px}
+.arr-sn{margin-right:auto;padding-left:4px;font-size:13px;font-weight:650}
+.arr-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.arr-sub span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
+.arr-sub small{font-size:11.5px;color:var(--fa)}
+.arr-pal{display:flex;flex-wrap:wrap;gap:8px}
+.arr-p{flex-direction:row;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:12px;cursor:pointer}
+.arr-p b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:8px;font-size:14px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.arr-p span{font-size:13px;font-weight:650}
+.arr-p i{position:static;margin-left:-2px}
+.arr-p:hover{background:color-mix(in srgb,var(--c) 28%,var(--panel))}
+.arr-p:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.arr-rs svg{width:13px;height:13px;margin-right:6px;fill:currentColor}
 .arr-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px;padding:6px 10px 6px 6px;border-radius:14px;border:1px dashed var(--bd2);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
 .arr-strip:hover{border-color:var(--mu)}
 .arr-strip .k{padding:0 8px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
@@ -1150,16 +1177,46 @@ body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
 .pd-help{position:fixed;left:50%;bottom:160px;transform:translate(-50%,8px);z-index:63;width:680px;padding:18px 20px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s}
 .pd-help.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .pd-dock .ib.off{color:var(--fa)}
-.pd-mm{position:fixed;z-index:63;width:400px;transform:translate(-50%,8px);padding:16px 18px 14px;border-radius:20px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s}
+.as-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:6px;height:64px;padding:0 10px 0 8px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.4);animation:asIn .18s ease-out}
+@keyframes asIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.as-bar .as-pp{position:relative;flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--lime);color:var(--limeTx);cursor:pointer;transition:transform .12s,filter .12s}
+.as-bar .as-pp:hover{filter:brightness(1.05);background:var(--lime);color:var(--limeTx)}.as-bar .as-pp:active{transform:scale(.95)}
+.as-bar .as-pp svg{width:16px;height:16px;fill:currentColor}
+.as-pp:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.as-sep{width:1px;height:28px;margin:0 4px;background:var(--bd2)}
+.as-bar .as-sp svg{height:17px}
+.as-rg{-webkit-appearance:none;appearance:none;width:220px;height:28px;margin:0 2px;background:transparent;cursor:pointer;--p:22%}
+.as-rg::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--lime) var(--p),var(--field) var(--p));box-shadow:inset 0 0 0 1px var(--bd2)}
+.as-rg::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--lime) var(--p),var(--field) var(--p))}
+.as-rg::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--tx);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--bd2)}
+.as-rg::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tx);border:3px solid var(--panel)}
+.as-rg:focus-visible{outline:2px solid var(--ring);outline-offset:4px;border-radius:999px}
+.as-v{min-width:22px;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx)}
+.as-bar.run .as-v{color:var(--limeT,var(--lime))}
+.pd-mm{position:fixed;z-index:63;width:360px;transform:translate(-50%,8px);padding:18px 18px 16px;border-radius:22px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s}
 .pd-mm.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.pd-mm h4{margin:0 0 10px;font-size:15px;font-weight:700}
-.pd-mm .r{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
-.pd-mm .k{font-size:13px;color:var(--mu)}
-.pd-mm .seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel2);border:1px solid var(--bd)}
-.pd-mm .seg button{height:28px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--mu);font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
-.pd-mm .seg button:hover{color:var(--tx)}
-.pd-mm .seg button.on{background:var(--lime);color:var(--limeTx)}
-.pd-mm .nt{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--fa)}
+.pd-mm .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pd-mm .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pd-mm h4{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.pd-mm .bpm{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.pd-mm .msw{position:relative;flex:none;width:46px;height:28px;padding:0;border:0;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2);cursor:pointer;transition:background .18s}
+.pd-mm .msw i{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--mu);transition:transform .18s,background .18s}
+.pd-mm .msw.on{background:var(--lime);box-shadow:none}
+.pd-mm .msw.on i{transform:translateX(18px);background:var(--limeTx)}
+.pd-mm .msw:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.pd-mm .bd{margin-top:14px;padding-top:4px;border-top:1px solid var(--bd2);transition:opacity .15s}
+.pd-mm.off .bd{opacity:.5}
+.pd-mm .mlb{margin:14px 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
+.pd-mm .mseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--bd2)}
+.pd-mm .mseg button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--mu);font:inherit;cursor:pointer;transition:background .12s,color .12s}
+.pd-mm .mseg button:hover{color:var(--tx);background:var(--hover)}
+.pd-mm .mseg b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pd-mm .mseg span{font-size:11px;font-weight:500;color:var(--fa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pd-mm .mseg button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lime) 55%,transparent)}
+.pd-mm .mseg button.on b{color:var(--limeT,var(--lime))}
+.pd-mm .mseg button.on span{color:var(--mu)}
+.pd-mm .mseg button:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.pd-mm .nt{margin:12px 0 0;font-size:11.5px;line-height:1.45;color:var(--fa)}
 .pd-help h4{margin:0 0 12px;font-size:15px;font-weight:700}
 .pd-help .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
 .pd-help .r{display:flex;align-items:center;gap:10px;min-height:30px;font-size:13px;color:var(--mu)}
@@ -1385,6 +1442,7 @@ body.playmode #stage .chd{cursor:pointer}
 /* selo do repertório na barra da música: ícone, nome e posição */
 .s-rep{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 5px 0 12px;border-radius:999px;background:color-mix(in srgb,var(--panel) 72%,transparent);border:1px solid var(--bd2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--tx);max-width:min(34%,360px)}
 .s-rep .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s-rep.flow{position:static;transform:none;max-width:240px;align-self:flex-end}
 .s-rep .ps{flex:none;height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;background:var(--field);color:var(--mu);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 /* aba de colunas escondidas: pílula flutuante com seta, sem piscar */
 .colnav{width:28px;min-height:150px;padding:12px 0;gap:10px;justify-content:flex-start;border-radius:999px;border:1px solid color-mix(in srgb,var(--lime) 38%,transparent);background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:11px;letter-spacing:.14em;animation:colIn .45s cubic-bezier(.2,.8,.2,1) both,colNudge 1.6s ease-in-out .6s 2;transition:background .15s,color .15s}
@@ -2417,7 +2475,9 @@ ICONS.hold = { s: 'M8 8C6.5 6 5.2 5 4 5a3 3 0 1 0 0 6c1.2 0 2.5-1 4-3Zm0 0c1.5 2
 ICONS.loopr = { s: 'M2 6V3h12v3M3 10v4M8 10v4M13 10v4' };
 ICONS.metro = { s: 'M6 2h4l3 12H3ZM8 11l4.5-7' };
 ICONS.note = { s: 'M3 2.5h10v7.5L9.5 13.5H3ZM13 10H9.5v3.5M5.5 6h5M5.5 8.5h3' };
-ICONS.scroll = { s: 'M3 3h10M3 6h7M8 9v5M5.5 11.5 8 14l2.5-2.5' };
+ICONS.walk = [320, 512, 'M160 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM126.5 199.3c-1 .4-1.9 .8-2.9 1.2l-8 3.5c-16.4 7.3-29 21.2-34.7 38.2l-2.6 7.8c-5.6 16.8-23.7 25.8-40.5 20.2s-25.8-23.7-20.2-40.5l2.6-7.8c11.4-34.1 36.6-61.9 69.4-76.5l8-3.5c20.8-9.2 43.3-14 66.1-14c44.6 0 84.8 26.8 101.9 67.9L281 232.7l21.4 10.7c15.8 7.9 22.2 27.1 14.3 42.9s-27.1 22.2-42.9 14.3L247 287.3c-10.3-5.2-18.4-13.8-22.8-24.5l-9.6-23-19.3 65.5 49.5 54c5.4 5.9 9.2 13 11.2 20.8l23 92.1c4.3 17.1-6.1 34.5-23.3 38.8s-34.5-6.1-38.8-23.3l-22-88.1-70.7-77.1c-14.8-16.1-20.3-38.6-14.7-59.7l16.9-63.5zM68.7 398l25-62.4c2.1 3 4.5 5.8 7 8.6l40.7 44.4-14.5 36.2c-2.4 6-6 11.5-10.6 16.1L54.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L68.7 398z'];
+ICONS.run = [448, 512, 'M320 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM125.7 175.5c9.9-9.9 23.4-15.5 37.5-15.5c1.9 0 3.8 .1 5.6 .3L137.6 254c-9.3 28 1.7 58.8 26.8 74.5l86.2 53.9-25.4 88.8c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l28.7-100.4c5.9-20.6-2.6-42.6-20.7-53.9L238 299l30.9-82.4 5.1 12.3C289 264.7 323.9 288 362.7 288l21.3 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-21.3 0c-12.9 0-24.6-7.8-29.5-19.7l-6.3-15c-14.6-35.1-44.1-61.9-80.5-73.1l-48.7-15c-11.1-3.4-22.7-5.2-34.4-5.2c-31 0-60.8 12.3-82.7 34.3L57.4 153.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l23.1-23.1zM91.2 352L32 352c-17.7 0-32 14.3-32 32s14.3 32 32 32l69.6 0c19 0 36.2-11.2 43.9-28.5L157 361.6l-9.5-6c-17.5-10.9-30.5-26.8-37.9-44.9L91.2 352z'];
+ICONS.autoscroll = [448, 512, 'M246.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-160-160c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L224 402.7 361.4 265.4c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3l-160 160zm160-352l-160 160c-12.5 12.5-32.8 12.5-45.3 0l-160-160c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L224 210.7 361.4 73.4c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3z'];
 // contagem: dois cliques e o play; sem contagem: riscado
 ICONS.count = { s: 'M10 4.5 14 8l-4 3.5Z', f: 'M1 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0ZM5 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0ZM10 4.5 14 8l-4 3.5Z' };
 ICONS.countOff = { s: 'M10 4.5 14 8l-4 3.5ZM2 14 14 2', f: 'M1 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0ZM5 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0Z' };
@@ -2895,24 +2955,36 @@ const Player = (() => {
     const ag = btn('rep1', 'Repetir a seção mais uma vez', 'again', 'R', again);
     const hd = btn('hold', 'Segurar a seção (repete até soltar)', 'hold', 'H', hold);
     const lp = btn('loopr', 'Loop: Shift+clique nos compassos', 'loop', 'L', () => { if (P && P.loop) clearLoop(); else toast('Para fazer um loop, segure Shift e clique no compasso; Shift+clique em outro estende o loop até ele.'); });
-    const sb = btn('volH', 'Som do piano', 'snd', 'M', () => P && setMute(!P.mute));
-    const mb = btn('metro', 'Metrônomo', 'metro', '', () => toggleMm());
+    const sb = btn('volH', 'Som do piano', 'snd', 'S', () => P && setMute(!P.mute));
+    const mb = btn('metro', 'Metrônomo', 'metro', 'M', () => toggleMm());
     mb.setAttribute('aria-haspopup', 'dialog'); mb.setAttribute('aria-expanded', 'false');
-    // painel do metrônomo: ligar, subdivisão e o que fazer no fim da música
+    // painel do metrônomo: chave liga/desliga no título, subdivisão pelo valor da figura (1/4, 1/8…) e o que fazer no fim da música
     const mm = el('div', 'pd-mm'); mm.setAttribute('role', 'dialog'); mm.setAttribute('aria-label', 'Metrônomo');
+    const mmHd = el('div', 'hd'), mmTt = el('div', 'tt');
+    mmTt.append(el('h4', null, 'Metrônomo'), el('span', 'bpm'));
+    const sw = el('button', 'msw'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', 'Clique do metrônomo'); sw.append(el('i'));
+    sw.addEventListener('click', () => { setMetro({ on: !metro().on }); dockSync(); });
+    mmHd.append(mmTt, sw); mm.append(mmHd);
+    const mmBd = el('div', 'bd'); mm.append(mmBd);
     const mmSeg = (label, opts, get, set) => {
-      const rw = el('div', 'r'), sg = el('div', 'seg'); sg.setAttribute('role', 'radiogroup'); sg.setAttribute('aria-label', label);
-      const bs = opts.map(([v, t, tip]) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('role', 'radio'); if (tip) b.title = tip; b.addEventListener('click', () => { set(v); dockSync(); }); sg.append(b); return { b, v }; });
-      rw.append(el('span', 'k', label), sg); mm.append(rw);
-      return () => { const cur = get(); bs.forEach(({ b, v }) => { b.classList.toggle('on', v === cur); b.setAttribute('aria-checked', String(v === cur)); }); };
+      const sg = el('div', 'mseg'); sg.setAttribute('role', 'radiogroup'); sg.setAttribute('aria-label', label);
+      const bs = opts.map(([v]) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.addEventListener('click', () => { set(v); dockSync(); }); sg.append(b); return { b, v }; });
+      mmBd.append(el('div', 'mlb', label), sg);
+      return lab => { const cur = get(); bs.forEach(({ b, v }, i) => { const [val, cap] = lab(i, opts[i]); if (b.dataset.k !== val + cap) { b.dataset.k = val + cap; b.textContent = ''; b.append(el('b', null, val)); if (cap) b.append(el('span', null, cap)); } b.classList.toggle('on', v === cur); b.setAttribute('aria-checked', String(v === cur)); }); };
     };
-    mm.append(el('h4', null, 'Metrônomo'));
-    const mmSync = [
-      mmSeg('Clique', [[false, 'Desligado'], [true, 'Ligado']], () => metro().on, v => setMetro({ on: v })),
-      mmSeg('Subdivisão', [[1, '♩ Tempos'], [2, '♫ Colcheias', 'Cliques mais baixos na metade de cada tempo'], [3, '³ Tercinas', 'Cliques mais baixos dividindo cada tempo em três']], () => metro().sub, v => setMetro({ sub: v })),
-      mmSeg('No fim', [[false, 'Para'], [true, 'Continua']], () => metro().cont, v => setMetro({ cont: v }))
-    ];
-    mm.append(el('p', 'nt', '“Continua”: depois da última barra o clique segue no andamento e na fórmula do fim da música até você parar (Esc).'));
+    // nomes das figuras: a subdivisão parte da figura do tempo (a de baixo da fórmula)
+    const FIG = { 1: 'semibreve', 2: 'mínima', 4: 'semínima', 8: 'colcheia', 16: 'semicolcheia', 32: 'fusa', 64: 'semifusa' };
+    const subSync = mmSeg('Subdivisão', [[1], [2], [3]], () => metro().sub, v => setMetro({ sub: v }));
+    const endSync = mmSeg('No fim da música', [[false], [true]], () => metro().cont, v => setMetro({ cont: v }));
+    const mmNt = el('p', 'nt'); mmBd.append(mmNt);
+    const mmSync = [() => {
+      const m = metro(), den = Math.max(1, +String(P && P.opts && P.opts.meter || '4/4').split('/')[1] || 4), d2 = den * 2;
+      sw.setAttribute('aria-checked', String(m.on)); sw.classList.toggle('on', m.on); mm.classList.toggle('off', !m.on);
+      mmTt.querySelector('.bpm').textContent = (m.on ? 'Ligado' : 'Desligado') + (P && P.opts ? ' · ' + (den === 8 ? '♪' : '♩') + ' = ' + Math.round(P.opts.bpm) + ' · ' + P.opts.meter : '');
+      subSync((i, [v]) => v === 1 ? ['1/' + den, FIG[den] || ''] : v === 2 ? ['1/' + d2, FIG[d2] || ''] : ['1/' + d2 + 'T', 'tercina']);
+      endSync((i, [v]) => v ? ['Continuar', 'o clique segue'] : ['Parar', 'junto com a música']);
+      mmNt.textContent = m.cont ? 'Depois da última barra o clique continua no andamento e na fórmula do fim da música, até você parar (Esc).' : 'A subdivisão soa mais baixa que o tempo.';
+    }];
     const cn = btn('count', 'Contagem', 'count', '', () => { const c = metro().count; setMetro({ count: c === 1 ? 2 : c === 2 ? 0 : 1 }); dockSync(); });
     const hb = el('button', 'ib sm pd-hb', '?'); hb.type = 'button'; hb.dataset.act = 'phelp'; hb.setAttribute('aria-label', 'Atalhos da execução'); hb.setAttribute('aria-expanded', 'false');
     hb.append(el('span', 'ntip up', 'Atalhos')); kbHint(hb, '?'); hb.addEventListener('click', () => toggleHelp());
@@ -2946,7 +3018,7 @@ const Player = (() => {
     g.append(el('div', 'sub', 'TECLADO'));
     row(['Espaço'], 'Pausar ou continuar'); row(['←', '→'], 'Seção anterior ou seguinte');
     row(['R'], 'Repetir a seção mais uma vez'); row(['H'], 'Segurar a seção até soltar');
-    row(['L'], 'Desfazer o loop'); row(['M'], 'Som do piano (mudo)'); row(['Esc'], 'Parar');
+    row(['L'], 'Desfazer o loop'); row(['M'], 'Ligar ou desligar o metrônomo'); row(['S'], 'Som do piano (mudo)'); row(['Esc'], 'Parar');
     row(['−', '+'], 'Diminuir ou aumentar o texto'); row(['C'], 'Colunas');
     row(['T'], 'Tom de exibição'); row(['E'], 'Editar a música');
     hl.append(el('h4', null, 'Atalhos da execução'), g); if (help) hl.classList.add('on');
@@ -2964,7 +3036,7 @@ const Player = (() => {
   }
   function toggleMm(on) {
     if (!D) return; const v = on == null ? !D.mm.classList.contains('on') : on;
-    if (v) { toggleHelp(false); const r = D.mb.getBoundingClientRect(); D.mm.style.left = Math.min(innerWidth - 212, r.left + r.width / 2) + 'px'; D.mm.style.bottom = (innerHeight - r.top + 16) + 'px'; }
+    if (v) { toggleHelp(false); const r = D.mb.getBoundingClientRect(); D.mm.style.left = Math.min(innerWidth - 192, r.left + r.width / 2) + 'px'; D.mm.style.bottom = (innerHeight - r.top + 16) + 'px'; }
     D.mm.classList.toggle('on', v); D.mb.setAttribute('aria-expanded', String(v));
   }
   function toggleHelp(on) { if (!D) return; const v = on == null ? !D.help.classList.contains('on') : on; D.help.classList.toggle('on', v); D.hb.classList.toggle('on', v); D.hb.setAttribute('aria-expanded', String(v)); }
@@ -2975,8 +3047,7 @@ const Player = (() => {
     setIcon(D.pp, pz || ld ? 'play' : 'pause'); setTip(D.pp, ld ? 'Carregando o som…' : pz ? 'Continuar' : 'Pausar'); D.pp.disabled = ld;
     [D.prev, D.next, D.ag, D.hd, D.lp].forEach(b => { b.disabled = ld; }); D.pills.forEach(b => { b.disabled = ld; });
     setIcon(D.sb, P.mute ? 'volX' : 'volH'); D.sb.classList.toggle('off', !!P.mute); setTip(D.sb, P.mute ? 'Ligar o som do piano' : 'Tirar o som do piano (só rolar)');
-    D.mb.classList.toggle('on', mt.on); setTip(D.mb, 'Metrônomo: ' + (mt.on ? 'ligado' + (mt.sub === 2 ? ', em colcheias' : mt.sub === 3 ? ', em tercinas' : '') + (mt.cont ? ', continua no fim' : '') : 'desligado'));
-    let mbd = D.mb.querySelector('.badge'); if (mt.on && mt.sub > 1) { (mbd || (mbd = D.mb.appendChild(el('span', 'badge')))).textContent = mt.sub === 2 ? '♫' : '³'; } else if (mbd) mbd.remove();
+    D.mb.classList.toggle('on', mt.on); setTip(D.mb, mt.on ? 'Metrônomo ligado' : 'Metrônomo desligado');
     D.mmSync.forEach(f => f());
     setIcon(D.cn, mt.count ? 'count' : 'countOff'); D.cn.classList.toggle('on', !!mt.count);
     setTip(D.cn, mt.count ? `Contagem antes de começar: ${mt.count} compasso${mt.count > 1 ? 's' : ''}` : 'Sem contagem antes de começar');
@@ -3216,11 +3287,74 @@ const Player = (() => {
     active: () => !!P, song: () => P && P.song, paused: () => !!(P && P.paused), loading: () => !!(P && P.loading), time: () => P ? fmt(P.pos) + ' / ' + fmt(P.end) : ''
   };
 })();
+/* rolagem automática: a cifra desce sozinha numa velocidade de 1 a 10 (guardada por música), sem som e sem seguir o andamento.
+   Espaço pausa ou continua, Shift+← / Shift+→ mudam a velocidade, Esc fecha. */
+const AutoScroll = (() => {
+  const LS = 'cifras_autoscroll_v1';
+  let bar = null, on = false, raf = 0, last = 0, pos = 0, lvl = 3, song = null;
+  const saved = () => lsGet(LS) || {};
+  const pxs = l => 7 * Math.pow(1.3, l - 1) * (state.zoom || 1);  // ~7 px/s (1) a ~74 px/s (10)
+  const area = () => document.querySelector('#stage .scrollarea');
+  function frame(ts) {
+    if (!on) return;
+    const s = area(); if (!s) { pause(); return; }
+    if (Math.abs(s.scrollTop - pos) > 3) pos = s.scrollTop;  // a pessoa rolou à mão: segue dali
+    if (last) { pos += pxs(lvl) * Math.min(.1, (ts - last) / 1000); s.scrollTo({ top: pos, behavior: 'instant' }); }
+    last = ts;
+    if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) { pause(); toast('Fim da cifra: a rolagem parou.'); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function play() { const s = area(); if (!s) return; if (s.scrollHeight - s.clientHeight < 4) { pause(); toast('A cifra inteira já cabe na tela: não há o que rolar.'); return; } if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) s.scrollTo({ top: 0, behavior: 'instant' }); on = true; last = 0; pos = s.scrollTop; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); paint(); }
+  function pause() { on = false; cancelAnimationFrame(raf); paint(); }
+  function setLvl(v) { lvl = Math.max(1, Math.min(10, Math.round(v))); if (song) { const o = saved(); o[song] = lvl; lsSet(LS, o); } paint(); }
+  function build() {
+    bar = el('div', 'as-bar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Rolagem automática');
+    const pp = el('button', 'ib as-pp'); pp.type = 'button'; pp.innerHTML = ic('pause'); pp.append(el('span', 'ntip up', 'Pausar')); pp.addEventListener('click', () => on ? pause() : play()); kbHint(pp, 'Espaço', ' ');
+    const sl = iconBtn('walk', 'Mais devagar', 'sm', 'up'); sl.classList.add('as-sp'); sl.addEventListener('click', () => setLvl(lvl - 1)); kbHint(sl, 'Shift+←');
+    const fs = iconBtn('run', 'Mais rápido', 'sm', 'up'); fs.classList.add('as-sp'); fs.addEventListener('click', () => setLvl(lvl + 1)); kbHint(fs, 'Shift+→');
+    const rg = el('input', 'as-rg'); rg.type = 'range'; rg.min = 1; rg.max = 10; rg.step = 1; rg.setAttribute('aria-label', 'Velocidade da rolagem');
+    rg.addEventListener('input', () => setLvl(+rg.value));
+    const vv = el('span', 'as-v'); vv.setAttribute('aria-hidden', 'true');
+    const x = iconBtn('x', 'Fechar a rolagem', 'sm', 'up'); x.addEventListener('click', () => close(true)); kbHint(x, 'Esc');
+    bar.append(pp, el('span', 'as-sep'), sl, rg, fs, vv, el('span', 'as-sep'), x);
+    bar._ = { pp, rg, vv, sl, fs }; document.body.append(bar);
+  }
+  function paint() {
+    if (!bar) return; const { pp, rg, vv, sl, fs } = bar._;
+    const sv = pp.querySelector('svg'); if (sv) sv.outerHTML = ic(on ? 'pause' : 'play'); pp.querySelector('.ntip').firstChild.nodeValue = on ? 'Pausar' : 'Rolar'; pp.setAttribute('aria-label', on ? 'Pausar a rolagem' : 'Rolar');
+    rg.value = lvl; rg.style.setProperty('--p', ((lvl - 1) / 9 * 100) + '%'); rg.setAttribute('aria-valuetext', 'Velocidade ' + lvl + ' de 10');
+    vv.textContent = String(lvl); sl.disabled = lvl <= 1; fs.disabled = lvl >= 10;
+    bar.classList.toggle('run', on);
+    const b = document.querySelector('#stageHead [data-act="autoscroll"]'); if (b) { b.classList.toggle('on', !!bar); b.setAttribute('aria-pressed', 'true'); }
+  }
+  function open() { if (bar || Player.active() || !state.sel) return; song = state.sel; lvl = saved()[song] || 3; build(); renderStage(); play(); }
+  function close(refocus) {
+    if (!bar) return; pause(); bar.remove(); bar = null; song = null;
+    if (document.querySelector('#stageHead')) { renderStage(); if (refocus) { const b = document.querySelector('#stageHead [data-act="autoscroll"]'); b && b.focus(); } }
+  }
+  // a tela foi redesenhada: outra música pausa e usa a velocidade dela; tocando ou com colunas, fecha
+  function sync() {
+    if (!bar) return;
+    if (Player.active() || !document.querySelector('#stageHead') || !state.sel || colsWanted()) { pause(); bar.remove(); bar = null; song = null; return; }
+    if (state.sel !== song) { pause(); song = state.sel; lvl = saved()[song] || 3; }
+    paint();
+  }
+  document.addEventListener('keydown', e => {
+    if (!bar || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target; if (t && t.closest && t.closest('input:not(.as-rg),textarea,select,[contenteditable="true"]')) return;
+    if (document.querySelector('.scrim') || popEl) return;
+    if (e.key === ' ' && !(t && t.closest && t.closest('button:not(.as-pp)'))) { e.preventDefault(); e.stopImmediatePropagation(); on ? pause() : play(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); return; }
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopImmediatePropagation(); setLvl(lvl + (e.key === 'ArrowRight' ? 1 : -1)); }
+  }, true);
+  window.addEventListener('hashchange', () => setTimeout(sync, 50));
+  return { toggle: () => bar ? close(true) : open(), close: () => close(false), sync, isOpen: () => !!bar };
+})();
 function setPlay(on, mute) {
   if (!on) { Player.stop(true); document.body.classList.remove('playmode'); renderStage(); const b = document.querySelector('[data-act="play"]'); b && b.focus(); return; }
   const s = state.sel && store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
-  closePop(); closeMenu(false); closeTranspose(false); hideTip();
+  closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close();
   document.body.classList.add('playmode');
   Player.start({ r: stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: arrNow(stageR) });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
@@ -3242,7 +3376,7 @@ document.addEventListener('keydown', e => {
   // ? abre os atalhos da execução (fora da execução, abre a tela de atalhos); Esc fecha o cartão antes de parar
   if (k === '?' || (k === 'Escape' && Player.helpOpen())) { e.preventDefault(); e.stopImmediatePropagation(); Player.toggleHelp(k === '?' ? undefined : false); return; }
   const run = { ' ': () => Player.paused() ? Player.resume() : Player.pause(), Escape: () => setPlay(false),
-    ArrowLeft: () => Player.stepSec(-1), ArrowRight: () => Player.stepSec(1), r: () => Player.again(), h: () => Player.hold(), l: () => Player.clearLoop(), m: () => Player.setMute(!Player.muted()) }[k];
+    ArrowLeft: () => Player.stepSec(-1), ArrowRight: () => Player.stepSec(1), r: () => Player.again(), h: () => Player.hold(), l: () => Player.clearLoop(), s: () => Player.setMute(!Player.muted()), m: () => { const on = !Player.metro().on; Player.setMetro({ on }); Player.dockSync(); toast(on ? 'Metrônomo ligado.' : 'Metrônomo desligado.'); } }[k];
   if (!run || e.repeat) return;
   e.preventDefault(); e.stopImmediatePropagation(); run();
 }, true);
@@ -3570,33 +3704,126 @@ async function setRepArr(repId, songId, list) {
   if (store.mode !== 'db') persistLocal();
 }
 const secTone = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--lime)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
-// editor do arranjo: a ordem atual em fichas (mover, tirar) e as seções da cifra para acrescentar
+// sigla da seção nos blocos do arranjo: "Parte A" → A, "Verso 2" → V2, "Interlúdio" → It, "Pré-refrão" → PR
+const arrIni = nm => {
+  const w = String(nm || '').trim(), up = x => x.toLocaleUpperCase('pt-BR');
+  let m = /^parte\s+(\p{L}|\d+)$/iu.exec(w); if (m) return up(m[1]);
+  const num = (w.match(/\s(\d+)$/) || ['', ''])[1];
+  if (/^pr[eé]/i.test(w)) return 'PR' + num;
+  if (/^interl/i.test(w)) return 'It' + num;
+  return up((w.match(/\p{L}/u) || ['?'])[0]) + num;
+};
+// assinatura do conteúdo de cada seção: seções com o mesmo nome e o mesmo conteúdo viram uma só na paleta
+function secSigs(r) {
+  const out = []; let cur = null;
+  const strip = (k, v) => /^(ln|line|ci|pid|id|openLn|closeLn|endLn)$/.test(k) ? undefined : v;
+  (r && r.lines || []).forEach(L => { if (L.k === 'sec') { cur = []; out.push(cur); } else if (cur) cur.push(JSON.stringify(L, strip)); });
+  return out.map(x => x.join('|'));
+}
+// editor do arranjo (inspirado no Playback): a ordem é uma linha de blocos coloridos com a sigla da seção; arrastar reordena,
+// a paleta embaixo traz as seções da cifra (clique acrescenta no fim; arrastar põe na posição). O bloco selecionado
+// pode andar, ser duplicado ou sair. "Restaurar a ordem da cifra" volta a lista; ao salvar igual à cifra, o arranjo é apagado.
 function openArr(s, r) {
   const rep = store.reps.get(state.rep); if (!rep) return;
-  const secs = secsOf(r); let cur = (arrNow(r) || secs.map((x, i) => i)).slice();
-  const d = modal('arr-dlg', 'Arranjo em ' + rep.name);
-  d.mb.append(el('p', 'arr-lead', 'A ordem em que as seções de “' + (Cifra.titleCase(s.name) || 'Sem nome') + '” são tocadas neste repertório. A cifra não muda: o play, a rolagem e a faixa “Arranjo” seguem esta ordem.'));
-  const list = el('ol', 'arr-list'), pal = el('div', 'arr-pal');
-  const draw = () => {
-    list.textContent = '';
-    cur.forEach((i, k) => {
-      const li = el('li'); li.style.setProperty('--c', secTone(secs[i].name));
-      const mv = (dk, lab, icn) => { const b = iconBtn(icn, lab, 'sm'); b.disabled = k + dk < 0 || k + dk >= cur.length; b.addEventListener('click', () => { const t = cur[k]; cur[k] = cur[k + dk]; cur[k + dk] = t; draw(); list.children[k + dk] && list.children[k + dk].querySelector(dk < 0 ? '[data-up]' : '[data-dn]')?.focus(); }); return b; };
-      const up = mv(-1, 'Subir', 'chevL'), dn = mv(1, 'Descer', 'chevR'); up.dataset.up = ''; dn.dataset.dn = '';
-      const x = iconBtn('x', 'Tirar do arranjo', 'sm'); x.disabled = cur.length < 2; x.addEventListener('click', () => { cur.splice(k, 1); draw(); });
-      li.append(el('span', 'n', String(k + 1)), el('span', 'nm', secs[i].name + (secs[i].rep > 1 ? ' (' + secs[i].rep + 'x)' : '')), up, dn, x); list.append(li);
-    });
+  const secs = secsOf(r), sigs = secSigs(r), orig = secs.map((x, i) => i), had = !!arrNow(r);
+  let cur = (arrNow(r) || orig).slice(), sel = -1, drag = null;
+  const d = modal('arr-dlg', 'Arranjo');
+  d.mb.append(el('p', 'arr-lead', (Cifra.titleCase(s.name) || 'Sem nome') + ' · ' + rep.name));
+  const same = () => cur.length === orig.length && cur.every((v, k) => v === k);
+  // cabeçalho da linha do tempo: estado e contagem
+  const th = el('div', 'arr-th'), st = el('span', 'arr-st'), cnt = el('span', 'arr-cnt');
+  th.append(st, cnt);
+  const tl = el('div', 'arr-tl'); tl.setAttribute('role', 'listbox'); tl.setAttribute('aria-label', 'Ordem das seções'); tl.setAttribute('aria-orientation', 'horizontal');
+  // barra da seleção
+  const sb = el('div', 'arr-selbar'), sn = el('span', 'arr-sn');
+  const act = (icn, lab, kb, fn) => { const b = iconBtn(icn, lab, 'sm', 'up'); if (kb) kbHint(b, kb); b.addEventListener('click', fn); sb.append(b); return b; };
+  sb.append(sn);
+  const bL = act('chevL', 'Mover para a esquerda', 'Shift+←', () => move(-1)), bR = act('chevR', 'Mover para a direita', 'Shift+→', () => move(1));
+  const bD = act('copy', 'Duplicar', 'D', () => dup()), bX = act('del', 'Tirar do arranjo', 'Del', () => del());
+  const tone = i => secTone(secs[i].name);
+  const block = (i, cls) => {
+    const b = el('div', cls); b.style.setProperty('--c', tone(i));
+    b.append(el('b', null, arrIni(secs[i].name)), el('span', null, Cifra.titleCase(secs[i].name)));
+    if (secs[i].rep > 1) b.append(el('i', null, secs[i].rep + '×'));
+    return b;
   };
-  secs.forEach((x, i) => { const b = el('button', 'arr-add'); b.type = 'button'; b.style.setProperty('--c', secTone(x.name)); b.textContent = '+ ' + x.name; b.addEventListener('click', () => { cur.push(i); draw(); list.lastChild && list.lastChild.scrollIntoView({ block: 'nearest' }); }); pal.append(b); });
-  draw();
-  d.mb.append(list, el('div', 'arr-sub', 'Acrescentar no fim'), pal);
-  const f = el('div', 'mf'); const rs = el('button', 'btn sm ghost', 'Voltar à ordem da cifra'), c = el('button', 'btn sm', 'Cancelar'), o = el('button', 'btn sm pri', 'Salvar');
+  const focusSel = () => { const b = tl.children[sel]; b && b.focus(); };
+  function move(dk) { const k = sel, j = k + dk; if (k < 0 || j < 0 || j >= cur.length) return; [cur[k], cur[j]] = [cur[j], cur[k]]; sel = j; draw(); focusSel(); }
+  function dup() { if (sel < 0) return; cur.splice(sel + 1, 0, cur[sel]); sel++; draw(); focusSel(); }
+  function del() { if (sel < 0 || cur.length < 2) return; cur.splice(sel, 1); sel = Math.min(sel, cur.length - 1); draw(); focusSel(); }
+  const draw = () => {
+    tl.textContent = '';
+    cur.forEach((i, k) => {
+      const b = block(i, 'arr-b' + (k === sel ? ' sel' : '')); b.tabIndex = k === (sel < 0 ? 0 : sel) ? 0 : -1;
+      b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(k === sel)); b.setAttribute('aria-label', (k + 1) + ': ' + secs[i].name + (secs[i].rep > 1 ? ', ' + secs[i].rep + ' vezes' : ''));
+      b.prepend(el('em', null, String(k + 1)));
+      b.draggable = true;
+      b.addEventListener('click', () => { sel = sel === k ? -1 : k; draw(); if (sel >= 0) focusSel(); });
+      b.addEventListener('dragstart', e => { drag = { from: k }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); requestAnimationFrame(() => b.classList.add('ghost')); });
+      b.addEventListener('dragend', () => { drag = null; mark(-1); b.classList.remove('ghost'); });
+      tl.append(b);
+    });
+    const end = el('div', 'arr-end'); end.setAttribute('aria-hidden', 'true'); tl.append(end);
+    st.textContent = same() ? 'Ordem da cifra' : 'Arranjo próprio'; st.classList.toggle('own', !same());
+    cnt.textContent = cur.length + (cur.length === 1 ? ' parte' : ' partes');
+    sb.classList.toggle('on', sel >= 0);
+    sb.querySelectorAll('.ib').forEach(b => { b.tabIndex = sel >= 0 ? 0 : -1; });
+    if (sel < 0) sn.textContent = 'Selecione um bloco para mover, duplicar ou tirar; arraste para reordenar.';
+    if (sel >= 0) { sn.textContent = (sel + 1) + '. ' + Cifra.titleCase(secs[cur[sel]].name); bL.disabled = sel === 0; bR.disabled = sel === cur.length - 1; bX.disabled = cur.length < 2; }
+    rs.disabled = same();
+  };
+  // soltar: posição pela metade do bloco sob o ponteiro
+  const slot = e => {
+    const bs = [...tl.querySelectorAll('.arr-b')]; if (!bs.length) return 0;
+    for (let k = 0; k < bs.length; k++) { const q = bs[k].getBoundingClientRect(); if (e.clientY < q.top) return k; if (e.clientY <= q.bottom && e.clientX < q.left + q.width / 2) return k; }
+    return bs.length;
+  };
+  const mark = k => { [...tl.children].forEach((c, j) => c.classList.toggle('drop', j === k)); };
+  tl.addEventListener('dragover', e => { if (!drag) return; e.preventDefault(); e.dataTransfer.dropEffect = drag.add != null ? 'copy' : 'move'; mark(slot(e)); });
+  tl.addEventListener('dragleave', e => { if (!tl.contains(e.relatedTarget)) mark(-1); });
+  tl.addEventListener('drop', e => {
+    if (!drag) return; e.preventDefault(); let k = slot(e);
+    if (drag.add != null) { cur.splice(k, 0, drag.add); sel = k; }
+    else { const [v] = cur.splice(drag.from, 1); if (k > drag.from) k--; cur.splice(k, 0, v); sel = k; }
+    drag = null; draw(); focusSel();
+  });
+  tl.addEventListener('keydown', e => {
+    if (!e.target.classList.contains('arr-b')) return;
+    const k = [...tl.children].indexOf(e.target);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const dk = e.key === 'ArrowLeft' ? -1 : 1; if (e.shiftKey) { sel = k; move(dk); } else { sel = Math.max(0, Math.min(cur.length - 1, k + dk)); draw(); focusSel(); } }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = k; del(); }
+    else if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sel = k; dup(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sel = sel === k ? -1 : k; draw(); focusSel(); }
+  });
+  // paleta: uma ficha por seção distinta da cifra (mesmo nome e mesmo conteúdo contam uma vez)
+  const pal = el('div', 'arr-pal'), seen = new Map();
+  secs.forEach((x, i) => {
+    const key = x.name + '\u0000' + sigs[i];
+    if (seen.has(key)) return; seen.set(key, i);
+    const twin = secs.some((y, j) => j !== i && y.name === x.name && sigs[j] !== sigs[i]);
+    const b = block(i, 'arr-p'); b.setAttribute('role', 'button'); b.tabIndex = 0; b.draggable = true;
+    if (twin) b.querySelector('span').textContent += ' · ' + (secs.slice(0, i + 1).filter(y => y.name === x.name).length) + 'ª';
+    b.title = 'Clique para acrescentar no fim; arraste para pôr numa posição';
+    const add = () => { cur.push(i); sel = cur.length - 1; draw(); tl.lastElementChild.previousElementSibling.scrollIntoView({ block: 'nearest' }); };
+    b.addEventListener('click', add); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(); } });
+    b.addEventListener('dragstart', e => { drag = { add: i }; e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', ''); });
+    b.addEventListener('dragend', () => { drag = null; mark(-1); });
+    pal.append(b);
+  });
+  const ph = el('div', 'arr-sub'); ph.append(el('span', null, 'Seções da cifra'), el('small', null, 'clique para acrescentar no fim ou arraste para a posição'));
+  d.mb.append(th, tl, sb, ph, pal);
+  const f = el('div', 'mf'); const rs = el('button', 'btn sm ghost arr-rs'), c = el('button', 'btn sm', 'Cancelar'), o = el('button', 'btn sm pri', 'Salvar');
+  rs.innerHTML = ic('undo'); rs.append(document.createTextNode('Restaurar a ordem da cifra'));
   [rs, c, o].forEach(b => { b.type = 'button'; }); rs.style.marginRight = 'auto';
-  const save = async list2 => { d.close(); try { await setRepArr(state.rep, state.sel, list2 && list2.map(i => ({ i, n: secs[i].name }))); } catch (e) { toast('Não foi possível salvar o arranjo.'); return; } renderStage(); toast(list2 ? 'Arranjo salvo neste repertório.' : 'Arranjo removido: vale a ordem da cifra.'); };
-  rs.disabled = !arrNow(r); rs.addEventListener('click', () => save(null));
+  rs.addEventListener('click', () => { cur = orig.slice(); sel = -1; draw(); o.focus(); });
   c.addEventListener('click', d.close);
-  o.addEventListener('click', () => { const same = cur.length === secs.length && cur.every((v, k) => v === k); save(same ? null : cur); });
-  f.append(rs, c, o); d.m.append(f); o.focus();
+  o.addEventListener('click', async () => {
+    const plain = same(); d.close();
+    try { await setRepArr(state.rep, state.sel, plain ? null : cur.map(i => ({ i, n: secs[i].name }))); } catch (e) { toast('Não foi possível salvar o arranjo.'); return; }
+    renderStage(); toast(plain ? (had ? 'Arranjo removido: vale a ordem da cifra.' : 'Sem mudanças: vale a ordem da cifra.') : 'Arranjo salvo neste repertório.');
+  });
+  f.append(rs, c, o); d.m.append(f);
+  draw(); o.focus();
 }
 async function setOrders(ids) {
   try {
@@ -3908,9 +4135,9 @@ const GD = {
               ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
-              ['Rolar no andamento', 'O botão “Rolar” (tecla A) faz a cifra andar sozinha no andamento da música, sem o som do piano: o compasso que está sendo tocado fica destacado e a tela acompanha, como no play. No dock, o botão do alto-falante (tecla M) liga e desliga o som do piano a qualquer momento.'],
-              ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla O) define a ordem das seções daquela música para aquele culto ou show: acrescentar, tirar, repetir e mudar a ordem. A cifra continua como foi escrita; uma faixa “Arranjo” acima dela mostra a ordem, e o play e a rolagem seguem essa ordem. Cada repertório tem o seu arranjo; “Voltar à ordem da cifra” apaga o arranjo.'],
-              ['Anotações pessoais', 'O botão “Anotar” (tecla B) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
+              ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
+              ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) define a ordem das seções daquela música naquele culto ou show. A ordem aparece como uma fila de blocos com a sigla de cada seção (I para Intro, A para Parte A, C para Coro, It para Interlúdio). Clique numa seção da cifra, embaixo, para acrescentar no fim, ou arraste para a posição; arraste os blocos para reordenar; selecione um bloco para mover, duplicar ou tirar. A cifra continua como foi escrita: uma faixa “Arranjo” acima dela mostra a ordem, e o play segue essa ordem. “Restaurar a ordem da cifra” volta a lista ao original; ao salvar assim, o arranjo é apagado.'],
+              ['Anotações pessoais', 'O botão “Anotar” (Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
@@ -4055,13 +4282,13 @@ function guiaPages() {
                ['Tempo e mapa', 'O tempo da música fica em volta do mapa das seções: clique ou arraste para ir a qualquer ponto.'],
                ['Repetir e segurar', 'R repete a seção mais uma vez; H segura a seção até soltar.'],
                ['Loop de trecho', 'Shift+clique nos compassos marca o trecho que repete; L desfaz.'],
-               ['Metrônomo e contagem', 'O botão do metrônomo abre um painel: ligar o clique, a subdivisão (só os tempos, colcheias ou tercinas, com cliques mais baixos entre os tempos) e o que fazer no fim da música (parar, ou continuar o clique no mesmo andamento até você parar). O botão ao lado liga a contagem antes de começar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
+               ['Metrônomo e contagem', 'O botão do metrônomo abre um painel: a chave no alto liga e desliga o clique (ou tecla M, tocando ou não); a subdivisão é escolhida pelo valor da figura, a partir da fórmula de compasso (em 4/4: 1/4 só os tempos, 1/8 em colcheias, 1/8T em tercinas), com cliques mais baixos entre os tempos; e “No fim da música” diz se o clique para junto ou continua no mesmo andamento até você parar (Esc). O botão ao lado liga a contagem antes de começar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
                ['Atalhos', '? mostra os atalhos do modo de tocar.']]),
              df('cifra', 'Na cifra e na barra de cima', null, [
                ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
                ['Barra de cima', 'Continuam o tamanho do texto, as colunas, o tom, a grafia, editar (pausa a música) e parar.']])] },
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
-      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolar no andamento', 'Arranjo no repertório', 'Anotações pessoais', 'Modo palco', 'Vídeo da música'])] },
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
       secs: [df('acorde', 'Ouvir o acorde', null, [
                ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
@@ -4288,8 +4515,11 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
-    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['− / +', 'Diminuir ou aumentar o texto'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['T', 'Abrir ou fechar o tom de exibição'], ['S', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['E', 'Editar a música'], ['M', 'Mais ações: copiar, baixar, repertórios'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde'], ['P', 'Tocar a música inteira'], ['A', 'Rolar a cifra no andamento, sem som'], ['O', 'Arranjo da música neste repertório'], ['B', 'Ligar ou desligar o modo de anotação'], ['M', 'Tocando: ligar ou desligar o som do piano'], ['Espaço', 'Tocando: pausar ou continuar'], ['Esc', 'Tocando: parar'], ['← →', 'Tocando: seção anterior ou seguinte'], ['R', 'Tocando: repetir a seção mais uma vez'], ['H', 'Tocando: segurar a seção'], ['Shift+clique', 'Tocando: loop do compasso (o segundo estende)'], ['L', 'Tocando: desfazer o loop'], ['?', 'Tocando: mostrar os atalhos da execução'], ['F', 'Entrar ou sair do modo palco']]),
-    g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['Y', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
+    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['.', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
+    g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
+    g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
+    g('Editor do arranjo', 'Com um bloco da ordem em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['D', 'Duplicar o bloco'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
+    g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
     g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
@@ -4846,20 +5076,20 @@ function renderStage() {
   edb.dataset.act = 'edit'; kbHint(edb, 'E');
   edb.addEventListener('click', () => openEditor(state.sel));
   const more = el('button', 'tbtn more'); more.type = 'button'; more.textContent = '⋯'; more.dataset.act = 'more';
-  more.setAttribute('aria-label', 'Mais ações'); more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); kbHint(more, 'M');
+  more.setAttribute('aria-label', 'Mais ações'); more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); kbHint(more, '.');
   more.addEventListener('click', () => openMenu(more, [
     ['copy', 'Copiar cifra', () => copyText(r.text), !r.ok],
     ['dl', 'Baixar como texto', () => download(s, r.text), !r.ok],
     ['reps', 'Repertórios da música', () => openReps(state.sel), !store.reps.size],
     ['note', annShow() ? 'Ocultar anotações' : 'Mostrar anotações', () => { lsSet(LS_ANNV, !annShow()); renderStage(); }, !annCount(s)]]));
   // anotar: com o modo ligado, clicar no nome de uma seção ou num compasso abre a anotação
-  const anb = iconBtn('note', annMode ? 'Concluir anotações' : 'Anotar', 'sm'); anb.dataset.act = 'ann'; kbHint(anb, 'B');
+  const anb = iconBtn('note', annMode ? 'Concluir anotações' : 'Anotar', 'sm'); anb.dataset.act = 'ann'; kbHint(anb, 'Shift+N', 'Shift+N');
   anb.disabled = !r.ok || state.view === 'text'; anb.setAttribute('aria-pressed', String(annMode)); if (annMode) anb.classList.add('on');
   anb.addEventListener('click', () => { annMode = !annMode; if (annMode && !annShow()) lsSet(LS_ANNV, true); renderStage(); const b = document.querySelector('[data-act="ann"]'); b && b.focus(); });
   // arranjo: só dentro de um repertório
   let arrBtn = null;
   if (state.page !== 'song' && state.rep && state.rep !== ORPH && store.reps.get(state.rep) && r.ok && secsOf(r).length) {
-    arrBtn = iconBtn('reps', 'Arranjo neste repertório', 'sm'); arrBtn.dataset.act = 'arrb'; kbHint(arrBtn, 'O');
+    arrBtn = iconBtn('reps', 'Arranjo neste repertório', 'sm'); arrBtn.dataset.act = 'arrb'; kbHint(arrBtn, 'A');
     if (arrNow(r)) arrBtn.classList.add('on');
     arrBtn.addEventListener('click', () => openArr(s, r));
   }
@@ -4875,7 +5105,7 @@ function renderStage() {
   trb.addEventListener('click', () => openTranspose(trb, s));
   const simpOn = simpOf(state.sel);
   const sp = iconBtn('wand', simpOn ? 'Mostrar grafia original' : 'Simplificar grafia', 'sm keeptip');
-  sp.dataset.act = 'simp'; kbHint(sp, 'S'); sp.setAttribute('aria-pressed', String(simpOn)); if (simpOn) sp.classList.add('on');
+  sp.dataset.act = 'simp'; kbHint(sp, 'G'); sp.setAttribute('aria-pressed', String(simpOn)); if (simpOn) sp.classList.add('on');
   sp.disabled = !simpOn && !rare.length;
   sp.addEventListener('click', () => { const v = !simpOf(state.sel); if (v) state.simpMap[state.sel] = true; else delete state.simpMap[state.sel]; lsSet('cifras_simp_map_v1', state.simpMap); renderStage(); const b = document.querySelector('[data-act="simp"]'); b && mayRefocus() && b.focus(); toast(v ? 'Grafia simplificada nesta cifra.' : 'Grafia original restaurada nesta cifra.'); });
   const grp = (label, ...items) => { const g = el('div', 'tg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); g.append(...items); return g; };
@@ -4886,10 +5116,12 @@ function renderStage() {
   // tocar a música inteira
   const plb = iconBtn('play', 'Tocar música', 'sm'); plb.dataset.act = 'play'; kbHint(plb, 'P');
   plb.disabled = !r.ok; plb.addEventListener('click', () => setPlay(true));
-  // rolar: a cifra anda no andamento, sem o som do piano (o metrônomo segue o que estiver escolhido)
-  const rlb = iconBtn('scroll', 'Rolar no andamento, sem som', 'sm'); rlb.dataset.act = 'scroll'; kbHint(rlb, 'A');
-  rlb.disabled = !r.ok; rlb.addEventListener('click', () => setPlay(true, true));
-  const plG = grp('Tocar', plb, rlb); plG.classList.add('tg-stage');
+  // rolagem automática: a cifra desce sozinha na velocidade escolhida (sem som; para acompanhar o andamento, use o play)
+  const asb = iconBtn('autoscroll', AutoScroll.isOpen() ? 'Fechar a rolagem automática' : 'Rolagem automática', 'sm'); asb.dataset.act = 'autoscroll'; kbHint(asb, 'R');
+  asb.disabled = !r.ok || colsWanted(); if (colsWanted()) asb.querySelector('.ntip') && (asb.querySelector('.ntip').firstChild.nodeValue = 'Rolagem automática (com 1 coluna)');
+  if (AutoScroll.isOpen()) asb.classList.add('on'); asb.setAttribute('aria-pressed', String(AutoScroll.isOpen()));
+  asb.addEventListener('click', () => AutoScroll.toggle());
+  const plG = grp('Tocar', plb, asb); plG.classList.add('tg-stage');
   if (playing) {
     // tocando: tamanho do texto, colunas, tom, grafia, editar e parar; o resto da execução fica no dock
     const sx = el('button', 'tbtn stgb'); sx.type = 'button'; sx.dataset.act = 'pstop';
@@ -4927,6 +5159,7 @@ function renderStage() {
   if (state.view !== 'text' && state.cols > 1) layoutCols(chart, state.cols);
   if (keep) sa.scrollTop = keep;
   appendPager();
+  AutoScroll.sync(); fitRep();
   if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: arrNow(r) }); }
   Player.refresh();
 }
@@ -5045,6 +5278,18 @@ function navTo(delta) {
   const it = document.querySelector(`.it[data-id="${list[j].id}"]`); it && it.scrollIntoView && it.scrollIntoView({ block: 'nearest' });
   return true;
 }
+// o nome do repertório fica centrado sobre a barra; quando a barra de botões chega nele (telas estreitas
+// ou com o painel do repertório aberto), ele entra no fluxo, ao lado do título, em vez de ficar por baixo dos botões
+let fitRO = null;
+function fitRep() {
+  const h = document.querySelector('#stageHead .s-head'); if (!h) return;
+  if (!fitRO) fitRO = new ResizeObserver(() => fitRep());
+  if (fitRO._h !== h) { fitRO.disconnect(); fitRO.observe(h); fitRO._h = h; }
+  const rp = h.querySelector('.s-rep'), tl = h.querySelector('.tools'), tt = h.querySelector('.s-tt'); if (!rp || !tl) return;
+  rp.classList.remove('flow'); if (getComputedStyle(rp).display === 'none') return;
+  const a = rp.getBoundingClientRect(), hit = q => a.right + 8 > q.left && a.left - 8 < q.right && a.bottom > q.top && a.top < q.bottom;
+  if (hit(tl.getBoundingClientRect()) || (tt && hit(tt.getBoundingClientRect()))) rp.classList.add('flow');
+}
 function appendPager() {
   const host = $('#pagerHost');
   const list = sorted(), i = list.findIndex(x => x.id === state.sel);
@@ -5095,12 +5340,16 @@ document.addEventListener('keydown', e => {
 });
 // atalhos da barra de ferramentas da música: uma tecla, fora de campos de texto. Sem Ctrl/Alt/⌘ para não
 // chocar com o navegador (Ctrl+/−/=, Ctrl+T, Ctrl+S…) nem com o sistema; o botão precisa estar visível e ativo
-const TB_KEYS = { '-': 'zout', '_': 'zout', '+': 'zin', '=': 'zin', c: 'cols', t: 'tr', s: 'simp', e: 'edit', m: 'more', p: 'play', a: 'scroll', o: 'arrb', b: 'ann' };
+// P tocar, R rolagem, M metrônomo, A arranjo, T tom, E editar, C colunas, G grafia, F palco, V vídeo, Shift+N nota, . mais ações
+const TB_KEYS = { '-': 'zout', '_': 'zout', '+': 'zin', '=': 'zin', c: 'cols', t: 'tr', g: 'simp', e: 'edit', '.': 'more', p: 'play', r: 'autoscroll', a: 'arrb', m: 'metro', 'N': 'ann' };
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-  const act = TB_KEYS[e.key.toLowerCase()]; if (!act) return;
+  const isL = /^[a-z]$/i.test(e.key), act = TB_KEYS[isL ? (e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase()) : e.key]; if (!act) return;
+  if (isL && e.shiftKey !== (act === 'ann')) return;
   if (e.repeat && act !== 'zout' && act !== 'zin') return;
   const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+  // M fora do play: liga ou desliga o clique do metrônomo (vale para o próximo play)
+  if (act === 'metro') { if (document.querySelector('.scrim') || popEl || Player.active() || !document.querySelector('#stageHead')) return; e.preventDefault(); const on = !Player.metro().on; Player.setMetro({ on }); toast(on ? 'Metrônomo ligado: o clique toca junto no play.' : 'Metrônomo desligado.'); return; }
   // T e M também fecham o próprio painel; com outro painel aberto, nada acontece
   if (document.querySelector('.scrim') || popEl || ddEl || (trEl && act !== 'tr') || (mnuEl && act !== 'more')) return;
   const b = document.querySelector(`#stageHead [data-act="${act}"]`); if (!b || b.disabled || !b.offsetParent) return;
@@ -6287,7 +6536,7 @@ const Video = (() => {
     btn.setAttribute('aria-label', lbl); const t = btn.querySelector('.ntip'); if (t) t.textContent = lbl;
   }
   function button() {
-    btn = iconBtn('video', 'Abrir vídeo', 'sm vd-btn keeptip'); btn.dataset.act = 'video'; btn.setAttribute('aria-keyshortcuts', 'Y');
+    btn = iconBtn('video', 'Abrir vídeo', 'sm vd-btn keeptip'); btn.dataset.act = 'video'; btn.setAttribute('aria-keyshortcuts', 'V');
     btn.addEventListener('click', () => { if (P.open && P.song === state.sel) P.close(); else P.start(); });
     paintBtn(); return btn;
   }
@@ -6305,7 +6554,7 @@ const Video = (() => {
   function onStage() { if (P.open) setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
   function key(e) {
     const k = e.key.toLowerCase();
-    if (k === 'y') { const b = document.querySelector('[data-act="video"]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return true; }
+    if (k === 'v' && !e.shiftKey) { const b = document.querySelector('[data-act="video"]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return true; }
     if (k === 'k' && P.open) { e.preventDefault(); P.toggle(); return true; }
     return false;
   }
