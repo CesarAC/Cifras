@@ -316,6 +316,9 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .c-line.al > .alm{display:flex;align-items:center;justify-content:space-between;min-width:0}
 .c-line.al > .lrep{justify-self:start}
 .chart.al-free .c-line.al{display:flex;flex-wrap:nowrap;width:max-content}
+.c-line.al.al-off{display:flex;flex-wrap:wrap}
+.c-line.al.al-off > .alm{display:inline-flex;justify-content:flex-start}
+.c-line.al.volta::before{right:auto;width:var(--vw,100%)}
 .chart.al-free .c-line.al > .alm{display:inline-flex;justify-content:flex-start}
 .bar{display:inline-flex;align-items:center;justify-content:center;min-width:calc(16px*var(--z));color:var(--fa);font-size:calc(15px*var(--z));font-weight:400;user-select:none;padding:0 2px}
 .bar.dbl{color:var(--limeT);font-weight:650;letter-spacing:.04em;padding:0 4px}
@@ -6052,23 +6055,30 @@ function renderChart(w, r, al) {
 function chartInner(c) { const cs = getComputedStyle(c); return c.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); }
 function alignChart(chart, W) {
   const lines = [...chart.querySelectorAll('.c-line.al')]; if (!lines.length || !(W > 0)) return;
+  lines.forEach(l => l.classList.remove('al-off'));
   chart.classList.add('al-free');
-  const rows = lines.map(l => ({ lead: l.querySelector(':scope > .alead'), cs: [...l.querySelectorAll(':scope > .alm')], tail: l.querySelector(':scope > .lrep') }));
+  const rows = lines.map(l => ({ l, lead: l.querySelector(':scope > .alead'), cs: [...l.querySelectorAll(':scope > .alm')], tail: l.querySelector(':scope > .lrep') }));
   const wOf = e => e ? Math.ceil(e.getBoundingClientRect().width) : 0;
   rows.forEach(x => { x.w = x.cs.map(wOf); });
   const lw = Math.max(0, ...rows.map(x => wOf(x.lead))), tw = Math.max(0, ...rows.map(x => x.tail ? wOf(x.tail) + 8 : 0));
+  // compasso mais largo que a área: essa linha fica como escrita (quebra normal) e não invade a coluna ao lado
+  const avail = W - lw - tw; rows.forEach(x => { x.off = x.w.some(w => w > avail); });
+  const on = rows.filter(x => !x.off);
   let N = 4, cw = [];
   for (; N >= 1; N--) {
-    cw = Array(N).fill(0); rows.forEach(x => x.w.forEach((w, k) => { cw[k % N] = Math.max(cw[k % N], w); }));
+    cw = Array(N).fill(0); on.forEach(x => x.w.forEach((w, k) => { cw[k % N] = Math.max(cw[k % N], w); }));
     if (N === 1 || lw + tw + cw.reduce((a, b) => a + b, 0) <= W) break;
   }
   chart.style.setProperty('--al-cols', `${lw}px ${cw.map(w => w + 'px').join(' ')} ${tw}px`);
-  rows.forEach(x => {
+  rows.filter(x => x.off).forEach(x => { x.l.classList.add('al-off'); [x.lead, ...x.cs, x.tail].forEach(e => { if (e) e.style.gridColumn = e.style.gridRow = ''; }); });
+  on.forEach(x => {
     if (x.lead) { x.lead.style.gridColumn = '1'; x.lead.style.gridRow = '1'; }
     x.cs.forEach((c, k) => { c.style.gridColumn = String(2 + k % N); c.style.gridRow = String(1 + Math.floor(k / N)); });
     if (x.tail) { x.tail.style.gridColumn = String(N + 2); x.tail.style.gridRow = String(Math.max(1, Math.ceil(x.cs.length / N))); }
   });
   chart.dataset.alN = N; chart.classList.remove('al-free');
+  // casa de 1ª/2ª vez: o colchete cobre só os compassos da casa, não as colunas vazias
+  rows.forEach(x => { if (!x.l.classList.contains('volta') || !x.cs.length) return; const L = x.l.getBoundingClientRect().left; x.l.style.setProperty('--vw', Math.ceil(Math.max(...x.cs.map(c => c.getBoundingClientRect().right)) - L) + 'px'); });
 }
 // uma coluna: refaz a grade quando a largura muda (menu, vídeo, janela) e quando a fonte termina de carregar
 const alRO = new ResizeObserver(() => {
@@ -6215,7 +6225,7 @@ async function removeWithUndo(id) {
     if (!elsewhere) await delDoc(id);
   } catch (e) { toast('Não foi possível excluir (' + errText(e) + ').'); return; }
   const next = list[idx + 1] || list[idx - 1];
-  select(next ? next.id : null);
+  if (id === state.sel) select(next ? next.id : null); else renderAll();
   toast(`“${Cifra.titleCase(copy.name) || 'Música'}” excluída.`, 'Desfazer', async () => {
     try {
       if (!elsewhere) await putDoc(id, copy);
