@@ -7412,7 +7412,9 @@ function openEditor(id, gotoLine, presetDraft) {
     const sid = id || pendingId || (pendingId = newId());
     const order = s && s.order != null ? s.order : (sorted().reduce((mx, x) => Math.max(mx, x.order ?? -1), -1) + 1);
     try {
-      const doc = { name: b.name, singer: Cifra.titleCase(b.singer || ''), key: b.key.trim(), meter: b.meter, bpm: String(b.bpm).trim(), draft: b.draft, nv: 3, order, updatedAt: new Date().toISOString() };
+      // mantém o que o editor não mostra (versões, anotações...); mapa e vídeo vêm do formulário
+      const doc = Object.assign({}, (id && store.songs.get(id)) || {}, { name: b.name, singer: Cifra.titleCase(b.singer || ''), key: b.key.trim(), meter: b.meter, bpm: String(b.bpm).trim(), draft: b.draft, nv: 3, order, updatedAt: new Date().toISOString() });
+      delete doc.map; delete doc.video;
       if (b.map) doc.map = cleanMap(b.map);
       if (b.video) doc.video = b.video.slice(0, 300);
       await putSong(sid, doc);
