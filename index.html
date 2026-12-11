@@ -630,6 +630,13 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .pager .ib{width:44px;height:44px;font-size:15px;background:var(--btnH);color:var(--tx);box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .pager .ib:hover{background:var(--lime);color:var(--limeTx)}
 .pager .ib:disabled{opacity:.35}
+.pager{gap:6px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pager .ib{width:38px;height:38px;box-shadow:none}
+.pg-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;max-width:260px;padding:0 8px;line-height:1.25;text-align:center}
+.pg-mid .rn{max-width:100%;font-size:11.5px;font-weight:550;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-mid .ps{max-width:100%;font-size:12.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-mid .ps b{font-weight:650;font-variant-numeric:tabular-nums}
+.pg-mid .nx{color:var(--mu)}
 .pager .pos{min-width:46px;text-align:center;color:var(--tx);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em;text-shadow:0 1px 8px var(--bg),0 0 2px var(--bg)}
 @media (prefers-reduced-motion:reduce){.pager{animation:none}}
 .addrow{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:9px 10px;border:1px dashed #3E3E3E;border-radius:12px;background:transparent;color:var(--tx);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
@@ -1073,6 +1080,8 @@ select.in option{background:var(--pop);color:var(--tx)}
 .mnu button svg{color:var(--mu)}
 .mnu button:hover,.mnu button:focus-visible{background:var(--hover);outline:0}
 .mnu button:disabled{opacity:.45;cursor:default}
+.mnu kbd.mk{margin-left:auto;padding-left:18px;font:inherit;font-size:11.5px;font-weight:600;color:var(--fa);background:none;border:0;box-shadow:none}
+.mnu .msep{height:1px;margin:5px 8px;background:var(--bd2)}
 @media (prefers-reduced-motion:reduce){.mnu{animation:none}}
 /* excluir saiu da leitura (fica no editor e no formulário do repertório) */
 #bRepDel{display:none!important}
@@ -1442,7 +1451,6 @@ body.playmode #stage .chd{cursor:pointer}
 /* selo do repertório na barra da música: ícone, nome e posição */
 .s-rep{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 5px 0 12px;border-radius:999px;background:color-mix(in srgb,var(--panel) 72%,transparent);border:1px solid var(--bd2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--tx);max-width:min(34%,360px)}
 .s-rep .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.s-rep.flow{position:static;transform:none;max-width:240px;align-self:flex-end}
 .s-rep .ps{flex:none;height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;background:var(--field);color:var(--mu);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 /* aba de colunas escondidas: pílula flutuante com seta, sem piscar */
 .colnav{width:28px;min-height:150px;padding:12px 0;gap:10px;justify-content:flex-start;border-radius:999px;border:1px solid color-mix(in srgb,var(--lime) 38%,transparent);background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:11px;letter-spacing:.14em;animation:colIn .45s cubic-bezier(.2,.8,.2,1) both,colNudge 1.6s ease-in-out .6s 2;transition:background .15s,color .15s}
@@ -3654,6 +3662,18 @@ function annEdit(anchor, title, val, onSave) {
   p.style.top = (rc.bottom + 8 + H > innerHeight - 12 ? Math.max(12, rc.top - H - 8) : rc.bottom + 8) + 'px';
   ta.focus(); ta.select();
 }
+// grafia simplificada e modo de anotação: ficam no menu ⋯ e nas teclas G e Shift+N
+function toggleSimp() {
+  const v = !simpOf(state.sel);
+  if (v && !(stageR && stageR.ok && stageR.rare && stageR.rare.length)) { toast('Esta cifra não tem nomes como Cb ou E# para simplificar.'); return; }
+  if (v) state.simpMap[state.sel] = true; else delete state.simpMap[state.sel];
+  lsSet('cifras_simp_map_v1', state.simpMap); renderStage();
+  toast(v ? 'Grafia simplificada nesta cifra.' : 'Grafia original restaurada nesta cifra.');
+}
+function toggleAnn() {
+  if (!stageR || !stageR.ok || state.view === 'text') return;
+  annMode = !annMode; if (annMode && !annShow()) lsSet(LS_ANNV, true); renderStage();
+}
 async function annSave(kind, key, name, text) {
   const s = store.songs.get(state.sel); if (!s) return;
   const ann = { s: Object.assign({}, s.ann && s.ann.s), m: Object.assign({}, s.ann && s.ann.m) };
@@ -4202,7 +4222,9 @@ const GD = {
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
               ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
-              ['Anotações pessoais', 'O botão “Anotar” (Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
+              ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
+              ['Barra da música', 'Os botões seguem a ordem do uso: primeiro tocar, rolagem automática e vídeo; depois preparar a música (tom e, num repertório, arranjo); depois a leitura (tamanho do texto e colunas); por fim editar e o menu ⋯, que guarda o que se usa menos: anotar, mostrar ou ocultar anotações, simplificar a grafia, copiar, baixar e repertórios da música. À direita, o modo palco.'],
+              ['Repertório e próxima música', 'Dentro de um repertório, o navegador do canto de baixo mostra o nome do repertório, a posição da música (por exemplo, 2 de 5) e qual é a próxima. As setas, ou ← e →, trocam de música.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
@@ -4351,9 +4373,9 @@ function guiaPages() {
                ['Atalhos', '? mostra os atalhos do modo de tocar.']]),
              df('cifra', 'Na cifra e na barra de cima', null, [
                ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
-               ['Barra de cima', 'Continuam o tamanho do texto, as colunas, o tom, a grafia, editar (pausa a música) e parar.']])] },
+               ['Barra de cima', 'Continuam o tom, o tamanho do texto, as colunas, editar (pausa a música) e parar.']])] },
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
-      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Modo palco', 'Vídeo da música'])] },
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
       secs: [df('acorde', 'Ouvir o acorde', null, [
                ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
@@ -4580,7 +4602,7 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
-    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#)'], ['.', 'Mais ações: copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
+    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['C', 'Dividir em 2 ou 3 colunas, ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
     g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
     g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
@@ -5143,14 +5165,13 @@ function renderStage() {
   const more = el('button', 'tbtn more'); more.type = 'button'; more.textContent = '⋯'; more.dataset.act = 'more';
   more.setAttribute('aria-label', 'Mais ações'); more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); kbHint(more, '.');
   more.addEventListener('click', () => openMenu(more, [
+    ['note', annMode ? 'Concluir anotações' : 'Anotar', () => toggleAnn(), !r.ok || state.view === 'text', 'Shift+N'],
+    ['note', annShow() ? 'Ocultar anotações' : 'Mostrar anotações', () => { lsSet(LS_ANNV, !annShow()); renderStage(); }, !annCount(s)],
+    ['wand', simpOf(state.sel) ? 'Mostrar grafia original' : 'Simplificar grafia', () => toggleSimp(), !simpOf(state.sel) && !(r.ok && r.rare.length), 'G'],
+    null,
     ['copy', 'Copiar cifra', () => copyText(r.text), !r.ok],
     ['dl', 'Baixar como texto', () => download(s, r.text), !r.ok],
-    ['reps', 'Repertórios da música', () => openReps(state.sel), !store.reps.size],
-    ['note', annShow() ? 'Ocultar anotações' : 'Mostrar anotações', () => { lsSet(LS_ANNV, !annShow()); renderStage(); }, !annCount(s)]]));
-  // anotar: com o modo ligado, clicar no nome de uma seção ou num compasso abre a anotação
-  const anb = iconBtn('note', annMode ? 'Concluir anotações' : 'Anotar', 'sm'); anb.dataset.act = 'ann'; kbHint(anb, 'Shift+N', 'Shift+N');
-  anb.disabled = !r.ok || state.view === 'text'; anb.setAttribute('aria-pressed', String(annMode)); if (annMode) anb.classList.add('on');
-  anb.addEventListener('click', () => { annMode = !annMode; if (annMode && !annShow()) lsSet(LS_ANNV, true); renderStage(); const b = document.querySelector('[data-act="ann"]'); b && b.focus(); });
+    ['reps', 'Repertórios da música', () => openReps(state.sel), !store.reps.size]]));
   // arranjo: só dentro de um repertório
   let arrBtn = null;
   if (state.page !== 'song' && state.rep && state.rep !== ORPH && store.reps.get(state.rep) && r.ok && secsOf(r).length) {
@@ -5170,11 +5191,6 @@ function renderStage() {
   trb.disabled = !r.ok || !kOrig; trb.setAttribute('aria-haspopup', 'dialog');
   if (nTr) { trb.classList.add('on'); trb.append(el('span', 'badge', nTr > 6 ? String(nTr - 12) : '+' + nTr)); }
   trb.addEventListener('click', () => openTranspose(trb, s));
-  const simpOn = simpOf(state.sel);
-  const sp = iconBtn('wand', simpOn ? 'Mostrar grafia original' : 'Simplificar grafia', 'sm keeptip');
-  sp.dataset.act = 'simp'; kbHint(sp, 'G'); sp.setAttribute('aria-pressed', String(simpOn)); if (simpOn) sp.classList.add('on');
-  sp.disabled = !simpOn && !rare.length;
-  sp.addEventListener('click', () => { const v = !simpOf(state.sel); if (v) state.simpMap[state.sel] = true; else delete state.simpMap[state.sel]; lsSet('cifras_simp_map_v1', state.simpMap); renderStage(); const b = document.querySelector('[data-act="simp"]'); b && mayRefocus() && b.focus(); toast(v ? 'Grafia simplificada nesta cifra.' : 'Grafia original restaurada nesta cifra.'); });
   const grp = (label, ...items) => { const g = el('div', 'tg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); g.append(...items); return g; };
   const sep = () => el('span', 'sep');
   // no modo palco só ficam o tamanho do texto e o botão de sair (grupos marcados com tg-stage)
@@ -5194,15 +5210,14 @@ function renderStage() {
     const sx = el('button', 'tbtn stgb'); sx.type = 'button'; sx.dataset.act = 'pstop';
     sx.innerHTML = ic('x'); sx.append(document.createTextNode('Parar'), el('kbd', null, 'Esc')); sx.addEventListener('click', () => setPlay(false));
     const pk = (...xs) => { xs.forEach(x => x.classList.add('tg-play', 'tg-stage')); return xs; };
-    tools.append(...pk(zg, sep(), grp('Leitura', cl), sep(), grp('Notação', trb, sp), sep(), grp('Música', edb), sep(), grp('Execução', sx)));
+    tools.append(...pk(grp('Preparar', trb), sep(), zg, grp('Leitura', cl), sep(), grp('Música', edb), sep(), grp('Execução', sx)));
   } else tools.append(
+    plG, vdG, sep(),
+    grp('Preparar', ...(arrBtn ? [trb, arrBtn] : [trb])), sep(),
     zg, grp('Leitura', cl), sep(),
-    grp('Notação', trb, sp), sep(),
-    grp('Música', ...(arrBtn ? [edb, anb, arrBtn, more] : [edb, anb, more])), sep(),
-    plG, vdG, stgG);
+    grp('Música', edb, more),
+    stgG);
   head.append(tt);
-  const repNow = state.page !== 'song' && state.rep && state.rep !== ORPH ? store.reps.get(state.rep) : null;
-  if (repNow) { const rc = el('div', 's-rep'); rc.title = 'Repertório'; rc.append(el('span', 'nm', repNow.name)); const ls = sorted(), ix = ls.findIndex(x => x.id === state.sel); if (ix >= 0) { const ps = el('span', 'ps', `${ix + 1}/${ls.length}`); ps.setAttribute('aria-label', `Música ${ix + 1} de ${ls.length}`); rc.append(ps); } head.append(rc); }
   head.append(tools); $('#stageHead').append(head, el('div', 'rule'));
   Video.sync();
   const sa = el('div', 'scrollarea'); sa.dataset.song = state.sel; w.append(sa);
@@ -5218,7 +5233,7 @@ function renderStage() {
   if (state.view !== 'text' && state.cols > 1) layoutCols(chart, state.cols);
   if (keep) sa.scrollTop = keep;
   appendPager();
-  AutoScroll.sync(); fitRep();
+  AutoScroll.sync();
   if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: arrNow(r) }); }
   Player.refresh();
 }
@@ -5337,18 +5352,6 @@ function navTo(delta) {
   const it = document.querySelector(`.it[data-id="${list[j].id}"]`); it && it.scrollIntoView && it.scrollIntoView({ block: 'nearest' });
   return true;
 }
-// o nome do repertório fica centrado sobre a barra; quando a barra de botões chega nele (telas estreitas
-// ou com o painel do repertório aberto), ele entra no fluxo, ao lado do título, em vez de ficar por baixo dos botões
-let fitRO = null;
-function fitRep() {
-  const h = document.querySelector('#stageHead .s-head'); if (!h) return;
-  if (!fitRO) fitRO = new ResizeObserver(() => fitRep());
-  if (fitRO._h !== h) { fitRO.disconnect(); fitRO.observe(h); fitRO._h = h; }
-  const rp = h.querySelector('.s-rep'), tl = h.querySelector('.tools'), tt = h.querySelector('.s-tt'); if (!rp || !tl) return;
-  rp.classList.remove('flow'); if (getComputedStyle(rp).display === 'none') return;
-  const a = rp.getBoundingClientRect(), hit = q => a.right + 8 > q.left && a.left - 8 < q.right && a.bottom > q.top && a.top < q.bottom;
-  if (hit(tl.getBoundingClientRect()) || (tt && hit(tt.getBoundingClientRect()))) rp.classList.add('flow');
-}
 function appendPager() {
   const host = $('#pagerHost');
   const list = sorted(), i = list.findIndex(x => x.id === state.sel);
@@ -5365,7 +5368,7 @@ function appendPager() {
   if (ex) {
     // atualiza no lugar, sem recriar (evita piscar)
     names(ex.querySelector('[data-act="prev"]'), ex.querySelector('[data-act="next"]'));
-    const ps = ex.querySelector('.pos'); ps.textContent = `${i + 1}/${list.length}`; ps.setAttribute('aria-label', `Música ${i + 1} de ${list.length}`);
+    pgMid(ex.querySelector('.pg-mid'), list, i);
     return;
   }
   const p = el('nav', 'pager'); p.setAttribute('aria-label', 'Trocar de música');
@@ -5374,8 +5377,17 @@ function appendPager() {
   names(prev, next);
   prev.addEventListener('click', () => { navTo(-1); const b = document.querySelector('[data-act="prev"]'); b && (b.disabled ? document.querySelector('[data-act="next"]') : b).focus(); });
   next.addEventListener('click', () => { navTo(1); const b = document.querySelector('[data-act="next"]'); b && (b.disabled ? document.querySelector('[data-act="prev"]') : b).focus(); });
-  const pos = el('span', 'pos', `${i + 1}/${list.length}`); pos.setAttribute('aria-live', 'polite'); pos.setAttribute('aria-label', `Música ${i + 1} de ${list.length}`);
-  p.append(prev, pos, next); host.append(p);
+  const mid = el('div', 'pg-mid'); mid.setAttribute('aria-live', 'polite'); pgMid(mid, list, i);
+  p.append(prev, mid, next); host.append(p);
+}
+// meio do navegador: o repertório em cima; embaixo a posição e a próxima música
+function pgMid(mid, list, i) {
+  const rep = state.rep && state.rep !== ORPH ? store.reps.get(state.rep) : null, nx = list[i + 1];
+  mid.textContent = '';
+  mid.append(el('span', 'rn', rep ? rep.name : 'Cifras sem repertório'));
+  const ln = el('span', 'ps'); ln.append(el('b', null, `${i + 1} de ${list.length}`));
+  if (nx) ln.append(el('span', 'nx', ' · próxima: ' + (Cifra.titleCase(nx.name) || 'Sem nome')));
+  mid.append(ln); mid.title = (rep ? rep.name : 'Cifras sem repertório') + ' · música ' + (i + 1) + ' de ' + list.length;
 }
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -5407,6 +5419,8 @@ document.addEventListener('keydown', e => {
   if (isL && e.shiftKey !== (act === 'ann')) return;
   if (e.repeat && act !== 'zout' && act !== 'zin') return;
   const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+  // G e Shift+N: grafia e anotar ficam no menu ⋯, sem botão na barra
+  if (act === 'simp' || act === 'ann') { if (document.querySelector('.scrim') || popEl || ddEl || mnuEl || !document.querySelector('#stageHead') || (act === 'ann' && Player.active())) return; e.preventDefault(); act === 'simp' ? toggleSimp() : toggleAnn(); return; }
   // M fora do play: liga ou desliga o clique do metrônomo (vale para o próximo play)
   if (act === 'metro') { if (document.querySelector('.scrim') || popEl || Player.active() || !document.querySelector('#stageHead')) return; e.preventDefault(); const on = !Player.metro().on; Player.setMetro({ on }); toast(on ? 'Metrônomo ligado: o clique toca junto no play.' : 'Metrônomo desligado.'); return; }
   // T e M também fecham o próprio painel; com outro painel aberto, nada acontece
@@ -5430,7 +5444,7 @@ function openMenu(anchor, items) {
   if (mnuEl) { closeMenu(true); return; }
   closePop(); hideTip();
   const m = el('div', 'mnu'); m.setAttribute('role', 'menu'); m._anchor = anchor;
-  items.forEach(([icn, label, fn, dis]) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ic(icn); b.append(document.createTextNode(label)); b.disabled = !!dis; b.addEventListener('click', () => { closeMenu(false); fn(); }); m.append(b); });
+  items.forEach(it => { if (!it) { m.append(el('div', 'msep')); return; } const [icn, label, fn, dis, kb] = it; const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ic(icn); b.append(document.createTextNode(label)); if (kb) { b.append(el('kbd', 'mk', kb)); b.setAttribute('aria-keyshortcuts', kb); } b.disabled = !!dis; b.addEventListener('click', () => { closeMenu(false); fn(); }); m.append(b); });
   document.body.append(m); mnuEl = m;
   const r = anchor.getBoundingClientRect(), mr = m.getBoundingClientRect();
   m.style.left = Math.min(innerWidth - mr.width - 12, Math.max(12, r.right - mr.width)) + 'px'; m.style.top = (r.bottom + 8) + 'px';
