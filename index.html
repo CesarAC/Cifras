@@ -5328,6 +5328,7 @@ function openRepForm(id) {
   const iS = el('textarea', 'in'); iS.rows = 3; iS.maxLength = 280; iS.placeholder = 'Ex.: Ensaio na quinta, 19h. Tom do Davi.'; iS.value = b.desc; fs.append(iS);
   f.append(fn, fd, fs); d.mb.append(f);
   [iN, iD, iS].forEach(x => x.addEventListener('input', () => { b.name = iN.value; b.date = brToIso(iD.value) || iD.value; b.desc = iS.value; iN.classList.remove('bad'); iD.classList.remove('bad'); }));
+  iN.addEventListener('blur', () => { const v = Cifra.titleCase(iN.value); if (v !== iN.value) { iN.value = v; iN.dispatchEvent(new Event('input')); } });
   const ft = el('div', 'mf');
   const c = el('button', 'btn sm ghost', 'Cancelar'); c.type = 'button'; c.addEventListener('click', () => d.request());
   const s = el('button', 'btn sm pri', r ? 'Salvar alterações' : 'Criar repertório'); s.type = 'button';
@@ -5335,7 +5336,7 @@ function openRepForm(id) {
   if (r) { const db = el('button', 'btn sm ghost danger'); db.type = 'button'; db.innerHTML = ic('del'); db.append(document.createTextNode('Excluir repertório')); db.addEventListener('click', () => { d.close(); deleteRep(id); }); ft.append(db, el('span', 'left')); }
   ft.append(c, s); d.m.append(ft);
   s.addEventListener('click', async () => {
-    const name = iN.value.trim().replace(/\s+/g, ' ');
+    const name = Cifra.titleCase(iN.value); iN.value = name;
     if (!name) { iN.classList.add('bad'); toast('Dê um nome ao repertório.'); iN.focus(); return; }
     const isoD = brToIso(iD.value);
     if (!isoD) { iD.classList.add('bad'); toast('Informe uma data válida no formato dd/mm/aaaa.'); iD.focus(); return; }
@@ -5343,7 +5344,8 @@ function openRepForm(id) {
     const rid = id || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const now = new Date().toISOString();
     try {
-      await putDoc(rid, { kind: 'rep', name, date: isoD, desc: iS.value.trim(), songIds: r ? (r.songIds || []) : [], createdAt: r ? r.createdAt || now : now, updatedAt: now });
+      const cur = (id && store.reps.get(id)) || {}; // mantém o que o formulário não mostra (versões de arranjo escolhidas, tons...)
+      await putDoc(rid, Object.assign({}, cur, { kind: 'rep', name, date: isoD, desc: iS.value.trim(), songIds: cur.songIds || [], createdAt: cur.createdAt || now, updatedAt: now }));
       d.close(); toast(r ? 'Repertório atualizado.' : 'Repertório criado.');
       if (r) renderAll(); else openRep(rid);
     } catch (e) { s.disabled = false; toast('Não foi possível salvar (' + errText(e) + ').'); }
