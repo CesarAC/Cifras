@@ -4594,7 +4594,7 @@ const GD = {
               ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
               ['Salvar', 'Aplique o mapa e salve a música. Até lá, nada muda na cifra gravada.']],
       defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa.'],
-             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, só com o nome da música. Copie a letra, volte ao app e clique em “Colar a letra”. Confira sempre o texto, porque ele pode ter erros.'],
+             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, só com o nome da música, e deixa o app na tela de colar a letra. Copie o texto, volte e cole. Confira sempre o texto, porque ele pode ter erros.'],
              ['Vídeo não encontrado', '“Buscar no YouTube” abre em outra aba a busca do site, com o nome e o cantor. Copie o link do vídeo e cole no campo de vídeo.'],
              ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, use “Buscar no YouTube”.'],
              ['O que sai do app', 'O nome da música e o cantor vão para o YouTube e o LRCLIB. Para o MultiTracks e o Letras, vai só o nome da música. As cifras não são enviadas.'],
@@ -7205,9 +7205,9 @@ function autoSearch(X) {
       : e === 'quota' ? 'As buscas de vídeo de hoje acabaram. O limite volta na próxima madrugada. Por enquanto, abra a busca no YouTube e cole o link no campo de vídeo.'
       : e === 'none' ? 'O YouTube não trouxe nenhum vídeo com esse nome. Procure direto no site, copie o link e cole no campo de vídeo.'
       : inClaude() ? 'O claude.ai não deixa o app consultar o YouTube. Use o app no GitHub Pages, ou abra a busca no YouTube e cole o link no campo de vídeo.' : 'Não consegui falar com o YouTube. Tente de novo, ou procure direto no site e cole o link no campo de vídeo.';
-    return e === 'none' ? 'O LRCLIB não tem esta letra. Procure no Letras, copie o texto e clique em “Colar a letra”.'
-      : e === 'quota' ? 'O LRCLIB pediu uma pausa nas buscas. Espere um pouco e tente de novo, ou procure no Letras, copie o texto e clique em “Colar a letra”.'
-      : inClaude() ? 'O claude.ai não deixa o app consultar o LRCLIB. Use o app no GitHub Pages, ou procure no Letras, copie o texto e clique em “Colar a letra”.' : 'Não consegui falar com o LRCLIB. Tente de novo, ou procure no Letras, copie o texto e clique em “Colar a letra”.';
+    return e === 'none' ? 'O LRCLIB não tem esta letra. Procure no Letras: o app já abre a tela para você colar o texto.'
+      : e === 'quota' ? 'O LRCLIB pediu uma pausa nas buscas. Espere um pouco e tente de novo, ou procure no Letras: o app já abre a tela para você colar o texto.'
+      : inClaude() ? 'O claude.ai não deixa o app consultar o LRCLIB. Use o app no GitHub Pages, ou procure no Letras: o app já abre a tela para você colar o texto.' : 'Não consegui falar com o LRCLIB. Tente de novo, ou procure no Letras: o app já abre a tela para você colar o texto.';
   }
   function drawIdx() {
     const row = (k, t) => { const o = S[k], st = o.ap === 'no' ? 'skip' : o.ap ? 'ok' : o.st === 'ok' && k !== 'mt' ? 'you' : o.st;
@@ -7230,7 +7230,7 @@ function autoSearch(X) {
     }
     const vid = k === 'yt', skip = B('skip-' + k, 'Pular', '', 'ghost');
     if (o.st === 'err') return head(vid ? (o.err === 'none' ? 'Nenhum vídeo encontrado' : 'O vídeo não veio') : o.err === 'none' ? 'Letra não encontrada' : 'A letra não veio', q)
-      + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Buscar no YouTube</a>` : `${B('paste', 'Colar a letra')}<a class="btn sm pri" href="${E(lyPage())}" target="_blank" rel="noopener noreferrer">Buscar no Letras</a>`}</div>`;
+      + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Buscar no YouTube</a>` : `<a class="btn sm" data-ab="paste" href="${E(lyPage())}" target="_blank" rel="noopener noreferrer">Buscar no Letras</a>`}</div>`;
     const x = cur(k);
     return head(vid ? 'É este vídeo?' : 'É esta letra?', q) + `<div class="ab-m">${vid
       ? `<button type="button" class="ab-th" data-ab="play" aria-label="Ver o vídeo aqui"><img src="${pic(x)}" alt=""><span class="ab-pl">${ic('play')}</span>${x.d ? `<span class="ab-du">${E(x.d)}</span>` : ''}</button><div class="ab-vt">${E(x.t)}</div><div class="ab-vc">${E(x.c)}</div>${note(o)}`
@@ -7254,7 +7254,8 @@ function autoSearch(X) {
     else if (a === 'skip') { S[k].ap = 'no'; next(k); }
     else if (a === 'go') { S[k].ap = null; S.step = k; draw(); }
     else if (a === 'play') { const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + cur('yt').id + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.title = cur('yt').t; f.referrerPolicy = 'strict-origin-when-cross-origin'; const w = el('div', 'ab-th'); w.append(f); b.replaceWith(w); }
-    else if (a === 'paste') { const v = putVideo(); close(); X.enterMap(''); if (v) toast('Vídeo no campo. Agora cole a letra.'); }
+    // o link abre o Letras; aqui, a tela de colar a letra já fica à espera (depois do clique, para o link não sumir antes de abrir)
+    else if (a === 'paste') setTimeout(() => { if (!box.isConnected) return; const v = putVideo(); close(); X.enterMap(''); if (v) toast('Vídeo no campo. Agora cole a letra.'); });
     else if (a === 'ok') {
       const l = on('ly') ? cur('ly').x : null, v = putVideo(); close();
       if (l) { X.enterMap(l); toast(v ? 'Vídeo no campo. Agora confira as seções da letra.' : 'Confira as seções da letra.'); } else if (v) toast('Link do vídeo preenchido.');
