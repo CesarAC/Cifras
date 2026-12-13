@@ -4594,10 +4594,11 @@ const GD = {
               ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
               ['Salvar', 'Aplique o mapa e salve a música. Até lá, nada muda na cifra gravada.']],
       defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa.'],
-             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, use “Colar a letra”. Confira sempre o texto, porque ele pode ter erros.'],
-             ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, “Abrir no YouTube” leva à busca do site: copie o link e cole no campo de vídeo.'],
-             ['O que sai do app', 'O nome da música, enviado ao MultiTracks, ao YouTube e ao LRCLIB, e o cantor, enviado só aos dois últimos. As cifras não são enviadas.'],
-             ['Onde funciona', 'No endereço do GitHub Pages. No claude.ai, o acesso ao YouTube e ao LRCLIB é bloqueado, e só o MultiTracks abre.'],
+             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, só com o nome da música. Copie a letra, volte ao app e clique em “Colar a letra”. Confira sempre o texto, porque ele pode ter erros.'],
+             ['Vídeo não encontrado', '“Buscar no YouTube” abre em outra aba a busca do site, com o nome e o cantor. Copie o link do vídeo e cole no campo de vídeo.'],
+             ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, use “Buscar no YouTube”.'],
+             ['O que sai do app', 'O nome da música e o cantor vão para o YouTube e o LRCLIB. Para o MultiTracks e o Letras, vai só o nome da música. As cifras não são enviadas.'],
+             ['Onde funciona', 'No endereço do GitHub Pages. No claude.ai, o acesso ao YouTube e ao LRCLIB é bloqueado: o app só abre as buscas nos próprios sites.'],
              ['Direitos autorais', 'As letras são dos autores. Use-as para estudar e ensaiar.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
@@ -7146,6 +7147,8 @@ function autoSearch(X) {
   const E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const live = me => me === run && box.isConnected;
   const ytPage = () => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([S.name, S.singer].filter(Boolean).join(' '));
+  // sem resultado: a busca abre no próprio site, em outra aba (no Letras, só pelo nome da música)
+  const lyPage = () => 'https://www.letras.mus.br/?q=' + encodeURIComponent(S.name);
   const inClaude = () => !!window.claude;
   const pic = x => 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg';
   const preload = x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = pic(x); setTimeout(r, 4000); });
@@ -7200,11 +7203,11 @@ function autoSearch(X) {
   function why(k, e) {
     if (k === 'yt') return e === 'off' ? 'A busca de vídeos ainda não está ligada neste app. Abra a busca no YouTube, copie o link e cole no campo de vídeo.'
       : e === 'quota' ? 'As buscas de vídeo de hoje acabaram. O limite volta na próxima madrugada. Por enquanto, abra a busca no YouTube e cole o link no campo de vídeo.'
-      : e === 'none' ? 'O YouTube não trouxe nenhum vídeo com esse nome. Confira o nome e o cantor e comece outra busca.'
-      : inClaude() ? 'O claude.ai não deixa o app consultar o YouTube. Use o app no GitHub Pages, ou abra a busca no YouTube e cole o link no campo de vídeo.' : 'Não consegui falar com o YouTube. Verifique a conexão e tente de novo.';
-    return e === 'none' ? 'O LRCLIB não tem esta letra. Confira o nome e o cantor e comece outra busca, ou cole a letra você mesmo.'
-      : e === 'quota' ? 'O LRCLIB pediu uma pausa nas buscas. Espere um pouco e tente de novo, ou cole a letra você mesmo.'
-      : inClaude() ? 'O claude.ai não deixa o app consultar o LRCLIB. Use o app no GitHub Pages, ou cole a letra você mesmo.' : 'Não consegui falar com o LRCLIB. Tente de novo, ou cole a letra você mesmo.';
+      : e === 'none' ? 'O YouTube não trouxe nenhum vídeo com esse nome. Procure direto no site, copie o link e cole no campo de vídeo.'
+      : inClaude() ? 'O claude.ai não deixa o app consultar o YouTube. Use o app no GitHub Pages, ou abra a busca no YouTube e cole o link no campo de vídeo.' : 'Não consegui falar com o YouTube. Tente de novo, ou procure direto no site e cole o link no campo de vídeo.';
+    return e === 'none' ? 'O LRCLIB não tem esta letra. Procure no Letras, copie o texto e clique em “Colar a letra”.'
+      : e === 'quota' ? 'O LRCLIB pediu uma pausa nas buscas. Espere um pouco e tente de novo, ou procure no Letras, copie o texto e clique em “Colar a letra”.'
+      : inClaude() ? 'O claude.ai não deixa o app consultar o LRCLIB. Use o app no GitHub Pages, ou procure no Letras, copie o texto e clique em “Colar a letra”.' : 'Não consegui falar com o LRCLIB. Tente de novo, ou procure no Letras, copie o texto e clique em “Colar a letra”.';
   }
   function drawIdx() {
     const row = (k, t) => { const o = S[k], st = o.ap === 'no' ? 'skip' : o.ap ? 'ok' : o.st === 'ok' && k !== 'mt' ? 'you' : o.st;
@@ -7227,7 +7230,7 @@ function autoSearch(X) {
     }
     const vid = k === 'yt', skip = B('skip-' + k, 'Pular', '', 'ghost');
     if (o.st === 'err') return head(vid ? (o.err === 'none' ? 'Nenhum vídeo encontrado' : 'O vídeo não veio') : o.err === 'none' ? 'Letra não encontrada' : 'A letra não veio', q)
-      + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>` : B('paste', 'Colar a letra', '', 'pri')}</div>`;
+      + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Buscar no YouTube</a>` : `${B('paste', 'Colar a letra')}<a class="btn sm pri" href="${E(lyPage())}" target="_blank" rel="noopener noreferrer">Buscar no Letras</a>`}</div>`;
     const x = cur(k);
     return head(vid ? 'É este vídeo?' : 'É esta letra?', q) + `<div class="ab-m">${vid
       ? `<button type="button" class="ab-th" data-ab="play" aria-label="Ver o vídeo aqui"><img src="${pic(x)}" alt=""><span class="ab-pl">${ic('play')}</span>${x.d ? `<span class="ab-du">${E(x.d)}</span>` : ''}</button><div class="ab-vt">${E(x.t)}</div><div class="ab-vc">${E(x.c)}</div>${note(o)}`
