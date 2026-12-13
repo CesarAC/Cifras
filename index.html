@@ -1575,6 +1575,7 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 .ed-play .pd-dock{position:static;transform:none;flex:none;height:60px;padding:0;border:0;background:none;box-shadow:none}
 .ed-play .pd-rail{position:static;transform:none;flex:1 1 0;width:auto;min-width:0;max-width:none;justify-content:flex-start;gap:10px 12px;padding:8px 4px 4px 18px;border:0;border-left:1px solid var(--bd2);border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
 .ed-play .pd-map{width:130px}.ed-play .pd-sc{width:32px;height:32px;font-size:11.5px}.ed-play .pd-sc.q .tag,.ed-play [data-act="phelp"]{display:none}
+.ed-secs{padding:8px 14px}.ed-secs .pd-rail{border-left:0;padding-left:8px}.ed-secl{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
 .modal.edm.playing .prev .m[data-pid]{position:relative;cursor:pointer}
 body:has(.modal.edm.playing) .pd-mm,body:has(.modal.edm.playing) .pd-tip{z-index:90}
 @media(max-width:1240px){.ed-play{flex-direction:column;align-items:stretch;gap:6px}.ed-play .pd-dock{flex-wrap:wrap;height:auto}.ed-play .pd-rail{flex:none;border-left:0;padding:8px}}
@@ -3042,6 +3043,13 @@ const Player = (() => {
   let D = null;
   // cor de cada seção pelo tipo: intro e final menta, verso lilás, pré-refrão pêssego, refrão lima, ponte coral
   const toneOf = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--lime)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
+  const ini = nm => { const w = String(nm || '').trim(); return ((w.match(/\p{L}/u) || ['?'])[0]).toLocaleUpperCase('pt-BR') + ((w.match(/\d+$/) || [''])[0]); };
+  // círculo de uma seção (o mesmo da faixa de seções do play)
+  function secPill(name, n) {
+    const b = el('button', 'pd-sc'); b.type = 'button'; b.style.setProperty('--c', toneOf(name)); b.append(el('span', 'l', ini(name)));
+    if (n > 1) { const rp = el('span', 'rp'); rp.append(el('b', null, String(n)), el('i')); b.append(rp); }
+    const lbl = name + (n > 1 ? ` (${n}x)` : ''); b.title = lbl; b.setAttribute('aria-label', 'Ir para ' + lbl); return b;
+  }
   const setTip = (b, label) => { b.setAttribute('aria-label', label); const tp = b.querySelector('.ntip'); if (tp && tp.firstChild && tp.firstChild.nodeValue !== label) tp.firstChild.nodeValue = label; };
   const setIcon = (b, k) => { if (b.dataset.ic === k) return; b.dataset.ic = k; const s = b.querySelector('svg'); if (s) s.outerHTML = ic(k); };
   function dockKill() { if (!D) return; [D.root, D.rail, D.tip, D.help, D.mm].forEach(x => x.remove()); if (D.ro) D.ro.disconnect(); removeEventListener('resize', D.fit); document.body.style.removeProperty('--pd-pad'); D = null; }
@@ -3118,7 +3126,6 @@ const Player = (() => {
       if (m && k > 1 && g && g.base === base && g.n === n && g.last === i - 1) { g.last = i; gOf[i] = groups.length - 1; return; }
       groups.push({ base, n, first: i, last: i }); gOf[i] = groups.length - 1;
     });
-    const ini = nm => { const w = String(nm || '').trim(); return ((w.match(/\p{L}/u) || ['?'])[0]).toLocaleUpperCase('pt-BR') + ((w.match(/\d+$/) || [''])[0]); };
     const pills = groups.map(g => {
       const b = el('button', 'pd-sc'); b.type = 'button'; b.style.setProperty('--c', toneOf(g.base));
       b.append(el('span', 'l', ini(g.base)));
@@ -3442,7 +3449,7 @@ const Player = (() => {
   const frac = () => P && P.end ? P.pos / P.end : 0;
   const info = () => P ? { secs: P.secs.map(s => ({ t: s.t, name: s.name })), end: P.end } : null;
   return {
-    attach, inEditor: () => !!(P && P.host), root: rt, stale: v => { if (P) P.stale = v; },
+    secPill, attach, inEditor: () => !!(P && P.host), root: rt, stale: v => { if (P) P.stale = v; },
     setMute, muted: () => !!(P && P.mute), start, pause, resume, stop, refresh, reload, dockSync, toggleHelp, helpOpen: () => !!(D && D.help.classList.contains('on')), metro, setMetro, seekPid, seekMeasure, gotoSec, stepSec, again, hold, loopMeasure, clearLoop, scrub, frac, info,
     seekFrac: fr => P && seek(fr * P.end), hasLoop: () => !!(P && P.loop),
     dur: (r, bpm, meter, arr) => { try { return build(r, bpm, meter, arr).end || 0; } catch (e) { return 0; } },
@@ -3516,7 +3523,7 @@ function setPlay(on, mute, from) {
   if (!on) { Player.stop(true); document.body.classList.remove('playmode'); renderStage(); const b = document.querySelector('[data-act="play"]'); b && b.focus(); return; }
   const s = state.sel && store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
-  closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close();
+  closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close(); Video.stop();
   document.body.classList.add('playmode');
   Player.start({ r: stageV || stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: (stageV && stageV.arranged) ? null : arrNow(stageR), from });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
@@ -4674,13 +4681,13 @@ const GD = {
               ['Menu do botão direito', 'Clique com o botão direito no que quer mudar. Num acorde: ouvir, ver as notas, tocar a partir dali, alterar o compasso (com a conferência na hora, antes de salvar) e anotar. No nome da seção: tocar dali, renomear (anotações, arranjos e deixas acompanham o nome novo), anotar e abrir no editor. Num espaço vazio da cifra: os comandos da barra. Nas listas de repertórios, de músicas do repertório e de cifras: abrir, editar, mudar a ordem, repertórios e excluir. Alterar e renomear podem ser desfeitos no aviso que aparece. Shift + botão direito mostra o menu do navegador.'],
               ['Repertório e próxima música', 'Dentro de um repertório, o navegador do canto de baixo mostra o nome do repertório, a posição da música (por exemplo, 2 de 5) e qual é a próxima. As setas, ou ← e →, trocam de música.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
-              ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor, ou deixe a “Busca automática” achar o vídeo. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
+              ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor, ou deixe a “Busca automática” achar o vídeo. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante. O vídeo e o play não tocam juntos: abrir um fecha o outro.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
               ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tom, o tamanho do texto, as barras alinhadas, as colunas, editar (a música continua no editor) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
-              ['Vídeo no editor', 'Com um link do YouTube preenchido, o rodapé do editor mostra os controles do vídeo: tocar, voltar e avançar 10 segundos, posição e volume. Só o áudio toca, para você escrever enquanto ouve. Clicar nos controles não tira o cursor do rascunho.'],
-              ['Tocar no editor', 'No alto do editor, “Tocar” toca a cifra que você está escrevendo. Uma faixa acima do rodapé mostra os controles e as seções: clique numa seção para ir até ela, ou num compasso da pré-visualização. Dá para editar enquanto toca: a mudança entra logo depois que você para de digitar, sem parar a música. Se houver uma pendência no rascunho, continua tocando a última versão válida. Se a música já estava tocando na tela dela, ela continua no editor e volta para a tela ao fechar.'],
+              ['Vídeo no editor', 'Com um link do YouTube preenchido, o rodapé do editor mostra os controles do vídeo: tocar, voltar e avançar 10 segundos, posição e volume. Só o áudio toca, para você escrever enquanto ouve. Clicar nos controles não tira o cursor do rascunho. Com o vídeo aberto, a faixa acima do rodapé mostra as seções da cifra: a do cursor fica destacada, e um clique leva a pré-visualização até ela.'],
+              ['Tocar no editor', 'No alto do editor, “Tocar” toca a cifra que você está escrevendo. Uma faixa acima do rodapé mostra os controles e as seções: clique numa seção para ir até ela, ou num compasso da pré-visualização. Dá para editar enquanto toca: a mudança entra logo depois que você para de digitar, sem parar a música. Se houver uma pendência no rascunho, continua tocando a última versão válida. Se a música já estava tocando na tela dela, ela continua no editor e volta para a tela ao fechar. O play e o vídeo não tocam juntos: começar um fecha o outro.'],
               ['Teclado no editor', 'No editor, “Exibir teclado” mostra duas oitavas abaixo da pré-visualização. Escolha a escala, veja as notas e os graus e clique nas teclas para ouvir.'],
               ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
@@ -6951,12 +6958,15 @@ const Video = (() => {
     return apiP;
   }
   const sets = [];
+  // vídeo e play não tocam juntos: abrir um fecha o outro
+  const stopPlay = () => { if (!Player.active()) return; if (Player.inEditor()) Player.stop(); else setPlay(false); };
   const ERR = { 2: 'Link de vídeo inválido.', 5: 'O navegador não conseguiu reproduzir este vídeo.', 100: 'Vídeo removido ou privado.', 101: 'O dono do vídeo não permite reproduzi-lo fora do YouTube.', 150: 'O dono do vídeo não permite reproduzi-lo fora do YouTube.', 153: 'O YouTube recusou o player nesta página.' };
   const P = {
     open: false, mode: null, song: null, vid: null, yt: null, ready: false, playing: false, err: null, vol: 80, muted: false, scrub: null, lastDock: null,
     host: el('div', 'vd-player'), frame: el('div', 'vd-frame'),
     async start() {
       const id = curVideo(); if (!id) { toast('Esta música não tem vídeo cadastrado.'); return; }
+      stopPlay();
       // o vídeo é para estudar a música: não liga o palco (as ferramentas, como editar, continuam à mão)
       this.open = true; this.song = state.sel;
       this.setMode(this.lastDock || 'split');
@@ -7147,10 +7157,12 @@ const Video = (() => {
     return false;
   }
   // editor: os mesmos controles no rodapé, só com o áudio, para ouvir enquanto escreve. O player só carrega no primeiro play
-  function editor(url) {
+  function editor(url, onMode) {
     const was = P.open, id = () => ytId(url());
+    let wasOpen = P.open;
     const c = controls(() => {
       const v = id(); if (!v) return;
+      stopPlay();
       if (P.open && P.vid === v && !P.err) { P.toggle(); return; }
       P.open = true; P.song = state.sel; if (!P.mode) P.setMode('audio');
       P.load(v, true);
@@ -7165,6 +7177,7 @@ const Video = (() => {
       c.play.disabled = ld; bar.classList.toggle('ld', ld);
       [c.back, c.fwd, c.seek, c.mute, c.vol].forEach(x => { x.disabled = !go; });
       er.textContent = mine && P.err || ''; bar.classList.toggle('bad', !!er.textContent);
+      if (P.open !== wasOpen) { wasOpen = P.open; onMode && onMode(); }
     };
     P.ed = true; P.paint();
     return {
@@ -7174,7 +7187,7 @@ const Video = (() => {
       close() { P.ed = false; sets.splice(sets.indexOf(c), 1); if (P.open && (!was || P.vid !== curVideo())) P.close(); else sync(); },
     };
   }
-  return { ytId, button, sync, onStage, key, editor };
+  return { ytId, button, sync, onStage, key, editor, isOpen: () => P.open, stop: () => { if (P.open) P.close(); } };
 })();
 
 /* ---------------- editor (modal) ---------------- */
@@ -7558,6 +7571,8 @@ function openEditor(id, gotoLine, presetDraft) {
   // tocar a cifra sem sair da edição: as seções e os controles ficam numa faixa entre o rascunho e o rodapé
   const plT = el('button', 'btn sm ghost pl-t'); plT.type = 'button'; d.h.after(plT);
   const plBox = el('div', 'ed-play'); plBox.hidden = true; d.mb.append(plBox);
+  // modo vídeo: no mesmo lugar, as seções da cifra (clicar leva a pré-visualização até a seção)
+  const vsBox = el('div', 'ed-play ed-secs'); vsBox.hidden = true; d.mb.append(vsBox);
   const mapV = el('div', 'mapv'); d.mb.append(mapV);
   const mapF = el('div', 'mf mapf');
   // lyr: letra que vem da busca automática, aberta já nas seções; '' abre a tela de colar a letra
@@ -7606,7 +7621,7 @@ function openEditor(id, gotoLine, presetDraft) {
   }
   // rodapé: excluir mora aqui (saiu da tela de leitura)
   const f = el('div', 'mf ed-mf'), fL = el('div', 'fl'), fR = el('div', 'fr'); const st = el('span', 'left');
-  const vid = Video.editor(() => iVid.value);
+  const vid = Video.editor(() => iVid.value, () => modeSync());
   if (s) {
     const delb = el('button', 'btn sm ghost danger'); delb.type = 'button'; delb.innerHTML = ic('del'); delb.append(document.createTextNode('Excluir música'));
     delb.addEventListener('click', () => { Player.stop(true); document.body.classList.remove('playmode'); d.close(); removeWithUndo(id); });
@@ -7616,14 +7631,14 @@ function openEditor(id, gotoLine, presetDraft) {
   const save = el('button', 'btn sm pri', s ? 'Salvar alterações' : 'Salvar no repertório'); save.type = 'button';
   fL.append(st); fR.append(cancel, save); f.append(fL, vid.el, fR); d.m.append(f, mapF);
   // clicar nos controles não tira o cursor do rascunho: dá para pausar e seguir digitando
-  [plBox, vid.el, plT].forEach(x => x.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
+  [plBox, vsBox, vid.el, plT].forEach(x => x.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
   // execução no editor. Se a música já tocava na tela dela, continua aqui e volta para lá ao fechar
   let lastR = null, plTm = null, typedAt = 0, fromStage = Player.active() && !!id && Player.song() === id;
   const backStage = fromStage;
   const plOpts = () => { const n = Number(String(b.bpm || '').replace(',', '.')); return { r: lastR, bpm: n > 0 ? n : 80, meter: b.meter || '4/4', arr: null }; };
   function plState() {
     const on = Player.active(); if (!on && fromStage) { fromStage = false; document.body.classList.remove('playmode'); }
-    plBox.hidden = !on; d.m.classList.toggle('playing', on);
+    plBox.hidden = !on; d.m.classList.toggle('playing', on); modeSync();
     plT.innerHTML = ic(on ? 'x' : 'play'); plT.append(document.createTextNode(on ? 'Parar' : 'Tocar')); plT.setAttribute('aria-pressed', String(on)); plT.disabled = !on && !lastR;
     if (on) Player.dockSync();
   }
@@ -7635,7 +7650,7 @@ function openEditor(id, gotoLine, presetDraft) {
   plT.addEventListener('click', () => {
     if (Player.active()) { Player.stop(); return; }
     if (!lastR) return;
-    auto.close(); setSyn(false);
+    auto.close(); setSyn(false); Video.stop();
     Player.start(Object.assign(plOpts(), { song: id || '@novo' }, plRoot)); if (!Player.active()) { toast('Escreva ao menos um acorde para tocar.'); return; }
     Player.refresh(); plState();
     if (!(Number(String(b.bpm || '').replace(',', '.')) > 0)) toast('Esta música não tem andamento: tocando a ♩ = 80.');
@@ -7647,6 +7662,23 @@ function openEditor(id, gotoLine, presetDraft) {
     plTm = setTimeout(() => { if (!Player.inEditor()) return; Player.reload(plOpts()); Player.stale(false); Player.refresh(); }, 450);
   }
   ta.addEventListener('input', () => { typedAt = Date.now(); });
+  function modeSync() {
+    const v = !Player.active() && Video.isOpen(); vsBox.hidden = !v; if (!v) return;
+    const secs = [...prev.querySelectorAll('.c-sec')], k = secs.map(x => x.dataset.line + (x.querySelector('h3') || {}).textContent).join('|');
+    if (vsBox.dataset.k !== k) {
+      vsBox.dataset.k = k; vsBox.textContent = ''; const rail = el('div', 'pd-rail'); rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', 'Seções');
+      secs.forEach(sx => {
+        const h = sx.querySelector('h3'); if (!h) return; const r = h.querySelector('.r');
+        const b = Player.secPill((h.firstChild && h.firstChild.nodeValue || 'Seção').trim(), r ? parseInt(r.textContent, 10) || 1 : 1); b.dataset.line = sx.dataset.line || '';
+        b.addEventListener('click', () => { const q = prev.querySelector(`.c-sec[data-line="${b.dataset.line}"]`) || sx; prev.scrollTo({ top: prev.scrollTop + q.getBoundingClientRect().top - prev.getBoundingClientRect().top - 56, behavior: reduceMotion() ? 'auto' : 'smooth' }); });
+        rail.append(b);
+      });
+      vsBox.append(el('span', 'ed-secl', 'Seções'), rail);
+    }
+    // a seção em que o cursor está fica destacada
+    const ed = prev.querySelector('.c-sec.editing'); vsBox.querySelectorAll('.pd-sc').forEach(b => b.classList.toggle('cur', !!ed && b.dataset.line === (ed.dataset.line || '')));
+  }
+  ['keyup', 'click', 'focus', 'blur'].forEach(ev => ta.addEventListener(ev, modeSync));
   if (fromStage) Player.attach(plRoot);
   const close0 = d.close;
   d.close = () => {
@@ -7749,7 +7781,7 @@ function openEditor(id, gotoLine, presetDraft) {
     prev.append(el('div', 'p-meta', metaStr(b)));
     const ch = el('div', 'chart'); renderChart(ch, r); prev.append(ch);
     if (r.notes.length) prev.append(notesBanner(r.notes));
-    prev.scrollTop = keep; follow(true); applyBlink();
+    prev.scrollTop = keep; follow(true); applyBlink(); modeSync();
   }
   function upd() {
     b.name = iName.value; b.singer = iSinger.value; b.key = iKey.value; b.bpm = iBpm.value; b.draft = ta.value; b.video = iVid.value.trim();
