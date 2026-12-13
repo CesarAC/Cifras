@@ -4001,7 +4001,6 @@ function measEdit(m) {
     title: 'Alterar compasso' + (secNm ? ' · ' + secNm : '') + ', ' + ((at ? at.ord : ci) + 1) + 'º',
     label: 'Compasso na escrita do editor', value: old,
     note: uses > 1 ? `Esta linha aparece ${uses} vezes na música (seção repetida): a mudança vale para todas.` : '',
-    hint: 'Na escrita do editor, em graus. O “-” divide o compasso: 4-5 (metade e metade), 1-.-.-5 (três tempos e um). “~~~~” mantém o acorde anterior; “%” repete o compasso anterior.',
     check: v => {
       if (!v) return { err: 'Escreva o compasso.' };
       if (v === old) return { view: view(L.cells[ci]) };
