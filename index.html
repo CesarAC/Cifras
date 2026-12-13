@@ -4593,7 +4593,7 @@ const GD = {
               ['Letra', 'Leia a letra encontrada e veja quantas estrofes ela tem. “Usar esta letra” aprova, “Buscar outra” traz outra versão e “Pular” segue sem letra.'],
               ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
               ['Salvar', 'Aplique o mapa e salve a música. Até lá, nada muda na cifra gravada.']],
-      defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa.'],
+      defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa. Depois de cinco tentativas, o botão dá lugar a “Buscar no YouTube” ou “Buscar no Letras”, que abrem a busca no próprio site.'],
              ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, só com o nome da música, e deixa o app na tela de colar a letra. Copie o texto, volte e cole. Confira sempre o texto, porque ele pode ter erros.'],
              ['Vídeo não encontrado', '“Buscar no YouTube” abre em outra aba a busca do site, com o nome e o cantor. Copie o link do vídeo e cole no campo de vídeo.'],
              ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, use “Buscar no YouTube”.'],
@@ -7155,6 +7155,7 @@ function autoSearch(X) {
   // again: passa para o próximo resultado; no fim da lista, busca mais uma vez só pelo nome; sem nada novo, avisa
   async function seek(k, again) {
     const o = S[k], me = run, fn = k === 'yt' ? Busca.video : Busca.lyric; if (o.st === 'run') return;
+    if (again) o.tries = (o.tries || 0) + 1;
     Object.assign(o, { st: 'run', p: 0, note: '', again: !!again, ap: null }); draw();
     let t = performance.now();
     // cada fase fica na tela o bastante para ser lida
@@ -7231,11 +7232,13 @@ function autoSearch(X) {
     const vid = k === 'yt', skip = B('skip-' + k, 'Pular', '', 'ghost');
     if (o.st === 'err') return head(vid ? (o.err === 'none' ? 'Nenhum vídeo encontrado' : 'O vídeo não veio') : o.err === 'none' ? 'Letra não encontrada' : 'A letra não veio', q)
       + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Buscar no YouTube</a>` : `<a class="btn sm" data-ab="paste" href="${E(lyPage())}" target="_blank" rel="noopener noreferrer">Buscar no Letras</a>`}</div>`;
-    const x = cur(k);
+    // depois de cinco tentativas sem agradar, “Buscar outro” dá lugar à busca no próprio site
+    const x = cur(k), five = o.tries >= 5;
+    const tip = five ? `<div class="ab-nt">${vid ? 'Já foram cinco tentativas. Procure no YouTube, cole o link no campo de vídeo e clique em “Pular”.' : 'Já foram cinco tentativas. Procure no Letras: o app já abre a tela para você colar o texto.'}</div>` : '';
     return head(vid ? 'É este vídeo?' : 'É esta letra?', q) + `<div class="ab-m">${vid
-      ? `<button type="button" class="ab-th" data-ab="play" aria-label="Ver o vídeo aqui"><img src="${pic(x)}" alt=""><span class="ab-pl">${ic('play')}</span>${x.d ? `<span class="ab-du">${E(x.d)}</span>` : ''}</button><div class="ab-vt">${E(x.t)}</div><div class="ab-vc">${E(x.c)}</div>${note(o)}`
-      : `<p class="ab-lm"><b>${E(x.t)}</b> · ${E(x.c)} · ${x.n} ${x.n === 1 ? 'estrofe' : 'estrofes'}</p><div class="ab-ly" tabindex="0" role="region" aria-label="Letra encontrada">${E(x.x)}</div>${x.n === 1 ? '<div class="ab-nt">Esta versão veio sem separar as estrofes. Busque outra, ou separe com linhas em branco em “Editar letra”.</div>' : ''}${note(o)}`}</div>`
-      + `<div class="ab-f">${skip}${B('again-' + k, vid ? 'Buscar outro' : 'Buscar outra', 'undo')}${B('yes-' + k, vid ? 'Usar este vídeo' : 'Usar esta letra', '', 'pri')}</div>`;
+      ? `<button type="button" class="ab-th" data-ab="play" aria-label="Ver o vídeo aqui"><img src="${pic(x)}" alt=""><span class="ab-pl">${ic('play')}</span>${x.d ? `<span class="ab-du">${E(x.d)}</span>` : ''}</button><div class="ab-vt">${E(x.t)}</div><div class="ab-vc">${E(x.c)}</div>${note(o)}${tip}`
+      : `<p class="ab-lm"><b>${E(x.t)}</b> · ${E(x.c)} · ${x.n} ${x.n === 1 ? 'estrofe' : 'estrofes'}</p><div class="ab-ly" tabindex="0" role="region" aria-label="Letra encontrada">${E(x.x)}</div>${x.n === 1 ? '<div class="ab-nt">Esta versão veio sem separar as estrofes. Busque outra, ou separe com linhas em branco em “Editar letra”.</div>' : ''}${note(o)}${tip}`}</div>`
+      + `<div class="ab-f">${skip}${!five ? B('again-' + k, vid ? 'Buscar outro' : 'Buscar outra', 'undo') : vid ? `<a class="btn sm" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Buscar no YouTube</a>` : `<a class="btn sm" data-ab="paste" href="${E(lyPage())}" target="_blank" rel="noopener noreferrer">Buscar no Letras</a>`}${B('yes-' + k, vid ? 'Usar este vídeo' : 'Usar esta letra', '', 'pri')}</div>`;
   }
   // só refaz a parte que mudou: a letra chegando não interrompe o vídeo que está tocando
   function draw() {
