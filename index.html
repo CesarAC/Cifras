@@ -883,9 +883,9 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .mb{flex:1;min-height:0;overflow:auto;padding:4px 26px 22px}
 .mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px;border-top:1px solid var(--bd2)}
 .mf .left{margin-right:auto;align-self:center;font-size:12.5px;color:var(--fa)}
-.ed-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}
+.ed-grid{display:grid;grid-template-columns:minmax(0,506px) minmax(0,1fr);gap:22px;align-items:start}
 @media (max-width:960px){.ed-grid{grid-template-columns:1fr}}
-.modal.edm{height:min(960px,100%)}
+.modal.edm{height:min(960px,100%);max-width:1333px}
 .modal.edm .mb{overflow:hidden;display:flex;flex-direction:column;padding-bottom:20px}
 .modal.edm .ed-grid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
 .modal.edm .fgrid{min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto auto minmax(0,1fr)}
@@ -1522,14 +1522,14 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 @keyframes abspin{to{transform:rotate(1turn)}}
 @keyframes abhit{0%,60%{box-shadow:0 0 0 3px var(--lime)}}
 .fvid.hit .in{animation:abhit 1.6s}
-.abx{height:100%;min-height:0;min-width:0;display:grid;grid-template-columns:172px minmax(0,1fr);background:var(--panel);border:1px solid var(--bd2);border-radius:20px;overflow:hidden}
+.abx{height:100%;min-height:0;min-width:0;display:grid;grid-template-columns:183px minmax(0,1fr);background:var(--panel);border:1px solid var(--bd2);border-radius:20px;overflow:hidden}
 .abx .btn{flex:none;text-decoration:none}.abx .btn svg{font-size:12px}
 .abx .ab-idx{border-right:1px solid var(--bd2);padding:22px 14px 22px 20px;overflow:auto}
 .abx .ab-st{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;padding-bottom:22px}
 .abx .ab-st:not(:last-child)::before{content:'';position:absolute;left:11px;top:28px;bottom:4px;width:2px;border-radius:2px;background:var(--bd)}
 .abx .ab-st.done:not(:last-child)::before{background:color-mix(in srgb,var(--lime) 60%,var(--bd))}
-.abx .ab-st b{display:block;font-size:14.5px;font-weight:600;line-height:24px}.abx .ab-st.wait b{color:var(--fa)}.abx .ab-st.cur b{color:var(--limeT)}
-.abx .ab-st .s{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}.abx .ab-st.run .s{color:var(--tx)}.abx .ab-st.err .s{color:var(--dan)}
+.abx .ab-st b{display:block;font-size:13px;font-weight:600;line-height:24px}.abx .ab-st.wait b{color:var(--fa)}.abx .ab-st.cur b{color:var(--limeT)}
+.abx .ab-st .s{display:block;color:var(--mu);font-size:12px;line-height:1.35}.abx .ab-st.run .s{color:var(--tx)}.abx .ab-st.err .s{color:var(--dan)}
 .abx .ab-st a{display:inline-block;margin-top:4px;font-size:12.5px;color:var(--tx)}
 .abx .ab-si{flex:none;position:relative;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px}
 .abx .ab-si.wait{border:1.5px dashed var(--bdF)}.abx .ab-si.you{border:2px solid var(--limeT)}.abx .ab-si.skip{background:var(--panel2)}
