@@ -1516,6 +1516,51 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 .mnu{border-radius:10px}
 .mnu button{border-radius:5px;font-size:13px;font-weight:450}
 @media (prefers-reduced-motion:reduce){.dd,.lb{animation:none}}
+/* busca automática: vídeo e letra, uma decisão por vez, no lugar da prévia */
+.modal.edm.auto .pcol,.modal.edm.auto .syn,.modal.edm:not(.auto) .abx{display:none}
+.modal.edm .mh .mt-t.on{background:var(--hover);color:var(--tx)}
+@keyframes abspin{to{transform:rotate(1turn)}}
+@keyframes abhit{0%,60%{box-shadow:0 0 0 3px var(--lime)}}
+.fvid.hit .in{animation:abhit 1.6s}
+.abx{height:100%;min-height:0;min-width:0;display:grid;grid-template-columns:172px minmax(0,1fr);background:var(--panel);border:1px solid var(--bd2);border-radius:20px;overflow:hidden}
+.abx .btn{flex:none;text-decoration:none}.abx .btn svg{font-size:12px}
+.abx .ab-idx{border-right:1px solid var(--bd2);padding:22px 14px 22px 20px;overflow:auto}
+.abx .ab-st{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;padding-bottom:22px}
+.abx .ab-st:not(:last-child)::before{content:'';position:absolute;left:11px;top:28px;bottom:4px;width:2px;border-radius:2px;background:var(--bd)}
+.abx .ab-st.done:not(:last-child)::before{background:color-mix(in srgb,var(--lime) 60%,var(--bd))}
+.abx .ab-st b{display:block;font-size:14.5px;font-weight:600;line-height:24px}.abx .ab-st.wait b{color:var(--fa)}.abx .ab-st.cur b{color:var(--limeT)}
+.abx .ab-st .s{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}.abx .ab-st.run .s{color:var(--tx)}.abx .ab-st.err .s{color:var(--dan)}
+.abx .ab-st a{display:inline-block;margin-top:4px;font-size:12.5px;color:var(--tx)}
+.abx .ab-si{flex:none;position:relative;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.abx .ab-si.wait{border:1.5px dashed var(--bdF)}.abx .ab-si.you{border:2px solid var(--limeT)}.abx .ab-si.skip{background:var(--panel2)}
+.abx .ab-si.run{border:2px solid var(--bd)}
+.abx .ab-si.run::before{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid transparent;border-top-color:var(--limeT);border-right-color:var(--limeT);animation:abspin .8s linear infinite}
+.abx .ab-si.run::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--limeT)}
+.abx .ab-si.ok{background:var(--lime);color:var(--limeTx)}.abx .ab-si.err{background:color-mix(in srgb,var(--dan) 22%,transparent);color:var(--dan)}
+.abx .ab-foc{min-width:0;min-height:0;display:flex;flex-direction:column}
+.abx .ab-h{flex:none;display:flex;align-items:flex-start;gap:16px;padding:20px 22px 14px}.abx .ab-h>div{flex:1;min-width:0}
+.abx h3{margin:0;font-family:'Bricolage Grotesque','Instrument Sans',sans-serif;font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.15;outline:none}
+.abx .ab-h p{margin:5px 0 0;color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.abx .ab-m{flex:1;min-height:0;overflow:auto;padding:8px 22px 20px;display:flex;flex-direction:column}
+.abx .ab-f{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--bd2)}.abx .ab-f .l{margin-right:auto;color:var(--mu);font-size:12.5px}
+.abx .ab-th{position:relative;flex:none;display:block;padding:0;border:0;width:min(100%,calc((100vh - 420px)*16/9));min-width:min(100%,280px);margin:0 auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--field);cursor:pointer}
+.abx .ab-th:focus-visible,.abx .ab-ly:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.abx .ab-th img,.abx .ab-th iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.abx .ab-du{position:absolute;right:8px;bottom:8px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:600}
+.abx .ab-pl{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;font-size:16px}
+.abx .ab-th:hover .ab-pl{background:rgba(0,0,0,.85)}
+.abx .ab-vt{margin-top:14px;font-size:16px;font-weight:600;line-height:1.35;text-align:center;overflow-wrap:anywhere}.abx .ab-vc{margin-top:3px;color:var(--mu);font-size:13px;text-align:center}
+.abx .ab-lm{margin:0 0 8px;color:var(--mu);font-size:13px}.abx .ab-lm b{color:var(--tx);font-weight:600}
+.abx .ab-ly{flex:1 1 0px;min-height:140px;overflow:auto;border-radius:12px;background:var(--field);padding:14px 16px;font-size:13.5px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.abx .ab-nt{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--infoT)}
+.abx .ab-nt.bad{margin-top:0;background:color-mix(in srgb,var(--dan) 13%,transparent);color:var(--dan)}
+.abx .ab-big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.abx .ab-log{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px;color:var(--fa)}.abx .ab-log li{display:flex;gap:10px;align-items:center}.abx .ab-log li.d{color:var(--mu)}.abx .ab-log li.c{color:var(--tx);font-weight:600}.abx .ab-log .ab-si{width:18px;height:18px;font-size:9px}
+.abx .ab-sum{display:grid;gap:12px}.abx .ab-sum>div{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:var(--panel2)}
+.abx .ab-sum img{flex:none;width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.abx .ab-sum .g{flex:1;min-width:0}.abx .ab-sum .ab-vt{margin:0;font-size:14.5px}.abx .ab-sum .ab-vt,.abx .ab-sum .ab-vc{text-align:left}
+@media(max-width:960px){.modal.edm.auto .mb{overflow:auto}.modal.edm.auto .ed-grid{flex:none;grid-template-rows:auto auto}.modal.edm.auto .fdraft{min-height:220px}.abx{height:auto;min-height:420px}.abx .ab-ly{flex:none;height:260px}.abx .ab-th{width:min(100%,460px)}}
+@media(max-width:620px){.abx{grid-template-columns:minmax(0,1fr)}.abx .ab-idx{border-right:0;border-bottom:1px solid var(--bd2);padding:16px 16px 12px}.abx .ab-st{padding-bottom:12px}.abx .ab-h,.abx .ab-m,.abx .ab-f{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.abx .ab-si.run::before{animation:none}.fvid.hit .in{animation:none;box-shadow:0 0 0 3px var(--lime)}}
 </style>
 </head>
 <body>
@@ -4537,10 +4582,23 @@ const GD = {
       cards: [['Pendência', 'Impede a conversão: um compasso com mais tempos do que a fórmula permite, um símbolo desconhecido, um bloco sem fechamento. Aparece em vermelho com o número da linha; clicar leva até ela.', 'dan'],
               ['Sugestão de revisão', 'Não impede salvar: indica algo que costuma ser engano, como uma seção com número ímpar de compassos. Aparece como uma bolinha azul ao lado do título.', 'info']] },
     { id: 'mapa', h: 'Mapear a música pela letra', p: 'Monte as seções a partir da letra e ganhe as deixas prontas. Fica no editor, ao lado de “Mostrar sintaxe”.',
-      steps: [['Colar a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
+      steps: [['Trazer a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Ou use a “Busca automática”, que traz a letra e abre o mapa já nas seções. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
               ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'],
               ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura ou mescle-o com o de baixo. “Desfazer” volta a última mudança.'],
               ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
+    { id: 'busca', h: 'Busca automática', p: 'Encontre o vídeo e a letra da música sem sair do editor, e abra a página do MultiTracks para conferir o tom e o BPM.',
+      steps: [['Preencher e buscar', 'No editor, escreva o nome da música e, de preferência, o cantor. Depois clique em “Busca automática”. A pré-visualização dá lugar à busca, e os passos à esquerda mostram em que fase está cada uma.'],
+              ['MultiTracks', 'A busca do site abre em outra aba, com o nome e o cantor. O app não lê nada de lá: consulte o tom e o BPM e preencha os campos. Enquanto isso, as outras buscas continuam. “Abrir de novo” reabre a aba.'],
+              ['Vídeo', 'Veja a miniatura, o título, o canal e a duração. Clique na miniatura para assistir ali mesmo. “Usar este vídeo” aprova, “Buscar outro” traz o próximo resultado e “Pular” segue sem vídeo.'],
+              ['Letra', 'Leia a letra encontrada e veja quantas estrofes ela tem. “Usar esta letra” aprova, “Buscar outra” traz outra versão e “Pular” segue sem letra.'],
+              ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
+              ['Salvar', 'Aplique o mapa e salve a música. Até lá, nada muda na cifra gravada.']],
+      defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa.'],
+             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, use “Colar a letra”. Confira sempre o texto, porque ele pode ter erros.'],
+             ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, “Abrir no YouTube” leva à busca do site: copie o link e cole no campo de vídeo.'],
+             ['O que sai do app', 'Só o nome da música e o cantor, enviados ao MultiTracks, ao YouTube e ao LRCLIB. As cifras não são enviadas.'],
+             ['Onde funciona', 'No endereço do GitHub Pages. No claude.ai, o acesso ao YouTube e ao LRCLIB é bloqueado, e só o MultiTracks abre.'],
+             ['Direitos autorais', 'As letras são dos autores. Use-as para estudar e ensaiar.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
@@ -4551,12 +4609,11 @@ const GD = {
               ['Menu do botão direito', 'Clique com o botão direito no que quer mudar. Num acorde: ouvir, ver as notas, tocar a partir dali, alterar o compasso (com a conferência na hora, antes de salvar) e anotar. No nome da seção: tocar dali, renomear (anotações, arranjos e deixas acompanham o nome novo), anotar e abrir no editor. Num espaço vazio da cifra: os comandos da barra. Nas listas de repertórios, de músicas do repertório e de cifras: abrir, editar, mudar a ordem, repertórios e excluir. Alterar e renomear podem ser desfeitos no aviso que aparece. Shift + botão direito mostra o menu do navegador.'],
               ['Repertório e próxima música', 'Dentro de um repertório, o navegador do canto de baixo mostra o nome do repertório, a posição da música (por exemplo, 2 de 5) e qual é a próxima. As setas, ou ← e →, trocam de música.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
-              ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
+              ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor, ou deixe a “Busca automática” achar o vídeo. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
               ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tom, o tamanho do texto, as barras alinhadas, as colunas, editar (pausa a música) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
-              ['Buscar no MultiTracks', 'No editor, “Buscar no MultiTracks” abre em outra aba a busca do site com o nome e o cantor da música, para você consultar o tom e o BPM.'],
               ['Teclado no editor', 'No editor, “Exibir teclado” mostra duas oitavas abaixo da pré-visualização. Escolha a escala, veja as notas e os graus e clique nas teclas para ouvir.'],
               ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
@@ -4686,6 +4743,8 @@ function guiaPages() {
       secs: [sx('dinamica', S.dinamica.h, S.dinamica.p, S.dinamica.items), sx('tom', S.tom.h, S.tom.p, S.tom.items)] },
     { grp: 'Escrever', id: 'anotar', t: 'Anotações', lead: S.anotar.p,
       secs: [sx('textos', 'Textos na cifra', null, S.anotar.items)] },
+    { grp: 'Usar o app', id: 'busca', t: 'Busca automática', lead: G.busca.p,
+      secs: [{ id: 'busca-passos', h: 'Passo a passo', steps: G.busca.steps }, df('busca-saber', 'Bom saber', null, G.busca.defs)] },
     { grp: 'Usar o app', id: 'mapa', t: 'Mapear a música', lead: G.mapa.p,
       secs: [{ id: 'passos', h: 'Passo a passo', steps: G.mapa.steps }] },
     { grp: 'Usar o app', id: 'tocar', t: 'Tocar a música', lead: 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam.',
@@ -6797,7 +6856,8 @@ const Mapa = (() => {
       if (ctx.map && ctx.onRemove) bts.unshift(btn('Remover mapa', ctx.onRemove, 'ghost danger'));
       setFoot('Entre duas linhas: dividir. No pé do trecho: mesclar.', bts);
     };
-    work ? result() : paste();
+    const build = () => { setFoot('', [cancelBtn()]); doc.textContent = ''; const pr = el('div'); doc.append(pr); runMapping(pr, lyrics, { title: ctx.name(), singer: ctx.singer() }, res => { if (!res) { toast('Não foi possível ler estrofes nesta letra.'); paste(); return; } work = res; result(); }); };
+    if (ctx.lyrics) { lyrics = ctx.lyrics; build(); } else if (ctx.lyrics === '') { lyrics = ''; paste(); } else work ? result() : paste();
   }
   return { analyze, cueText, refreshCues, open, famColor };
 })();
@@ -7025,6 +7085,182 @@ const Video = (() => {
 /* ---------------- editor (modal) ---------------- */
 const KEYS_MAJ = ['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'];
 const KEYS_MIN = ['Cm','C#m','Dm','D#m','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+/* ---------------- busca automática: vídeo no YouTube e letra no LRCLIB (MultiTracks só abre em outra aba) ---------------- */
+// chave da YouTube Data API v3, restrita ao endereço do app e só a essa API. Vazia: a etapa do vídeo oferece a busca no próprio YouTube
+const YT_KEY = 'AIzaSyCvsUyApmnI_UIyAjt-1ew5ZzxWWIJeURk';
+const Busca = (() => {
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const has = (a, b) => !!b && (' ' + norm(a) + ' ').includes(' ' + norm(b) + ' ');
+  const fail = code => Object.assign(new Error(code), { code });
+  async function get(url) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try {
+      let r; try { r = await fetch(url, { signal: c.signal, credentials: 'omit' }); } catch (e) { throw fail('net'); }
+      let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio ou fora do formato */ }
+      if (!r.ok) {
+        const why = JSON.stringify((j && j.error) || '');
+        if (/quota|rateLimit/i.test(why) || r.status === 429) throw fail('quota');
+        throw fail(r.status === 400 || r.status === 403 ? 'off' : 'net');
+      }
+      if (j == null) throw fail('net');
+      return j;
+    } finally { clearTimeout(t); }
+  }
+  const plain = s => { const t = document.createElement('textarea'); t.innerHTML = String(s || ''); return t.value; };
+  const dur = s => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || ''); if (!m) return ''; const h = (+m[1] || 0) * 24 + (+m[2] || 0), p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(+m[3] || 0) : String(+m[3] || 0)) + ':' + p(+m[4] || 0); };
+  const rank = (l, f) => l.map((x, i) => [f(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+  const YT = 'https://www.googleapis.com/youtube/v3/';
+  // cada função devolve a lista já em ordem; wide: segunda tentativa, só com o nome da música
+  async function video(name, singer, wide, phase) {
+    if (!YT_KEY) throw fail('off');
+    const j = await get(YT + 'search?' + new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '10', q: wide || !singer ? name : name + ' ' + singer, key: YT_KEY }));
+    await phase(1);
+    const odd = /karaok|playback|cover|tutorial|aula|cifra|como tocar|instrumental|reaction|react/;
+    const l = rank((j.items || []).filter(x => x.id && /^[\w-]{11}$/.test(x.id.videoId) && x.snippet).map(x => ({ id: x.id.videoId, t: plain(x.snippet.title), c: plain(x.snippet.channelTitle), d: '' })),
+      x => (has(x.t, name) ? 4 : 0) + (has(x.t + ' ' + x.c, singer) ? 3 : 0) + (/oficial|official/.test(norm(x.t)) ? 1 : 0) - (odd.test(norm(x.t)) && !odd.test(norm(name)) ? 4 : 0));
+    await phase(2);
+    if (l.length) { try { const v = await get(YT + 'videos?' + new URLSearchParams({ part: 'contentDetails', id: l.map(x => x.id).join(','), key: YT_KEY })); (v.items || []).forEach(y => { const x = l.find(z => z.id === y.id); if (x && y.contentDetails) x.d = dur(y.contentDetails.duration); }); } catch (e) { /* sem a duração, o vídeo serve igual */ } }
+    return l;
+  }
+  const stz = x => x.split(/\n\s*\n/).filter(s => s.trim()).length;
+  async function lyric(name, singer, wide, phase) {
+    const ask = p => get('https://lrclib.net/api/search?' + new URLSearchParams(p)).then(j => (Array.isArray(j) ? j : []));
+    let j = await ask(wide || !singer ? { track_name: name } : { track_name: name, artist_name: singer });
+    if (!j.length && singer && !wide) j = await ask({ q: name + ' ' + singer });
+    await phase(1);
+    const seen = new Set();
+    const l = rank(j.filter(x => x && !x.instrumental && typeof x.plainLyrics === 'string' && x.plainLyrics.trim()).map(x => ({ t: String(x.trackName || name), c: String(x.artistName || ''), x: x.plainLyrics.replace(/\r\n?/g, '\n').replace(/\n[ \t]*\n\s*/g, '\n\n').trim().slice(0, 20000) })).map(x => Object.assign(x, { id: norm(x.x), n: stz(x.x) })),
+      x => (norm(x.t) === norm(name) ? 3 : has(x.t, name) ? 2 : 0) + (has(x.c, singer) ? 3 : 0) + (x.n > 2 ? 4 : 0)).filter(x => !seen.has(x.id) && seen.add(x.id));
+    await phase(2);
+    return l;
+  }
+  return { video, lyric };
+})();
+// painel da busca no editor: passos à esquerda; à direita, uma decisão por vez
+function autoSearch(X) {
+  const { d, grid, link, iVid, fVid } = X;
+  const box = el('section', 'abx'), idx = el('div', 'ab-idx'), foc = el('div', 'ab-foc'); box.setAttribute('aria-label', 'Busca automática'); idx.setAttribute('aria-live', 'polite'); box.append(idx, foc); grid.append(box);
+  const PH = { mt: ['Abrindo a busca em outra aba'], yt: ['Procurando no YouTube', 'Comparando título e cantor', 'Carregando a miniatura'], ly: ['Procurando no LRCLIB', 'Escolhendo a versão com estrofes', 'Lendo a letra'] };
+  let S = null, run = 0, hIdx = '', hFoc = '';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const live = me => me === run && box.isConnected;
+  const ytPage = () => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([S.name, S.singer].filter(Boolean).join(' '));
+  const inClaude = () => !!window.claude;
+  const pic = x => 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg';
+  const preload = x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = pic(x); setTimeout(r, 4000); });
+  // again: passa para o próximo resultado; no fim da lista, busca mais uma vez só pelo nome; sem nada novo, avisa
+  async function seek(k, again) {
+    const o = S[k], me = run, fn = k === 'yt' ? Busca.video : Busca.lyric; if (o.st === 'run') return;
+    Object.assign(o, { st: 'run', p: 0, note: '', again: !!again, ap: null }); draw();
+    let t = performance.now();
+    // cada fase fica na tela o bastante para ser lida
+    const phase = async p => { await wait(Math.max(0, 450 - (performance.now() - t))); if (!live(me)) throw Object.assign(new Error('stop'), { code: 'stop' }); t = performance.now(); o.p = p; draw(); };
+    const add = l => { const n = o.list.length; l.forEach(x => { if (!o.list.some(y => y.id === x.id)) o.list.push(x); }); return o.list.length > n; };
+    try {
+      if (!o.list.length) {
+        add(await fn(S.name, S.singer, false, phase));
+        if (!o.list.length && S.singer) { o.wide = true; await phase(0); add(await fn(S.name, S.singer, true, phase)); }
+        o.i = 0;
+      } else if (o.i + 1 < o.list.length) { await phase(1); await phase(2); o.i++; }
+      else {
+        let more = false;
+        if (!o.wide && S.singer) { try { more = add(await fn(S.name, S.singer, true, phase)); o.wide = true; } catch (e) { if (e.code === 'stop') throw e; } }
+        else { await phase(1); await phase(2); }
+        if (more) o.i++;
+        else if (o.list.length === 1) o.note = k === 'yt' ? 'Busquei de novo e só existe este resultado. Mantive o mesmo vídeo.' : 'Busquei de novo e só existe este resultado. Mantive a mesma letra.';
+        else { o.note = `Você já viu os ${o.list.length} resultados. Voltei ao primeiro.`; o.i = 0; }
+      }
+      if (k === 'yt' && o.list.length) await preload(o.list[o.i]);
+      await phase(2); await wait(350); if (!live(me)) return;
+      o.st = o.list.length ? 'ok' : 'err'; o.err = o.list.length ? '' : 'none';
+    } catch (e) { if (e.code === 'stop' || !live(me)) return; o.st = 'err'; o.err = e.code || 'net'; }
+    draw();
+  }
+  async function start() {
+    const name = X.name().trim(), singer = X.singer().trim(); if (!name) return;
+    const me = ++run; S = { name, singer, step: 'mt', mt: { st: 'run', p: 0 }, yt: { st: 'wait', list: [], i: 0 }, ly: { st: 'wait', list: [], i: 0 } };
+    X.setSyn(false); d.m.classList.add('auto'); link.classList.add('on'); hIdx = hFoc = ''; draw();
+    // em tela estreita o painel fica abaixo do formulário
+    box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    await wait(700); if (!live(me)) return; S.mt.st = 'ok'; S.step = 'yt';
+    seek('yt'); seek('ly');
+  }
+  function close() { run++; d.m.classList.remove('auto'); link.classList.remove('on'); foc.textContent = ''; hFoc = ''; }
+  const cur = k => S[k].list[S[k].i];
+  const on = k => S[k].st === 'ok' && S[k].ap === 'ok';
+  function putVideo() {
+    if (!on('yt')) return false;
+    iVid.value = 'https://youtu.be/' + cur('yt').id; iVid.dispatchEvent(new Event('input')); fVid.classList.add('hit'); setTimeout(() => fVid.classList.remove('hit'), 1700); return true;
+  }
+  const B = (act, label, icon, cls) => `<button type="button" class="btn sm ${cls || ''}" data-ab="${act}">${icon ? ic(icon) : ''}${label}</button>`;
+  const si = st => `<span class="ab-si ${st}">${st === 'ok' ? ic('check') : st === 'err' ? ic('x') : ''}</span>`;
+  const head = (h, p) => `<div class="ab-h"><div><h3 tabindex="-1">${h}</h3><p>${E(p)}</p></div>${B('close', 'Voltar à prévia', '', 'ghost')}</div>`;
+  const note = o => (o.note ? `<div class="ab-nt" role="status">${E(o.note)}</div>` : '');
+  function why(k, e) {
+    if (k === 'yt') return e === 'off' ? 'A busca de vídeos ainda não está ligada neste app. Abra a busca no YouTube, copie o link e cole no campo de vídeo.'
+      : e === 'quota' ? 'As buscas de vídeo de hoje acabaram. O limite volta na próxima madrugada. Por enquanto, abra a busca no YouTube e cole o link no campo de vídeo.'
+      : e === 'none' ? 'O YouTube não trouxe nenhum vídeo com esse nome. Confira o nome e o cantor e comece outra busca.'
+      : inClaude() ? 'O claude.ai não deixa o app consultar o YouTube. Use o app no GitHub Pages, ou abra a busca no YouTube e cole o link no campo de vídeo.' : 'Não consegui falar com o YouTube. Verifique a conexão e tente de novo.';
+    return e === 'none' ? 'O LRCLIB não tem esta letra. Confira o nome e o cantor e comece outra busca, ou cole a letra você mesmo.'
+      : e === 'quota' ? 'O LRCLIB pediu uma pausa nas buscas. Espere um pouco e tente de novo, ou cole a letra você mesmo.'
+      : inClaude() ? 'O claude.ai não deixa o app consultar o LRCLIB. Use o app no GitHub Pages, ou cole a letra você mesmo.' : 'Não consegui falar com o LRCLIB. Tente de novo, ou cole a letra você mesmo.';
+  }
+  function drawIdx() {
+    const row = (k, t) => { const o = S[k], st = o.ap === 'no' ? 'skip' : o.ap ? 'ok' : o.st === 'ok' && k !== 'mt' ? 'you' : o.st;
+      const s = o.ap === 'no' ? 'Pulado' : o.ap ? 'Aprovado' : o.st === 'wait' ? 'Aguardando' : o.st === 'run' ? (o.again && !o.p ? 'Procurando outro' : PH[k][o.p]) + '…' : o.st === 'err' ? (o.err === 'none' ? 'Não encontrado' : 'Não deu certo') : k === 'mt' ? 'Aberto em outra aba' : 'Falta aprovar';
+      return `<div class="ab-st ${o.ap || (k === 'mt' && o.st === 'ok') ? 'done' : o.st} ${S.step === k ? 'cur' : ''}">${si(st)}<div><b>${t}</b><span class="s">${s}</span>${k === 'mt' && o.st === 'ok' ? `<a href="${E(link.href)}" target="_blank" rel="noopener noreferrer">Abrir de novo</a>` : ''}</div></div>`; };
+    const h = row('mt', 'MultiTracks') + row('yt', 'Vídeo') + row('ly', 'Letra'); if (h !== hIdx) idx.innerHTML = hIdx = h;
+  }
+  function focus() {
+    const k = S.step, o = S[k], q = [S.name, S.singer].filter(Boolean).join(' · ');
+    if (k === 'fim') {
+      const a = on('yt'), b = on('ly'), v = cur('yt'), l = cur('ly');
+      const row = (t, s, act, lb, im) => `<div>${im || ''}<div class="g"><div class="ab-vt">${t}</div><div class="ab-vc">${s}</div></div>${B(act, lb)}</div>`;
+      return head(a || b ? 'Tudo pronto' : 'Nada foi escolhido', a || b ? 'Confira e confirme.' : 'Você pulou o vídeo e a letra.')
+        + `<div class="ab-m"><div class="ab-sum">${a ? row(E(v.t), iVid.value.trim() ? 'Troca o link que está no campo de vídeo' : 'Vai para o campo de vídeo', 'go-yt', 'Trocar', `<img src="${pic(v)}" alt="">`) : row('Sem vídeo', 'O campo fica como está', 'go-yt', 'Escolher')}${b ? row('Letra de ' + E(l.t), `${l.n} ${l.n === 1 ? 'estrofe' : 'estrofes'}. O mapa abre nas seções`, 'go-ly', 'Trocar') : row('Sem letra', 'O mapa fica como está', 'go-ly', 'Escolher')}</div></div>`
+        + `<div class="ab-f"><span class="l">${b && X.hasMap() ? 'O mapa atual só muda quando você aplicar o novo.' : ''}</span>${a || b ? B('ok', a && b ? 'Usar vídeo e letra' : a ? 'Usar só o vídeo' : 'Usar só a letra', '', 'pri') : B('close', 'Voltar à prévia', '', 'pri')}</div>`;
+    }
+    if (k === 'mt' || o.st === 'wait' || o.st === 'run') {
+      const h = k === 'mt' ? 'Abrindo o MultiTracks' : k === 'yt' ? (o.again ? 'Procurando outro vídeo' : 'Procurando o vídeo') : (o.again ? 'Procurando outra letra' : 'Procurando a letra');
+      return head(h, q) + `<div class="ab-m"><div class="ab-big"><span data-ld></span><ul class="ab-log">${PH[k].map((t, i) => `<li class="${i < o.p ? 'd' : i === o.p ? 'c' : ''}">${si(i < o.p ? 'ok' : i === o.p ? 'run' : 'wait')}${t}</li>`).join('')}</ul></div></div><div class="ab-f">${B('close', 'Cancelar busca', '', 'ghost')}</div>`;
+    }
+    const vid = k === 'yt', skip = B('skip-' + k, 'Pular', '', 'ghost');
+    if (o.st === 'err') return head(vid ? (o.err === 'none' ? 'Nenhum vídeo encontrado' : 'O vídeo não veio') : o.err === 'none' ? 'Letra não encontrada' : 'A letra não veio', q)
+      + `<div class="ab-m"><div class="ab-nt bad" role="alert">${why(k, o.err)}</div></div><div class="ab-f">${skip}${vid && o.err === 'off' ? '' : B('again-' + k, 'Tentar de novo', 'undo')}${vid ? `<a class="btn sm pri" href="${E(ytPage())}" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>` : B('paste', 'Colar a letra', '', 'pri')}</div>`;
+    const x = cur(k);
+    return head(vid ? 'É este vídeo?' : 'É esta letra?', q) + `<div class="ab-m">${vid
+      ? `<button type="button" class="ab-th" data-ab="play" aria-label="Ver o vídeo aqui"><img src="${pic(x)}" alt=""><span class="ab-pl">${ic('play')}</span>${x.d ? `<span class="ab-du">${E(x.d)}</span>` : ''}</button><div class="ab-vt">${E(x.t)}</div><div class="ab-vc">${E(x.c)}</div>${note(o)}`
+      : `<p class="ab-lm"><b>${E(x.t)}</b> · ${E(x.c)} · ${x.n} ${x.n === 1 ? 'estrofe' : 'estrofes'}</p><div class="ab-ly" tabindex="0" role="region" aria-label="Letra encontrada">${E(x.x)}</div>${x.n === 1 ? '<div class="ab-nt">Esta versão veio sem separar as estrofes. Busque outra, ou separe com linhas em branco em “Editar letra”.</div>' : ''}${note(o)}`}</div>`
+      + `<div class="ab-f">${skip}${B('again-' + k, vid ? 'Buscar outro' : 'Buscar outra', 'undo')}${B('yes-' + k, vid ? 'Usar este vídeo' : 'Usar esta letra', '', 'pri')}</div>`;
+  }
+  // só refaz a parte que mudou: a letra chegando não interrompe o vídeo que está tocando
+  function draw() {
+    if (!S) return; drawIdx();
+    const h = focus(); if (h === hFoc) return;
+    const had = foc.contains(document.activeElement); foc.innerHTML = hFoc = h; hFoc = h;
+    const ld = foc.querySelector('[data-ld]'); if (ld) ld.replaceWith(loadingEl(''));
+    if (had) foc.querySelector('h3').focus({ preventScroll: true });
+  }
+  const next = k => { S.step = k === 'yt' && !S.ly.ap ? 'ly' : 'fim'; draw(); };
+  foc.addEventListener('click', e => {
+    const b = e.target.closest('[data-ab]'); if (!b) return; const [a, k] = b.dataset.ab.split('-');
+    if (a === 'close') { close(); link.focus(); }
+    else if (a === 'again') seek(k, true);
+    else if (a === 'yes') { S[k].ap = 'ok'; next(k); }
+    else if (a === 'skip') { S[k].ap = 'no'; next(k); }
+    else if (a === 'go') { S[k].ap = null; S.step = k; draw(); }
+    else if (a === 'play') { const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + cur('yt').id + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.title = cur('yt').t; f.referrerPolicy = 'strict-origin-when-cross-origin'; const w = el('div', 'ab-th'); w.append(f); b.replaceWith(w); }
+    else if (a === 'paste') { const v = putVideo(); close(); X.enterMap(''); if (v) toast('Vídeo no campo. Agora cole a letra.'); }
+    else if (a === 'ok') {
+      const l = on('ly') ? cur('ly').x : null, v = putVideo(); close();
+      if (l) { X.enterMap(l); toast(v ? 'Vídeo no campo. Agora confira as seções da letra.' : 'Confira as seções da letra.'); } else if (v) toast('Link do vídeo preenchido.');
+    }
+  });
+  // o clique segue o link (abre o MultiTracks) e começa a busca aqui
+  link.addEventListener('click', () => { if (link.hasAttribute('href')) start(); });
+  return { close };
+}
 function openEditor(id, gotoLine, presetDraft) {
   if (Player.active() && !Player.paused()) Player.pause();
   const s = id ? store.songs.get(id) : null;
@@ -7210,8 +7446,8 @@ function openEditor(id, gotoLine, presetDraft) {
   setPno(false, true); // sempre começa oculto; só altura, notas e graus ficam guardados
   pnoT.addEventListener('click', () => setPno(!pnoS.on));
   d.h.after(pnoT);
-  // abre a busca do MultiTracks em outra aba com o nome e o cantor; nada é lido do site
-  const mtT = el('a', 'btn sm ghost mt-t'); mtT.target = '_blank'; mtT.rel = 'noopener noreferrer'; mtT.innerHTML = ic('search'); mtT.append(document.createTextNode('Buscar no MultiTracks'));
+  // busca automática: abre o MultiTracks em outra aba (nada é lido do site) e procura aqui o vídeo e a letra
+  const mtT = el('a', 'btn sm ghost mt-t'); mtT.target = '_blank'; mtT.rel = 'noopener noreferrer'; mtT.innerHTML = ic('search'); mtT.append(document.createTextNode('Busca automática'));
   const mtSync = () => {
     const n = iName.value.trim(), q = [n, iSinger.value.trim()].filter(Boolean).join(' ');
     if (n) { mtT.href = 'https://www.multitracks.com/search/?search=' + encodeURIComponent(q); mtT.removeAttribute('aria-disabled'); }
@@ -7221,9 +7457,11 @@ function openEditor(id, gotoLine, presetDraft) {
   d.h.after(mtT);
   const mapV = el('div', 'mapv'); d.mb.append(mapV);
   const mapF = el('div', 'mf mapf');
-  function enterMap() {
+  // lyr: letra que vem da busca automática, aberta já nas seções; '' abre a tela de colar a letra
+  function enterMap(lyr) {
     d.m.classList.add('mapping'); setSyn(false); d.h.textContent = b.map ? 'Editar mapa da música' : 'Mapear a música';
     Mapa.open(mapV, mapF, {
+      lyrics: typeof lyr === 'string' ? lyr : null,
       map: b.map, name: () => iName.value, singer: () => iSinger.value,
       onCancel: exitMap,
       onApply: m => {
@@ -7237,7 +7475,9 @@ function openEditor(id, gotoLine, presetDraft) {
     });
   }
   function exitMap() { d.m.classList.remove('mapping'); d.h.textContent = title0; mapV.textContent = ''; mapF.textContent = ''; updMapT(); mapT.focus(); }
-  mapT.addEventListener('click', enterMap);
+  mapT.addEventListener('click', () => enterMap());
+  const auto = autoSearch({ d, grid, link: mtT, iVid, fVid, setSyn, enterMap, hasMap: () => !!b.map, name: () => iName.value, singer: () => iSinger.value });
+  [synT, mapT, pnoT].forEach(x => x.addEventListener('click', auto.close));
   function insertSection(name) {
     const v = ta.value, p = document.activeElement === ta ? ta.selectionStart : v.length;
     const before = v.slice(0, p), after = v.slice(p);
