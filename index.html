@@ -4594,10 +4594,10 @@ const GD = {
               ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
               ['Salvar', 'Aplique o mapa e salve a música. Até lá, nada muda na cifra gravada.']],
       defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa. Depois de cinco tentativas, o botão dá lugar a “Buscar no YouTube” ou “Buscar no Letras”, que abrem a busca no próprio site.'],
-             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, só com o nome da música, e deixa o app na tela de colar a letra. Copie o texto, volte e cole. Confira sempre o texto, porque ele pode ter erros.'],
+             ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, “Buscar no Letras” abre em outra aba a busca do site, com o nome e o cantor, e deixa o app na tela de colar a letra. Copie o texto, volte e cole. Confira sempre o texto, porque ele pode ter erros.'],
              ['Vídeo não encontrado', '“Buscar no YouTube” abre em outra aba a busca do site, com o nome e o cantor. Copie o link do vídeo e cole no campo de vídeo.'],
              ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, use “Buscar no YouTube”.'],
-             ['O que sai do app', 'O nome da música e o cantor vão para o YouTube e o LRCLIB. Para o MultiTracks e o Letras, vai só o nome da música. As cifras não são enviadas.'],
+             ['O que sai do app', 'O nome da música e o cantor vão para o YouTube, o LRCLIB e o Letras. Para o MultiTracks, vai só o nome da música. As cifras não são enviadas.'],
              ['Onde funciona', 'No endereço do GitHub Pages. No claude.ai, o acesso ao YouTube e ao LRCLIB é bloqueado: o app só abre as buscas nos próprios sites.'],
              ['Direitos autorais', 'As letras são dos autores. Use-as para estudar e ensaiar.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
@@ -7147,8 +7147,8 @@ function autoSearch(X) {
   const E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const live = me => me === run && box.isConnected;
   const ytPage = () => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([S.name, S.singer].filter(Boolean).join(' '));
-  // sem resultado: a busca abre no próprio site, em outra aba (no Letras, só pelo nome da música)
-  const lyPage = () => 'https://www.letras.mus.br/?q=' + encodeURIComponent(S.name);
+  // sem resultado: a busca abre no próprio site, em outra aba, com o nome e o cantor
+  const lyPage = () => 'https://www.letras.mus.br/?q=' + encodeURIComponent([S.name, S.singer].filter(Boolean).join(' '));
   const inClaude = () => !!window.claude;
   const pic = x => 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg';
   const preload = x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = pic(x); setTimeout(r, 4000); });
