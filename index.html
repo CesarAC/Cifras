@@ -4656,7 +4656,7 @@ const GD = {
       steps: [['Trazer a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Ou use a “Busca automática”, que traz a letra e abre o mapa já nas seções. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
               ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'],
               ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura ou mescle-o com o de baixo. “Desfazer” volta a última mudança.'],
-              ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
+              ['Aplicar o mapa', 'No primeiro mapa, se o rascunho estiver vazio, as seções já entram nele na ordem da música (a que volta aparece com “...”). Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'busca', h: 'Busca automática', p: 'Encontre o vídeo e a letra da música sem sair do editor, e abra a página do MultiTracks para conferir o tom e o BPM.',
       steps: [['Preencher e buscar', 'No editor, escreva o nome da música e, de preferência, o cantor. Depois clique em “Busca automática”. A pré-visualização dá lugar à busca, e os passos à esquerda mostram em que fase está cada uma.'],
               ['MultiTracks', 'A busca do site abre em outra aba, só com o nome da música. O app não lê nada de lá: consulte o tom e o BPM e preencha os campos. Enquanto isso, as outras buscas continuam. “Abrir de novo” reabre a aba.'],
@@ -7583,7 +7583,17 @@ function openEditor(id, gotoLine, presetDraft) {
       map: b.map, name: () => iName.value, singer: () => iSinger.value,
       onCancel: exitMap,
       onApply: m => {
-        b.map = m;
+        // primeiro mapa com o rascunho vazio: as seções entram no rascunho, na ordem do mapa
+        // (a seção que volta ganha “...”; a repetida em seguida, “2x”)
+        const first = !b.map; b.map = m;
+        if (first && !ta.value.trim() && Array.isArray(m.seq) && m.seq.length) {
+          const seen = new Set();
+          ta.value = m.seq.map(o => {
+            const f = m.families.find(x => x.id === o.fam); if (!f || !f.name) return null;
+            const nm = f.name.trim(), again = seen.has(nm.toLowerCase()); seen.add(nm.toLowerCase());
+            return nm + (again ? ' ...' : '') + (o.times > 1 ? ' ' + o.times + 'x' : '');
+          }).filter(Boolean).join('\n\n') + '\n';
+        }
         if (m.header && !iName.value.trim()) iName.value = Cifra.titleCase(m.header.title);
         if (m.header && !iSinger.value.trim() && m.header.singer) iSinger.value = Cifra.titleCase(m.header.singer);
         exitMap(); upd();
