@@ -3573,7 +3573,7 @@ const AutoScroll = (() => {
   document.addEventListener('keydown', e => {
     if (!bar || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target; if (t && t.closest && t.closest('input:not(.as-rg),textarea,select,[contenteditable="true"]')) return;
-    if (document.querySelector('.scrim') || popEl) return;
+    if (document.querySelector('.scrim') || popEl || mnuEl || ddEl || trEl) return;
     if (e.key === ' ' && !(t && t.closest && t.closest('button:not(.as-pp)'))) { e.preventDefault(); e.stopImmediatePropagation(); on ? pause() : play(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); return; }
     if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopImmediatePropagation(); setLvl(lvl + (e.key === 'ArrowRight' ? 1 : -1)); }
@@ -3602,7 +3602,7 @@ function playState() {
 document.addEventListener('keydown', e => {
   if (!Player.active() || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target; if (t && t.closest && t.closest('input:not([type="range"]),textarea,select,[contenteditable="true"]')) return;
-  if (document.querySelector('.scrim') || popEl) return;
+  if (document.querySelector('.scrim') || popEl || mnuEl || ddEl || trEl) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   // ? abre os atalhos da execução (fora da execução, abre a tela de atalhos); Esc fecha o cartão antes de parar
   if (k === '?' || (k === 'Escape' && Player.helpOpen())) { e.preventDefault(); e.stopImmediatePropagation(); Player.toggleHelp(k === '?' ? undefined : false); return; }
@@ -6387,7 +6387,8 @@ document.addEventListener('click', e => {
     if (m && Player.root().contains(m)) { e.preventDefault(); if (e.shiftKey) Player.loopMeasure(m.dataset.pid); else if (b && b._chord) Player.seekPid(b.dataset.pid); else Player.seekMeasure(m.dataset.pid); return; }
   }
   if (b && b._chord) { const same = popSrc === b; closePop(); if (!same) openPop(b); return; }
-  if (popEl && !(e.target.closest && e.target.closest('.pop'))) closePop();
+  // um item de menu que abre o balão (ex.: “Ver as notas do acorde”) já saiu da página quando o clique chega aqui
+  if (popEl && e.target.isConnected && !(e.target.closest && e.target.closest('.pop'))) closePop();
 });
 function openPop(b) {
   hideTip();
