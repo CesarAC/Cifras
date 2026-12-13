@@ -2439,8 +2439,8 @@ const Cifra = (() => {
     const octStr = o => String(o || '').replace(/'/g, '↑').replace(/,/g, '↓');
     const seqStr = m => m.notes.map(n => conv(n.deg, n.acc) + octStr(n.oct)).join(' ');
     const labelOf = e => e.t === 'nc' ? 'N.C.' : conv(e.deg, e.acc) + (e.q === 'm' ? 'm' : '') + e.suf + (e.bdeg ? '/' + conv(e.bdeg, e.bacc) : '');
-    // contratempo sempre como "<" (o tempo exato fica na dica); losango ◇, acento ^ e fermata 𝄐 depois do acorde
-    const chordStr = e => (e.mk ? '<' : '') + labelOf(e) + (e.dia ? '◇' : '') + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
+    // subdivisão com o sinal escrito (>, < ou <<; o tempo exato fica na dica); losango ◇, acento ^ e fermata 𝄐 depois do acorde
+    const chordStr = e => (e.mk || '') + labelOf(e) + (e.dia ? '◇' : '') + (e.hit ? '^' : '') + (e.ferm ? '𝄐' : '');
     // barras de tempo da lead sheet: cada ponto do rascunho vira uma "/"; cada "_" vira uma pausa de tempo 𝄽
     const slashes = n => Array(n).fill('/').join(' ');
     const ties = n => Array(n).fill('‿').join(' ');
@@ -2515,7 +2515,7 @@ const Cifra = (() => {
         if (e.hit) tip += ' · acento: ataque marcado, junto com a banda';
         if (e.ferm) tip += ' · fermata: segura além do tempo';
         if (e.ped) tip += ` · pedal tonal (sostenuto): o ${bass || root} continua soando, sem novo ataque`;
-        return { t: 'ch', mk: e.mk ? '<' : '', label, root, q: e.q, suf: e.suf, bass, ped: !!e.ped, tip, ferm: e.ferm, dia: e.dia, hit: e.hit, at: at(e) };
+        return { t: 'ch', mk: e.mk || '', label, root, q: e.q, suf: e.suf, bass, ped: !!e.ped, tip, ferm: e.ferm, dia: e.dia, hit: e.hit, at: at(e) };
       });
       return { kind: 'ch', text, items, paren: !!m.paren };
     };
@@ -4766,9 +4766,9 @@ const GD = {
       ['6m-1', 'Dois acordes no compasso', 'Sem pontos, dividem o compasso ao meio: no 4/4 caem nos tempos 1 e 3; no 6/8, nas colcheias 1 e 4.', inC('6m-1')],
       ['6m-..-1', 'Segurar o acorde', 'Cada ponto segura o acorde por mais um tempo (no /8, por mais uma colcheia) e aparece como “/”. Aqui: Am nos tempos 1, 2 e 3; C no 4.', inC('6m-..-1')],
       ['(1-4-5-1)', 'Sequência rápida', 'Entre parênteses, um compasso inteiro com um acorde em cada tempo. Na cifra, os parênteses aparecem em negrito para destacar a passagem rápida.', inC('(1-4-5-1)')],
-      ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 &”. Conte cada tempo como “1 e & a”: “>” entra no e, “<” no &, “<<” no a. Na cifra, todos aparecem como “<”, e a posição exata fica na dica ao passar o mouse. Com “Mostrar subdivisões em figuras”, na barra da cifra, os tempos subdivididos mostram as figuras (semicolcheia, colcheia, colcheia pontuada) sobre os acordes.', inC('1-<4-..')],
+      ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 &”. Conte cada tempo como “1 e & a”: “>” entra no e, “<” no &, “<<” no a. Na cifra, cada um aparece com o próprio sinal (“>”, “<” ou “<<”), e a posição exata fica na dica ao passar o mouse. Com “Mostrar subdivisões em figuras”, na barra da cifra, os tempos subdivididos mostram as figuras (semicolcheia, colcheia, colcheia pontuada) sobre os acordes.', inC('1-<4-..')],
       ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “>” (no e), “<” (no &) ou “<<” (no a) entra depois dele, no mesmo tempo. Aqui: Am no 1, C no “1 &”.', inC('6m<1-..')],
-      ['1-..-<5 4', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 e”, antes da barra. Para ele continuar soando no compasso seguinte, use a ligadura.', inC('1-..-<5 4')],
+      ['1-..-<5 4', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 &”, antes da barra. Para ele continuar soando no compasso seguinte, use a ligadura.', inC('1-..-<5 4')],
       ['1-..5 ~~~~', 'Ligadura', 'Cada “~” é um tempo em que o acorde anterior continua soando, sem novo ataque. Na cifra aparece a ligadura, que atravessa a barra de compasso como na partitura; quantos “~”, quantos tempos ela cobre. Aqui: G entra no tempo 4 e soa o compasso seguinte inteiro. Um compasso só com pontos ou com “/” não vale: use a ligadura.', inC('1-..5 ~~~~')],
       ['1 NC 4', 'Sem acorde (parada)', '“NC” (ou “N.C.”): não há acorde nesse compasso ou tempo. A harmonia para, mas a voz, a bateria ou um riff podem continuar. Use em breques, trechos à capela ou com só a bateria. Para silêncio total, use a pausa “_”.', inC('1 NC 4')],
       ['1 4*', 'Ataca e deixa soar', '“*” depois do acorde: um ataque só, e o acorde fica soando até o próximo (o losango do Nashville). Na cifra aparece um ◇ depois do acorde.', inC('1 4*')],
