@@ -1564,7 +1564,7 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 /* editor: vídeo no rodapé e execução da cifra acima dele */
 .modal.edm .ed-mf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:12px 22px}
 .ed-mf .fl,.ed-mf .fr{display:flex;align-items:center;gap:10px;min-width:0}.ed-mf .fr{grid-column:3;justify-content:flex-end}
-.ed-vd{grid-column:2;display:flex;align-items:center;gap:4px;height:52px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2)}
+.ed-vd{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;height:52px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2)}
 .ed-vd[hidden],.ed-play[hidden]{display:none}
 .ed-vd .vd-time{margin-left:4px;min-width:76px}.ed-vd .vd-seek{width:min(240px,17vw);flex:none;margin:0 6px}.ed-vd .vd-vol{width:70px}
 .ed-vd .ntk,.ed-play .ntk{display:none}
@@ -1573,13 +1573,15 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 .modal.edm .mh .pl-t{margin-left:auto}.modal.edm .mh .pl-t~.mt-t{margin-left:0}.modal.edm.mapping .mh .pl-t{display:none}
 .ed-play{flex:none;display:flex;align-items:center;gap:14px;margin-top:14px;padding:8px 14px 8px 8px;border-radius:20px;background:var(--panel);border:1px solid var(--bd2)}
 .ed-play .pd-dock{position:static;transform:none;flex:none;height:60px;padding:0;border:0;background:none;box-shadow:none}
+.ed-rs{grid-column:2;grid-row:1;display:none;min-width:0}.ed-mf.pl .ed-rs{display:block}.ed-mf.pl .ed-vd{display:none!important}
+.ed-rs .pd-rail{position:static;transform:none;width:auto;max-width:min(760px,60vw);justify-content:center;gap:10px 12px;padding:6px 4px;border:0;background:none;box-shadow:none;backdrop-filter:none}.ed-rs .pd-sc{width:32px;height:32px;font-size:11.5px}.ed-rs .pd-sc.q .tag{display:none}
 .ed-play .pd-rail{position:static;transform:none;flex:1 1 0;width:auto;min-width:0;max-width:none;justify-content:flex-start;gap:10px 12px;padding:8px 4px 4px 18px;border:0;border-left:1px solid var(--bd2);border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
 .ed-play .pd-map{width:130px}.ed-play .pd-sc{width:32px;height:32px;font-size:11.5px}.ed-play .pd-sc.q .tag,.ed-play [data-act="phelp"]{display:none}
 .ed-secs{padding:8px 14px}.ed-secs .pd-rail{border-left:0;padding-left:8px}.ed-secl{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
 .modal.edm.playing .prev .m[data-pid]{position:relative;cursor:pointer}
 body:has(.modal.edm.playing) .pd-mm,body:has(.modal.edm.playing) .pd-tip{z-index:90}
 @media(max-width:1240px){.ed-play{flex-direction:column;align-items:stretch;gap:6px}.ed-play .pd-dock{flex-wrap:wrap;height:auto}.ed-play .pd-rail{flex:none;border-left:0;padding:8px}}
-@media(max-width:1000px){.modal.edm .ed-mf{grid-template-columns:minmax(0,1fr) auto}.ed-mf .fr{grid-column:2}.ed-vd{grid-column:1/-1;grid-row:1;justify-self:center}}
+@media(max-width:1000px){.modal.edm .ed-mf{grid-template-columns:minmax(0,1fr) auto}.ed-mf .fr{grid-column:2}.ed-vd,.ed-rs{grid-column:1/-1;grid-row:1;justify-self:center}.ed-mf .fl,.ed-mf .fr{grid-row:2}}
 /* no mapa, os controles do vídeo continuam à mão */
 .modal.edm.mapping>.ed-mf:has(.ed-vd:not([hidden])){display:flex!important;justify-content:center;padding-bottom:0}.modal.edm.mapping>.ed-mf .fl,.modal.edm.mapping>.ed-mf .fr{display:none}
 </style>
@@ -2917,7 +2919,7 @@ const Player = (() => {
     const a = Piano.ctx(); if (!a) return false;
     if (a.state === 'suspended') a.resume();
     const T = build(o.r, o.bpm, o.meter, o.arr); if (!T.ev.length) return false;
-    P = Object.assign(T, { mute: !!o.mute, sig: sigOf(o), opts: o, song: o.song, onState: o.onState, root: o.root, host: o.host, follow: o.follow, pos: 0, paused: false, loading: true, hm: null, hc: null, scrub: null, loop: null, anchor: null, hold: null, again: null });
+    P = Object.assign(T, { mute: !!o.mute, sig: sigOf(o), opts: o, song: o.song, onState: o.onState, root: o.root, host: o.host, railHost: o.railHost, follow: o.follow, pos: 0, paused: false, loading: true, hm: null, hc: null, scrub: null, loop: null, anchor: null, hold: null, again: null });
     const me = P;
     await Promise.race([Promise.all([Piano.load(), loadClicks()]), new Promise(res => setTimeout(res, 4000))]);
     if (P !== me) return false;
@@ -3149,7 +3151,7 @@ const Player = (() => {
     row(['T'], 'Tom de exibição'); row(['E'], 'Editar a música');
     hl.append(el('h4', null, 'Atalhos da execução'), g); if (help) hl.classList.add('on');
     // no editor, controles e seções ficam numa faixa acima do rodapé, e há um botão para parar
-    if (P.host) { const cl = btn('x', 'Parar', 'pstop', '', () => stop()); root.append(cl); P.host.append(root, rail); document.body.append(tip, hl, mm); }
+    if (P.host) { const cl = btn('x', 'Parar', 'pstop', '', () => stop()); root.append(cl); P.host.append(root); (P.railHost || P.host).append(rail); document.body.append(tip, hl, mm); }
     else document.body.append(rail, root, tip, hl, mm);
     // a cifra termina acima da faixa de seções (uma ou duas linhas): nada fica por baixo do dock
     const fit = () => {
@@ -3376,7 +3378,7 @@ const Player = (() => {
   function attach(o) {
     if (!P) return;
     rt().querySelectorAll('.pnow, .pnext, .ploop').forEach(x => x.classList.remove('pnow', 'pnext', 'ploop')); rt().querySelectorAll('.pd-pz').forEach(x => x.remove());
-    dockKill(); P.stale = false; Object.assign(P, { root: null, host: null, follow: null }, o); P.hm = P.hc = undefined;
+    dockKill(); P.stale = false; Object.assign(P, { root: null, host: null, railHost: null, follow: null }, o); P.hm = P.hc = undefined;
   }
   // edição ao vivo: o compasso que soa é localizado na cifra nova (pelo que há em comum antes e depois do trecho editado)
   // e o relógio se ajusta a ele; se esse compasso e o seguinte não mudaram, nem a nota que soa é refeita
@@ -4687,7 +4689,7 @@ const GD = {
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
               ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, sempre na mesma intensidade, destacando o compasso e o acorde que soam. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tom, o tamanho do texto, as barras alinhadas, as colunas, editar (a música continua no editor) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
               ['Vídeo no editor', 'Com um link do YouTube preenchido, o rodapé do editor mostra os controles do vídeo: tocar, voltar e avançar 10 segundos, posição e volume. Só o áudio toca, para você escrever enquanto ouve. Clicar nos controles não tira o cursor do rascunho. Com o vídeo aberto, a faixa acima do rodapé mostra as seções da cifra: a do cursor fica destacada, e um clique leva a pré-visualização até ela.'],
-              ['Tocar no editor', 'No alto do editor, “Tocar” toca a cifra que você está escrevendo. Uma faixa acima do rodapé mostra os controles e as seções: clique numa seção para ir até ela, ou num compasso da pré-visualização. Dá para editar enquanto toca: a mudança entra logo depois que você para de digitar, sem parar a música. Se houver uma pendência no rascunho, continua tocando a última versão válida. Se a música já estava tocando na tela dela, ela continua no editor e volta para a tela ao fechar. O play e o vídeo não tocam juntos: começar um fecha o outro.'],
+              ['Tocar no editor', 'No alto do editor, “Tocar” toca a cifra que você está escrevendo. Uma faixa acima do rodapé mostra os controles, e as seções ficam no rodapé, no lugar dos controles do vídeo: clique numa seção para ir até ela, ou num compasso da pré-visualização. Dá para editar enquanto toca: a mudança entra logo depois que você para de digitar, sem parar a música. Se houver uma pendência no rascunho, continua tocando a última versão válida. Se a música já estava tocando na tela dela, ela continua no editor e volta para a tela ao fechar. O play e o vídeo não tocam juntos: começar um fecha o outro.'],
               ['Teclado no editor', 'No editor, “Exibir teclado” mostra duas oitavas abaixo da pré-visualização. Escolha a escala, veja as notas e os graus e clique nas teclas para ouvir.'],
               ['Conta Google', 'Na versão publicada, você entra com o Google e as cifras ficam iguais em qualquer computador. Para sair, use o botão da conta no menu.']] },
     { id: 'rel', h: 'Telas relacionadas', rel: true }],
@@ -7639,21 +7641,22 @@ function openEditor(id, gotoLine, presetDraft) {
   }
   const cancel = el('button', 'btn sm ghost', 'Cancelar'); cancel.type = 'button'; cancel.addEventListener('click', () => d.request());
   const save = el('button', 'btn sm pri', s ? 'Salvar alterações' : 'Salvar no repertório'); save.type = 'button';
-  fL.append(st); fR.append(cancel, save); f.append(fL, vid.el, fR); d.m.append(f, mapF);
+  const rs = el('div', 'ed-rs');
+  fL.append(st); fR.append(cancel, save); f.append(fL, vid.el, rs, fR); d.m.append(f, mapF);
   // clicar nos controles não tira o cursor do rascunho: dá para pausar e seguir digitando
-  [plBox, vsBox, vid.el, plT].forEach(x => x.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
+  [plBox, vsBox, vid.el, rs, plT].forEach(x => x.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
   // execução no editor. Se a música já tocava na tela dela, continua aqui e volta para lá ao fechar
   let lastR = null, plTm = null, typedAt = 0, fromStage = Player.active() && !!id && Player.song() === id;
   const backStage = fromStage;
   const plOpts = () => { const n = Number(String(b.bpm || '').replace(',', '.')); return { r: lastR, bpm: n > 0 ? n : 80, meter: b.meter || '4/4', arr: null }; };
   function plState() {
     const on = Player.active(); if (!on && fromStage) { fromStage = false; document.body.classList.remove('playmode'); }
-    plBox.hidden = !on; d.m.classList.toggle('playing', on); modeSync();
+    plBox.hidden = !on; d.m.classList.toggle('playing', on); f.classList.toggle('pl', on); modeSync();
     plT.innerHTML = ic(on ? 'x' : 'play'); plT.append(document.createTextNode(on ? 'Parar' : 'Tocar')); plT.setAttribute('aria-pressed', String(on)); plT.disabled = !on && !lastR;
     if (on) Player.dockSync();
   }
   const plRoot = {
-    root: prev, host: plBox, onState: plState,
+    root: prev, host: plBox, railHost: rs, onState: plState,
     // a prévia acompanha a música, menos logo depois de digitar (aí ela acompanha o cursor)
     follow: m => { if (Date.now() - typedAt < 4000) return; const r = m.getBoundingClientRect(), q = prev.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.top + q.height * .8) prev.scrollTo({ top: prev.scrollTop + r.top - q.top - q.height * .3, behavior: reduceMotion() ? 'auto' : 'smooth' }); },
   };
