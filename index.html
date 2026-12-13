@@ -4588,7 +4588,7 @@ const GD = {
               ['Aplicar o mapa', 'Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'busca', h: 'Busca automática', p: 'Encontre o vídeo e a letra da música sem sair do editor, e abra a página do MultiTracks para conferir o tom e o BPM.',
       steps: [['Preencher e buscar', 'No editor, escreva o nome da música e, de preferência, o cantor. Depois clique em “Busca automática”. A pré-visualização dá lugar à busca, e os passos à esquerda mostram em que fase está cada uma.'],
-              ['MultiTracks', 'A busca do site abre em outra aba, com o nome e o cantor. O app não lê nada de lá: consulte o tom e o BPM e preencha os campos. Enquanto isso, as outras buscas continuam. “Abrir de novo” reabre a aba.'],
+              ['MultiTracks', 'A busca do site abre em outra aba, só com o nome da música. O app não lê nada de lá: consulte o tom e o BPM e preencha os campos. Enquanto isso, as outras buscas continuam. “Abrir de novo” reabre a aba.'],
               ['Vídeo', 'Veja a miniatura, o título, o canal e a duração. Clique na miniatura para assistir ali mesmo. “Usar este vídeo” aprova, “Buscar outro” traz o próximo resultado e “Pular” segue sem vídeo.'],
               ['Letra', 'Leia a letra encontrada e veja quantas estrofes ela tem. “Usar esta letra” aprova, “Buscar outra” traz outra versão e “Pular” segue sem letra.'],
               ['Confirmar', 'O resumo mostra o que foi escolhido, e “Trocar” volta a qualquer escolha. Ao confirmar, o link vai para o campo de vídeo e a letra abre no mapa, já nas seções. Para mexer na letra, clique em “Editar letra”.'],
@@ -4596,7 +4596,7 @@ const GD = {
       defs: [['Buscar de novo', 'O app passa pelos resultados um a um. No fim da lista, tenta mais uma vez só pelo nome da música. Se não houver nada novo, mantém o mesmo resultado ou volta ao primeiro, e avisa.'],
              ['Letra não encontrada', 'O LRCLIB é um banco gratuito e colaborativo, e não tem todas as músicas. Nesse caso, use “Colar a letra”. Confira sempre o texto, porque ele pode ter erros.'],
              ['Limite do YouTube', 'O YouTube permite cerca de 100 buscas por dia. Passar para o próximo resultado da lista não gasta outra busca. Se o limite acabar, “Abrir no YouTube” leva à busca do site: copie o link e cole no campo de vídeo.'],
-             ['O que sai do app', 'Só o nome da música e o cantor, enviados ao MultiTracks, ao YouTube e ao LRCLIB. As cifras não são enviadas.'],
+             ['O que sai do app', 'O nome da música, enviado ao MultiTracks, ao YouTube e ao LRCLIB, e o cantor, enviado só aos dois últimos. As cifras não são enviadas.'],
              ['Onde funciona', 'No endereço do GitHub Pages. No claude.ai, o acesso ao YouTube e ao LRCLIB é bloqueado, e só o MultiTracks abre.'],
              ['Direitos autorais', 'As letras são dos autores. Use-as para estudar e ensaiar.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
@@ -7449,11 +7449,11 @@ function openEditor(id, gotoLine, presetDraft) {
   // busca automática: abre o MultiTracks em outra aba (nada é lido do site) e procura aqui o vídeo e a letra
   const mtT = el('a', 'btn sm ghost mt-t'); mtT.target = '_blank'; mtT.rel = 'noopener noreferrer'; mtT.innerHTML = ic('search'); mtT.append(document.createTextNode('Busca automática'));
   const mtSync = () => {
-    const n = iName.value.trim(), q = [n, iSinger.value.trim()].filter(Boolean).join(' ');
-    if (n) { mtT.href = 'https://www.multitracks.com/search/?search=' + encodeURIComponent(q); mtT.removeAttribute('aria-disabled'); }
+    const n = iName.value.trim();
+    if (n) { mtT.href = 'https://www.multitracks.com/search/?search=' + encodeURIComponent(n); mtT.removeAttribute('aria-disabled'); }
     else { mtT.removeAttribute('href'); mtT.setAttribute('aria-disabled', 'true'); }
   };
-  mtSync(); [iName, iSinger].forEach(x => x.addEventListener('input', mtSync));
+  mtSync(); iName.addEventListener('input', mtSync);
   d.h.after(mtT);
   const mapV = el('div', 'mapv'); d.mb.append(mapV);
   const mapF = el('div', 'mf mapf');
