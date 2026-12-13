@@ -1555,7 +1555,7 @@ select.in[aria-expanded="true"]{border-color:var(--bdF)}
 .abx .ab-nt{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--infoT)}
 .abx .ab-nt.bad{margin-top:0;background:color-mix(in srgb,var(--dan) 13%,transparent);color:var(--dan)}
 .abx .ab-big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
-.abx .ab-log{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px;color:var(--fa)}.abx .ab-log li{display:flex;gap:10px;align-items:center}.abx .ab-log li.d{color:var(--mu)}.abx .ab-log li.c{color:var(--tx);font-weight:600}.abx .ab-log .ab-si{width:18px;height:18px;font-size:9px}
+.abx .ab-log{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px;color:var(--fa)}.abx .ab-log li{display:flex;gap:10px;align-items:center}.abx .ab-log li.ab-ok{color:var(--mu)}.abx .ab-log li.ab-now{color:var(--tx);font-weight:600}.abx .ab-log .ab-si{width:18px;height:18px;font-size:9px}
 .abx .ab-sum{display:grid;gap:12px}.abx .ab-sum>div{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:var(--panel2)}
 .abx .ab-sum img{flex:none;width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.abx .ab-sum .g{flex:1;min-width:0}.abx .ab-sum .ab-vt{margin:0;font-size:14.5px}.abx .ab-sum .ab-vt,.abx .ab-sum .ab-vc{text-align:left}
 @media(max-width:960px){.modal.edm.auto .mb{overflow:auto}.modal.edm.auto .ed-grid{flex:none;grid-template-rows:auto auto}.modal.edm.auto .fdraft{min-height:220px}.abx{height:auto;min-height:420px}.abx .ab-ly{flex:none;height:260px}.abx .ab-th{width:min(100%,460px)}}
@@ -7227,7 +7227,7 @@ function autoSearch(X) {
     }
     if (k === 'mt' || o.st === 'wait' || o.st === 'run') {
       const h = k === 'mt' ? 'Abrindo o MultiTracks' : k === 'yt' ? (o.again ? 'Procurando outro vídeo' : 'Procurando o vídeo') : (o.again ? 'Procurando outra letra' : 'Procurando a letra');
-      return head(h, q) + `<div class="ab-m"><div class="ab-big"><span data-ld></span><ul class="ab-log">${PH[k].map((t, i) => `<li class="${i < o.p ? 'd' : i === o.p ? 'c' : ''}">${si(i < o.p ? 'ok' : i === o.p ? 'run' : 'wait')}${t}</li>`).join('')}</ul></div></div><div class="ab-f">${B('close', 'Cancelar busca', '', 'ghost')}</div>`;
+      return head(h, q) + `<div class="ab-m"><div class="ab-big"><span data-ld></span><ul class="ab-log">${PH[k].map((t, i) => `<li class="${i < o.p ? 'ab-ok' : i === o.p ? 'ab-now' : ''}">${si(i < o.p ? 'ok' : i === o.p ? 'run' : 'wait')}${t}</li>`).join('')}</ul></div></div><div class="ab-f">${B('close', 'Cancelar busca', '', 'ghost')}</div>`;
     }
     const vid = k === 'yt', skip = B('skip-' + k, 'Pular', '', 'ghost');
     if (o.st === 'err') return head(vid ? (o.err === 'none' ? 'Nenhum vídeo encontrado' : 'O vídeo não veio') : o.err === 'none' ? 'Letra não encontrada' : 'A letra não veio', q)
