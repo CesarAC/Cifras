@@ -1357,6 +1357,12 @@ body.playmode #stage .chd{cursor:pointer}
 .mp-add:hover,.mp-addend:hover{color:var(--tx);border-color:var(--tx)}
 .mp-addend{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:28px;margin-top:14px;padding:0 12px 0 10px;border:1px dashed var(--bd2);border-radius:999px;background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .mp-none{color:var(--fa);font-style:italic;font-size:13.5px}
+/* trecho sem letra: uma linha só, com o excluir à direita */
+.mp-occ.nolyr{align-items:center;padding-top:3px;padding-bottom:3px}
+.mp-occ.nolyr .mp-lab{padding-top:0}
+.mp-occ.nolyr .mp-del{position:absolute;right:12px;top:50%;margin:-12px 0 0}
+.mp-occ.nolyr .mp-add{left:auto;right:136px;top:50%;margin-top:-12px}
+.mp-occ.nolyr .mp-txt{line-height:32px}
 .mp-dh .lnk[hidden]{display:none}.mp-dh .lnk+.lnk{margin-left:12px}
 .mp-join .i{width:13px;height:12px;fill:currentColor}
 .mp-occ:hover .mp-join,.mp-join:focus-visible{opacity:1;pointer-events:auto}
@@ -4724,7 +4730,7 @@ const GD = {
               ['Sugestão de revisão', 'Não impede salvar: indica algo que costuma ser engano, como uma seção com número ímpar de compassos. Aparece como uma bolinha azul ao lado do título.', 'info']] },
     { id: 'mapa', h: 'Mapear a música pela letra', p: 'Monte as seções a partir da letra e ganhe as deixas prontas. Fica no editor, ao lado de “Mostrar sintaxe”.',
       steps: [['Trazer a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Ou use a “Busca automática”, que traz a letra e abre o mapa já nas seções. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
-              ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'],
+              ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte. A música ganha também uma intro no começo e um final no fim, sem letra.'],
               ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura, mescle-o com o de baixo ou exclua um trecho que não deve entrar na música (“Excluir trecho”, ao lado do nome). “+ Seção”, no alto de cada trecho, acrescenta ali uma seção sem letra (intro, interlúdio, turnaround, instrumental, ministração, saída) ou uma já criada; “Remover repetições” deixa só o 1º trecho de cada seção. “Desfazer” volta a última mudança.'],
               ['Aplicar o mapa', '“Aplicar mapa” guarda o mapa sem mexer no rascunho. “Passar a ordem para o rascunho” aplica o mapa e escreve as seções no rascunho, na ordem da música (a que volta aparece com “...”); se o rascunho já tiver conteúdo, você escolhe entre reorganizar (o que já foi escrito em cada seção fica) ou substituir tudo. Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'busca', h: 'Busca automática', p: 'Encontre o vídeo e a letra da música sem sair do editor, e abra a página do MultiTracks para conferir o tom e o BPM.',
@@ -6744,12 +6750,20 @@ const Mapa = (() => {
     // deixa: primeira linha cantada, curta e sem repetir entre seções
     const seen = new Set();
     live.forEach(f => { f.cue = famCue(f.rep.content, seen); });
-    return {
+    return ensureEnds({
       header,
       stanzas: st.map(s => ({ i: s.i, lines: s.lines, cont: !!s.cont })),
       families: live.map((f, k) => ({ id: f.id, name: f.name, role: f.role, cue: f.cue, lines: f.rep.content.slice(), count: f.count, review: f.review || '', color: k, manualNum: false })),
       seq: occ.map(o => ({ fam: o.f.id, stanzas: o.stanzas.slice(), times: o.times })),
-    };
+    });
+  }
+  // toda música começa com intro e termina com final (sem letra), quando o mapa ainda não os tem
+  function ensureEnds(map) {
+    if (!map || !map.seq.length) return map;
+    const nm = o => { const f = o && famById(map, o.fam); return f ? baseOf(f.name).toLowerCase() : ''; };
+    if (nm(map.seq[0]) !== 'intro') addOcc(map, 0, 'intro');
+    if (!['final', 'saída'].includes(nm(map.seq[map.seq.length - 1]))) addOcc(map, map.seq.length, 'final');
+    return map;
   }
 
   /* nomes de seção: coletânea em português + os nomes que você já usou */
@@ -6977,7 +6991,7 @@ const Mapa = (() => {
       [['Repetição', ' — estrofes iguais formam uma seção. A repetida que traz o nome da música vira refrão.'], ['Posição', ' — o trecho que sempre antecede o refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'], ['Forma', ' — vocalises viram coro, texto falado vira ministração e o título repetido vira tag.'], ['Parênteses', ' — backing vocals ficam fora da comparação e da deixa.']]
         .forEach(([b, t]) => { const li = el('li'); li.append(el('b', null, b), document.createTextNode(t)); ul.append(li); });
       c.append(ul);
-      const c2 = el('div', 'mp-card'); c2.append(el('h4', null, 'Você decide'), el('p', null, 'O mapa é uma sugestão. Revise antes de aplicar: renomeie uma seção (vale para todas as repetições), divida um trecho com a tesoura entre duas linhas, mescle um trecho com o de baixo pelo botão no pé dele, exclua um trecho que não deve entrar (“Excluir trecho”, ao lado do nome), junte um trecho a outra seção escolhendo o nome dela, acrescente uma seção pelo “+ Seção” no alto de cada trecho (intro, interlúdio, instrumental… ou uma já criada) ou use “Remover repetições” para deixar só o 1º trecho de cada seção.'));
+      const c2 = el('div', 'mp-card'); c2.append(el('h4', null, 'Você decide'), el('p', null, 'O mapa é uma sugestão. A intro e o final já entram no mapa, sem letra. Revise antes de aplicar: renomeie uma seção (vale para todas as repetições), divida um trecho com a tesoura entre duas linhas, mescle um trecho com o de baixo pelo botão no pé dele, exclua um trecho que não deve entrar (“Excluir trecho”, ao lado do nome), junte um trecho a outra seção escolhendo o nome dela, acrescente uma seção pelo “+ Seção” no alto de cada trecho (intro, interlúdio, instrumental… ou uma já criada) ou use “Remover repetições” para deixar só o 1º trecho de cada seção.'));
       rail.append(c, c2);
       const go = () => {
         lyrics = ta.value; if (!lyrics.trim()) { ta.focus(); toast('Cole a letra da música para mapear.'); return; }
@@ -7075,7 +7089,7 @@ const Mapa = (() => {
             });
             txt.append(blk);
           });
-          if (!o.stanzas.length) txt.append(el('div', 'mp-none', 'Sem letra'));
+          if (!o.stanzas.length) { txt.append(el('div', 'mp-none', 'Sem letra')); r.classList.add('nolyr'); }
           r.append(lab, txt, addBtn(k, 'mp-add', 'Seção'));
           // mesclar com o trecho de baixo: botão na borda inferior do trecho
           if (k < work.seq.length - 1) {
