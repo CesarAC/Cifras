@@ -352,7 +352,8 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .fg .nf{display:block;width:auto;height:calc(17px*var(--z));fill:currentColor;shape-rendering:geometricPrecision}
 .fg i{display:block;opacity:.4}
 .c-line.hfg{margin-top:calc(24px*var(--z))}
-.seqc.ntg{font-size:.86em;padding:calc(2px*var(--z)) calc(6px*var(--z));cursor:default}
+.seqc.ntg .mk{padding-right:1px}
+.seqc.ntg{white-space:pre;font-size:.86em;padding:calc(2px*var(--z)) calc(6px*var(--z));cursor:default}
 .seqc{display:inline-flex;padding:calc(3px*var(--z)) calc(8px*var(--z));border-radius:calc(7px*var(--z));background:var(--chip);color:var(--mintT);font-weight:550}
 .m.pct{color:var(--fa);font-weight:500;min-width:calc(34px*var(--z));justify-content:center}
 .lrep{display:inline-flex;align-items:center;margin-left:8px;padding:1px 6px;border-radius:999px;background:var(--grad);color:var(--gradTx);font-size:12.5px;font-weight:650}
@@ -2477,7 +2478,9 @@ const Cifra = (() => {
     const slashes = n => Array(n).fill('/').join(' ');
     const ties = n => Array(n).fill('‿').join(' ');
     const rests = n => Array(n).fill('𝄽').join(' ');
-    const ntsStr = e => '[' + e.notes.map(n => conv(n.deg, n.acc) + octStr(n.oct)).join(' ') + ']';
+    // notas com ritmo: cada nota com a marca do lugar no tempo (">", "<", "<<") e um hífen a cada tempo que passa, como no rascunho
+    const ntsParts = e => e.notes.map((n, k) => ({ sep: k ? Math.floor(n.at + 1e-9) - Math.floor(e.notes[k - 1].at + 1e-9) : 0, mk: MK_AT[Math.round((n.at - Math.floor(n.at + 1e-9)) * 4) / 4] || '', txt: conv(n.deg, n.acc) + octStr(n.oct) }));
+    const ntsStr = e => '[' + ntsParts(e).map((p, k) => (k ? ' ' : '') + '- '.repeat(p.sep) + p.mk + p.txt).join('') + ']';
     const elStr = e => e.t === 'dots' ? (e.tie ? ties(e.n) : slashes(e.n)) : e.t === 'rest' ? rests(e.n) : e.t === 'nts' ? ntsStr(e) : chordStr(e);
     // posição de uma nota: "tempo 2", "2 i", "2 e", "2 a"
     const posStr = x => { const b = Math.floor(x + 1e-9), f = Math.round((x - b) * 4) / 4; return f ? `${b} ${{ 0.25: 'e', 0.5: '&', 0.75: 'a' }[f]}` : `tempo ${b}`; };
@@ -2537,7 +2540,7 @@ const Cifra = (() => {
       const items = allRest(m) ? [{ t: 'rest', whole: true, text: '𝄻', at: 0 }] : m.els.map((e, i) => {
         if (e.t === 'nts') {
           const b0 = nb.get(e) - 1;
-          return { t: 'nts', text: ntsStr(e), tip: ntsTip(e, b0 + 1, m), at: b0, notes: e.notes.map((n, k) => ({ n: conv(n.deg, n.acc), o: (n.oct.match(/'/g) || []).length - (n.oct.match(/,/g) || []).length, at: b0 + n.at, d: ((k + 1 < e.notes.length ? e.notes[k + 1].at : e.n) - n.at) })) };
+          return { t: 'nts', text: ntsStr(e), parts: ntsParts(e), tip: ntsTip(e, b0 + 1, m), at: b0, notes: e.notes.map((n, k) => ({ n: conv(n.deg, n.acc), o: (n.oct.match(/'/g) || []).length - (n.oct.match(/,/g) || []).length, at: b0 + n.at, d: ((k + 1 < e.notes.length ? e.notes[k + 1].at : e.n) - n.at) })) };
         }
         if (e.t === 'dots') return e.tie ? { t: 'dots', tie: e.n, first: i === 0, text: ties(e.n) } : { t: 'dots', text: slashes(e.n) };
         if (e.t === 'rest') return { t: 'rest', text: rests(e.n), at: restAt.get(e) - 1 };
@@ -4813,8 +4816,8 @@ const GD = {
       ['1 5^', 'Acento', '“^” depois do acorde: ataque marcado e curto, a banda inteira junto. Na cifra aparece o ^ sobre o acorde.', inC('1 5^')],
       ['1!', 'Fermata', '“!” logo depois do acorde: segura além do tempo, até o regente soltar. Na cifra aparece o 𝄐 sobre o acorde.', inC('1!')],
       ['1 %', 'Repetir o compasso', '“%” repete o compasso anterior inteiro.', inC('1 %')],
-      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2. As notas também podem abrir o compasso: “[7>1<2<<5]” toca 7 no 1, 1 no “1 e”, 2 no “1 &” e 5 no “1 a”. Sem nenhum “>” ou “<”, um compasso só de colchetes é uma sequência de notas, sem ritmo.", inC('1-[>3<<5]-..')],
-      ["[5,-1-3-1']", 'Sequência de notas', "Notas avulsas, sem ritmo. “'” sobe e “,” desce uma oitava; na cifra aparecem como ↑ e ↓ (só indicam acima ou abaixo, não a oitava exata).", inC("[5,-1-3-1']")]] },
+      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2. As notas também podem abrir o compasso: “[7>1<2<<5]” toca 7 no 1, 1 no “1 e”, 2 no “1 &” e 5 no “1 a”. Na cifra, as notas aparecem entre colchetes com as mesmas marcas e um hífen a cada tempo. Os colchetes têm ritmo quando dividem o compasso com outro elemento (acorde, ponto, pausa ou outros colchetes, ligados por hífen) ou quando têm “>”, “<” ou “<<”: “[1'<<7']-[<5]-[6<<3]-[<5]”.", inC('1-[>3<<5]-..')],
+      ["[5,-1-3-1']", 'Sequência de notas', "Notas avulsas, sem ritmo: o compasso inteiro é um só par de colchetes, com as notas separadas só por hífen e sem “>”, “<” ou “<<”. Na cifra aparecem sem colchetes. Para dar a cada nota um tempo, separe-as em colchetes: “[1]-[2]-[3]-[4]”. “'” sobe e “,” desce uma oitava; na cifra aparecem como ↑ e ↓ (só indicam acima ou abaixo, não a oitava exata).", inC("[5,-1-3-1']")]] },
     { id: 'formula', h: 'Mudar a fórmula de compasso', p: 'Fórmulas aceitas: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8. Como na partitura, a fórmula só muda no início de um compasso.', items: [
       ['1 ~2/4~4-5', 'Mudar a partir de um compasso', '“~2/4~” colado no começo do compasso. Vale até a próxima mudança; antes dele entra uma barra dupla e o rótulo da fórmula.', inC('1 ~2/4~4-5')],
       ['4-~2/4~5', 'No meio do compasso', 'Não existe na partitura, então vira pendência. Leve o “~2/4~” para o começo do compasso seguinte.', '—']] },
@@ -5164,7 +5167,7 @@ function renderAtalhos() {
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto (sem vídeo aberto, toca a cifra)'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos no vídeo']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
-    g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['K', 'Fora do rascunho: tocar ou pausar o vídeo do rodapé, se aberto, ou a cifra'], ['Shift+J / Shift+L', 'Fora do rascunho: voltar ou avançar 10 segundos'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
+    g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['K', 'Fora do rascunho: tocar ou pausar o vídeo do rodapé, se aberto, ou a cifra'], ['Shift+J / Shift+L', 'Fora do rascunho: voltar ou avançar 10 segundos'], ['Alt+K', 'Com o vídeo aberto no rodapé, mesmo digitando: tocar ou pausar o vídeo'], ['Alt+J / Alt+L', 'Com o vídeo aberto no rodapé, mesmo digitando: voltar ou avançar 10 segundos'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
     g('Mapa da música', 'No nome de um trecho, ao revisar o mapa', [['↑ / ↓', 'Abrir a lista de seções e percorrê-la'], ['Enter', 'Escolher a seção destacada'], ['Esc', 'Fechar a lista sem trocar']]),
     g('Calendário', 'No campo Data do repertório', [['← / →', 'Dia anterior ou seguinte'], ['↑ / ↓', 'Semana anterior ou seguinte'], ['PgUp / PgDn', 'Mês anterior ou seguinte'], ['Enter', 'Escolher a data'], ['Esc', 'Fechar o calendário']]));
   w.append(pg);
@@ -6317,7 +6320,12 @@ function renderChart(w, r, al) {
           if (it.t === 'dots') { m.append(el('span', 'd', it.text)); continue; }
           if (it.t === 'rest') { const z = el('span', 'rs' + (it.whole ? ' whole' : ''), it.text); z.title = it.whole ? 'Pausa: silêncio no compasso inteiro' : 'Pausa: silêncio no tempo'; m.append(z); continue; }
           if (it.t === 'nc') { const n = el('span', 'nc', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; const f = fgEl(it); if (f) { n.classList.add('hf'); n.append(f); } m.append(n); continue; }
-          if (it.t === 'nts') { const n = el('span', 'seqc ntg', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; m.append(n); continue; }
+          if (it.t === 'nts') {
+            const n = el('span', 'seqc ntg'); n.dataset.tip = it.tip; n.tabIndex = 0; n.setAttribute('aria-label', it.text);
+            if (it.parts) { n.append('['); it.parts.forEach((p, k) => { n.append((k ? ' ' : '') + '- '.repeat(p.sep)); if (p.mk) n.append(el('span', 'mk', p.mk)); n.append(p.txt); }); n.append(']'); }
+            else n.textContent = it.text;
+            m.append(n); continue;
+          }
           const b = el('button', 'chd' + (it.ferm ? ' ferm' : '') + (it.dia ? ' dia' : '') + (it.hit ? ' hit' : '')); b.type = 'button'; b.dataset.tip = it.tip;
           if (it.mk) b.append(el('span', 'mk', it.mk));
           if (it.ped && it.bass && it.label.endsWith('/' + it.bass)) {
@@ -7941,6 +7949,13 @@ function openEditor(id, gotoLine, presetDraft) {
   ta.addEventListener('input', () => { typedAt = Date.now(); });
   // K: toca ou pausa o vídeo do rodapé (se estiver aberto) ou a cifra; Shift+J / Shift+L: 10 segundos para trás ou para a frente
   const edKey = e => {
+    // Alt+K / Alt+J / Alt+L: só com o vídeo aberto no rodapé, e valem até digitando no rascunho (tecla física: no Mac, Option+letra vira símbolo)
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && ['KeyK', 'KeyJ', 'KeyL'].includes(e.code)) {
+      if (!d.m.isConnected || d.m.classList.contains('mapping') || vid.el.hidden || document.querySelectorAll('.scrim').length > 1) return;
+      e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+      const x = e.code === 'KeyK' ? vid.btn.play : e.code === 'KeyJ' ? vid.btn.back : vid.btn.fwd; if (x && !x.disabled) x.click();
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !d.m.isConnected || d.m.classList.contains('mapping')) return;
     const k = e.key.toLowerCase(); if (!(k === 'k' && !e.shiftKey) && !(e.shiftKey && (k === 'j' || k === 'l'))) return;
     const tg = e.target; if (tg && tg.closest && tg.closest('input:not([type="range"]),textarea,select,[contenteditable="true"]')) return;
