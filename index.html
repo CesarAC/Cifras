@@ -5731,7 +5731,7 @@ function renderStage() {
   if (hasSub) {
     const SUB = ['count', 'figs', 'signs'], SUBN = { count: 'contagem (1 e & a)', figs: 'figuras', signs: 'sinais (> < <<)' };
     const nx = SUB[(SUB.indexOf(state.sub) + 1) % 3];
-    fgb = iconBtn('figs', `Escrita da subdivisão: ${SUBN[state.sub]} · clique para ${SUBN[nx]}`, 'sm keeptip'); fgb.dataset.act = 'figs'; kbHint(fgb, 'S');
+    fgb = iconBtn('figs', `Escrita da subdivisão em ${{ count: 'contagem', figs: 'figuras', signs: 'sinais' }[nx]}`, 'sm keeptip'); fgb.dataset.act = 'figs'; kbHint(fgb, 'S');
     if (state.sub !== 'count') fgb.classList.add('on'); if (state.view === 'text') fgb.disabled = true;
     fgb.addEventListener('click', () => { state.sub = nx; lsSet('cifras_sub_v1', nx); relayout('[data-act="figs"]'); toast(`Escrita da subdivisão: ${SUBN[nx]}.`); });
   }
