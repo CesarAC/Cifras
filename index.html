@@ -1357,6 +1357,17 @@ body.playmode #stage .chd{cursor:pointer}
 .mp-add .i,.mp-addend .i{width:11px;height:11px;fill:currentColor}
 .mp-occ:hover .mp-add,.mp-add:focus-visible{opacity:1;pointer-events:auto}
 .mp-add:hover,.mp-addend:hover{color:var(--tx);border-color:var(--tx)}
+.mp-pick{width:340px;max-width:calc(100vw - 16px);padding:12px 12px 14px;gap:0}
+.mp-pick .mpp-t{padding:2px 4px 0;font-size:14px;font-weight:650;color:var(--tx)}
+.mp-pick .mpp-s{padding:2px 4px 6px;font-size:12px;color:var(--mu)}
+.mp-pick .mh{padding:10px 4px 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.mp-pick .mpp-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mnu.mp-pick .mpp-g button{height:34px;gap:8px;padding:0 10px;border:1px solid color-mix(in srgb,var(--tx) 18%,transparent);border-radius:999px;font-size:13px;font-weight:500;min-width:0}
+.mnu.mp-pick .mpp-g button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnu.mp-pick .mpp-g button.nl{border-style:dashed;border-color:color-mix(in srgb,var(--tx) 30%,transparent);color:var(--mu)}
+.mnu.mp-pick .mpp-g button:hover,.mnu.mp-pick .mpp-g button:focus-visible{border-color:var(--tx);color:var(--tx);background:var(--hover)}
+.mp-pick .mpp-d{flex:none;width:9px;height:9px;border-radius:50%;background:var(--fc)}
+.mp-pick .mpp-g button .i{flex:none;width:11px;height:11px;fill:currentColor}
 .mp-addend{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:28px;margin-top:14px;padding:0 12px 0 10px;border:1px dashed var(--bd2);border-radius:999px;background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .mp-none{color:var(--fa);font-style:italic;font-size:13.5px}
 /* trecho sem letra: uma linha só, com o excluir à direita */
@@ -7046,11 +7057,26 @@ const Mapa = (() => {
       };
       const NOLYR = ['intro', 'interlúdio', 'turnaround', 'instrumental', 'ministração', 'saída'];
       const add = (k, nm) => { const f = edit(() => addOcc(work, k, nm)); if (!f) return; draw(); drawRail(); select(f.id, k, true); toast(`Seção “${f.name}” adicionada.`); };
+      // painel de escolha: seções desta música (com a cor delas no mapa) e seções sem letra, cada grupo em ordem alfabética
+      const abc = (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
       const addMenu = (btnEl, k) => {
-        const mine = work.families.map(f => f.name), has = n => mine.some(x => baseOf(x).toLowerCase() === n.toLowerCase());
-        const items = ['Sem letra', ...NOLYR.filter(n => !has(n)).map(n => ['note', n, () => add(k, n)])];
-        if (mine.length) items.push(null, 'Desta música', ...mine.map(n => ['music', n, () => add(k, n)]));
-        const r = btnEl.getBoundingClientRect(); openMenu(btnEl, items, { x: r.left, y: r.bottom + 4 });
+        if (mnuEl) closeMenu(false);
+        closePop(); hideTip();
+        const fams = work.families.slice().sort((a, b) => abc(a.name, b.name)), has = n => fams.some(f => baseOf(f.name).toLowerCase() === n.toLowerCase());
+        const nolyr = NOLYR.filter(n => !has(n)).sort(abc);
+        const m = el('div', 'mnu ctx mp-pick'); m.setAttribute('role', 'menu'); m._ret = btnEl;
+        const nx = work.seq[k] && famById(work, work.seq[k].fam);
+        m.append(el('div', 'mpp-t', 'Adicionar seção'), el('div', 'mpp-s', nx ? `Entra antes de “${nx.name}”` : 'Entra no fim da música'));
+        const chip = (nm, cls, pre) => { const b = el('button', cls); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.title = nm; if (pre) b.append(pre); b.append(el('span', null, nm)); b.addEventListener('click', () => { closeMenu(true); add(k, nm); }); return b; };
+        const group = (h, list) => { if (!list.length) return; m.append(el('div', 'mh', h)); const g = el('div', 'mpp-g'); list.forEach(x => g.append(x)); m.append(g); };
+        group('Desta música', fams.map(f => { const d = el('i', 'mpp-d'); d.style.setProperty('--fc', famColor(f)); return chip(f.name, null, d); }));
+        group('Sem letra', nolyr.map(n => { const s = document.createElement('span'); s.innerHTML = ic('plus'); return chip(n, 'nl', s.firstChild); }));
+        document.body.append(m); mnuEl = m;
+        const r = btnEl.getBoundingClientRect(), mr = m.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(innerWidth - mr.width - 8, r.left)) + 'px';
+        m.style.top = (r.bottom + 4 + mr.height > innerHeight - 8 ? Math.max(8, r.top - 4 - mr.height) : r.bottom + 4) + 'px';
+        document.addEventListener('mousedown', mnuOutside, true);
+        const f0 = m.querySelector('button'); f0 && f0.focus();
       };
       const addBtn = (k, cls, label) => {
         const a = el('button', cls); a.type = 'button'; a.innerHTML = ic('plus'); a.append(el('span', null, label));
