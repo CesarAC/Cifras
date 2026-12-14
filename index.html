@@ -3655,6 +3655,9 @@ function playChord(b, btn) {
   clearTimeout(auTimer); auTimer = setTimeout(() => document.querySelectorAll('.au.playing').forEach(x => x.classList.remove('playing')), Piano.DUR * 1000);
   Piano.play(notes, true);
 }
+// na cifra, o lugar no tempo aparece como na contagem: ">" vira e, "<" vira & e "<<" vira a
+const MK_SHOW = { '>': 'e', '<': '&', '<<': 'a' };
+const mkTxt = mk => state.sub === 'signs' ? mk : (MK_SHOW[mk] || mk);
 const iconBtn = (key, label, cls, tipCls) => { const b = el('button', 'ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = ic(key); const t = el('span', 'ntip' + (tipCls ? ' ' + tipCls : ''), label); b.append(t); return b; };
 const lsGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -3678,7 +3681,7 @@ solo
 
 verso ...`;
 const LS_SONGS = 'cifras_songs_v1', LS_SELMAP = 'cifras_selmap_v1', LS_SEL = 'cifras_sel_v1', LS_Z = 'cifras_zoom_v1', LS_VIEW = 'cifras_view_v1', LS_COLS = 'cifras_cols_v1', LS_SIMP = 'cifras_simp_v1', LS_TR = 'cifras_tr_v1';
-const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || 1, view: 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, align: lsGet('cifras_align_v1') === true, figs: lsGet('cifras_figs_v1') === true, simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
+const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || 1, view: 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, align: lsGet('cifras_align_v1') === true, sub: ['count', 'figs', 'signs'].includes(lsGet('cifras_sub_v1')) ? lsGet('cifras_sub_v1') : lsGet('cifras_figs_v1') === true ? 'figs' : 'count', simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
 const trOf = id => ((state.tr && state.tr[id]) || 0) % 12;
 const viewKey = (s, id) => { const k = Cifra.parseKey(s.key); const n = id ? trOf(id) : 0; return k && n ? Cifra.shiftKey(k, n) : k; };
 const metaStr = (s, id) => { const k = viewKey(s, id); const t = Cifra.tempoStr(s.meter, s.bpm); return `(${k ? k.name : (s.key || '?')} · ${s.meter || '?'}${t ? ` · ${t}` : ''})`; };
@@ -4772,9 +4775,9 @@ const GD = {
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
               ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
               ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
-              ['Barra da música', 'Os botões seguem a ordem do uso: primeiro tocar, rolagem automática e vídeo; depois preparar a música (tom e, num repertório, arranjo); depois a leitura (tamanho do texto, barras alinhadas, subdivisões em figuras e colunas); por fim editar e o menu ⋯, que guarda o que se usa menos: anotar, mostrar ou ocultar anotações, simplificar a grafia, copiar, baixar e repertórios da música. À direita, o modo palco.'],
+              ['Barra da música', 'Os botões seguem a ordem do uso: primeiro tocar, rolagem automática e vídeo; depois preparar a música (tom e, num repertório, arranjo); depois a leitura (tamanho do texto, barras alinhadas, escrita da subdivisão e colunas); por fim editar e o menu ⋯, que guarda o que se usa menos: anotar, mostrar ou ocultar anotações, simplificar a grafia, copiar, baixar e repertórios da música. À direita, o modo palco.'],
               ['Barras alinhadas', 'O botão de barras (tecla B) arruma a cifra numa grade: todas as barras de compasso ficam uma embaixo da outra, com até 4 compassos por linha. Cada coluna tem a largura do maior compasso que cai nela; se a tela não comporta 4, cabem 3, 2 ou 1. Linhas com mais compassos continuam na linha de baixo. A escolha fica guardada e vale para todas as músicas. Com as barras alinhadas, as colunas vão até 2 (sem elas, até 3). Os acordes se distribuem no espaço de cada compasso. Em colunas, se uma seção for mais alta que a tela, a cifra rola na vertical e nunca fica embaixo do navegador de músicas do repertório.'],
-              ['Subdivisões em figuras', 'Só aparece quando a música tem subdivisão (acordes com “>”, “<” ou “<<”). “Mostrar subdivisões em figuras” (tecla S) põe, sobre cada acorde de um tempo subdividido, a figura de quanto ele dura dentro do tempo: semicolcheia, colcheia ou colcheia pontuada. Se o tempo começa com o acorde anterior ainda soando, a figura dele aparece apagada antes. Os outros tempos ficam como estão. “Mostrar subdivisões com sinais” volta ao “<”. A escolha fica guardada e vale para todas as músicas.'],
+              ['Escrita da subdivisão', 'Só aparece quando a música tem subdivisão (acordes ou notas com “>”, “<” ou “<<”). O botão (tecla S) troca a forma de escrever onde cada acorde cai dentro do tempo, na ordem: contagem, figuras e sinais. Contagem é a contagem tradicional “1 e & a”: o acorde mostra “e”, “&” ou “a” antes do nome. Figuras põe, sobre cada acorde de um tempo subdividido, a figura de quanto ele dura dentro do tempo: semicolcheia, colcheia ou colcheia pontuada; se o tempo começa com o acorde anterior ainda soando, a figura dele aparece apagada antes. Sinais mostra “>”, “<” e “<<”, como no rascunho. Só a escrita muda, nunca o ritmo. A escolha fica guardada e vale para todas as músicas.'],
               ['Menu do botão direito', 'Clique com o botão direito no que quer mudar. Num acorde: ouvir, ver as notas, tocar a partir dali, alterar o compasso (com a conferência na hora, antes de salvar) e anotar. No nome da seção: tocar dali, renomear (anotações, arranjos e deixas acompanham o nome novo), anotar e abrir no editor. Num espaço vazio da cifra: os comandos da barra. Nas listas de repertórios, de músicas do repertório e de cifras: abrir, editar, mudar a ordem, repertórios e excluir. Alterar e renomear podem ser desfeitos no aviso que aparece. Shift + botão direito mostra o menu do navegador.'],
               ['Repertório e próxima música', 'Dentro de um repertório, o navegador do canto de baixo mostra o nome do repertório, a posição da música (por exemplo, 2 de 5) e qual é a próxima. As setas, ou ← e →, trocam de música.'],
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
@@ -4805,7 +4808,7 @@ const GD = {
       ['6m-1', 'Dois acordes no compasso', 'Sem pontos, dividem o compasso ao meio: no 4/4 caem nos tempos 1 e 3; no 6/8, nas colcheias 1 e 4.', inC('6m-1')],
       ['6m-..-1', 'Segurar o acorde', 'Cada ponto segura o acorde por mais um tempo (no /8, por mais uma colcheia) e aparece como “/”. Aqui: Am nos tempos 1, 2 e 3; C no 4.', inC('6m-..-1')],
       ['(1-4-5-1)', 'Sequência rápida', 'Entre parênteses, um compasso inteiro com um acorde em cada tempo. Na cifra, os parênteses aparecem em negrito para destacar a passagem rápida.', inC('(1-4-5-1)')],
-      ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 &”. Conte cada tempo como “1 e & a”: “>” entra no e, “<” no &, “<<” no a. Na cifra, cada um aparece com o próprio sinal (“>”, “<” ou “<<”), e a posição exata fica na dica ao passar o mouse. Com “Mostrar subdivisões em figuras”, na barra da cifra, os tempos subdivididos mostram as figuras (semicolcheia, colcheia, colcheia pontuada) sobre os acordes.', inC('1-<4-..')],
+      ['1-<4-..', 'Contratempo', '“<” antes do acorde: ele entra no contratempo do tempo em que está escrito. Aqui: C no 1, F no “2 &”. Conte cada tempo como “1 e & a”: “>” entra no e, “<” no &, “<<” no a. Na cifra, cada um aparece com o lugar no tempo como na contagem (“e”, “&” ou “a”), e a posição exata fica na dica ao passar o mouse. Com “Mostrar subdivisões em figuras”, na barra da cifra, os tempos subdivididos mostram as figuras (semicolcheia, colcheia, colcheia pontuada) sobre os acordes.', inC('1-<4-..')],
       ['6m<1-..', 'Dois acordes no mesmo tempo', 'Colado ao acorde anterior (sem hífen), o acorde com “>” (no e), “<” (no &) ou “<<” (no a) entra depois dele, no mesmo tempo. Aqui: Am no 1, C no “1 &”.', inC('6m<1-..')],
       ['1-..-<5 4', 'Antes da barra', 'Para o acorde chegar antes da virada do compasso, escreva-o no último tempo com “<”. Aqui: G entra no “4 &”, antes da barra. Para ele continuar soando no compasso seguinte, use a ligadura.', inC('1-..-<5 4')],
       ['1-..5 ~~~~', 'Ligadura', 'Cada “~” é um tempo em que o acorde anterior continua soando, sem novo ataque. Na cifra aparece a ligadura, que atravessa a barra de compasso como na partitura; quantos “~”, quantos tempos ela cobre. Aqui: G entra no tempo 4 e soa o compasso seguinte inteiro. Um compasso só com pontos ou com “/” não vale: use a ligadura.', inC('1-..5 ~~~~')],
@@ -4816,7 +4819,7 @@ const GD = {
       ['1 5^', 'Acento', '“^” depois do acorde: ataque marcado e curto, a banda inteira junto. Na cifra aparece o ^ sobre o acorde.', inC('1 5^')],
       ['1!', 'Fermata', '“!” logo depois do acorde: segura além do tempo, até o regente soltar. Na cifra aparece o 𝄐 sobre o acorde.', inC('1!')],
       ['1 %', 'Repetir o compasso', '“%” repete o compasso anterior inteiro.', inC('1 %')],
-      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2. As notas também podem abrir o compasso: “[7>1<2<<5]” toca 7 no 1, 1 no “1 e”, 2 no “1 &” e 5 no “1 a”. Na cifra, as notas aparecem entre colchetes com as mesmas marcas e um hífen a cada tempo. Os colchetes têm ritmo quando dividem o compasso com outro elemento (acorde, ponto, pausa ou outros colchetes, ligados por hífen) ou quando têm “>”, “<” ou “<<”: “[1'<<7']-[<5]-[6<<3]-[<5]”.", inC('1-[>3<<5]-..')],
+      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2. As notas também podem abrir o compasso: “[7>1<2<<5]” toca 7 no 1, 1 no “1 e”, 2 no “1 &” e 5 no “1 a”. Na cifra, as notas aparecem entre colchetes, com o lugar no tempo escrito como na contagem (e, & e a) e um hífen a cada tempo. Os colchetes têm ritmo quando dividem o compasso com outro elemento (acorde, ponto, pausa ou outros colchetes, ligados por hífen) ou quando têm “>”, “<” ou “<<”: “[1'<<7']-[<5]-[6<<3]-[<5]”.", inC('1-[>3<<5]-..')],
       ["[5,-1-3-1']", 'Sequência de notas', "Notas avulsas, sem ritmo: o compasso inteiro é um só par de colchetes, com as notas separadas só por hífen e sem “>”, “<” ou “<<”. Na cifra aparecem sem colchetes. Para dar a cada nota um tempo, separe-as em colchetes: “[1]-[2]-[3]-[4]”. “'” sobe e “,” desce uma oitava; na cifra aparecem como ↑ e ↓ (só indicam acima ou abaixo, não a oitava exata).", inC("[5,-1-3-1']")]] },
     { id: 'formula', h: 'Mudar a fórmula de compasso', p: 'Fórmulas aceitas: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8. Como na partitura, a fórmula só muda no início de um compasso.', items: [
       ['1 ~2/4~4-5', 'Mudar a partir de um compasso', '“~2/4~” colado no começo do compasso. Vale até a próxima mudança; antes dele entra uma barra dupla e o rótulo da fórmula.', inC('1 ~2/4~4-5')],
@@ -4930,9 +4933,9 @@ function guiaPages() {
                ['Atalhos', '? mostra os atalhos do modo de tocar.']]),
              df('cifra', 'Na cifra e na barra de cima', null, [
                ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
-               ['Barra de cima', 'Continuam o tom, o tamanho do texto, as barras alinhadas, as subdivisões em figuras, as colunas, editar (a música continua no editor) e parar.']])] },
+               ['Barra de cima', 'Continuam o tom, o tamanho do texto, as barras alinhadas, a escrita da subdivisão, as colunas, editar (a música continua no editor) e parar.']])] },
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
-      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Barras alinhadas', 'Subdivisões em figuras', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Barras alinhadas', 'Escrita da subdivisão', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
       secs: [df('acorde', 'Ouvir o acorde', null, [
                ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
@@ -5159,7 +5162,7 @@ function renderAtalhos() {
   grid.append(
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
-    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['B', 'Alinhar as barras de compasso (até 4 compassos por linha), ou voltar'], ['S', 'Mostrar as subdivisões em figuras ou com sinais (quando a música tem subdivisão)'], ['C', 'Dividir em 2 ou 3 colunas (até 2 com as barras alinhadas), ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
+    g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['B', 'Alinhar as barras de compasso (até 4 compassos por linha), ou voltar'], ['S', 'Escrita da subdivisão: contagem (1 e & a), figuras ou sinais (quando a música tem subdivisão)'], ['C', 'Dividir em 2 ou 3 colunas (até 2 com as barras alinhadas), ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
     g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['K', 'Pausar ou continuar'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
     g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
@@ -5722,13 +5725,15 @@ function renderStage() {
   const alb = iconBtn('align', state.align ? 'Voltar às linhas como escritas' : 'Alinhar as barras', 'sm keeptip'); alb.dataset.act = 'align'; kbHint(alb, 'B');
   alb.setAttribute('aria-pressed', String(state.align)); if (state.align) alb.classList.add('on'); if (state.view === 'text') alb.disabled = true;
   alb.addEventListener('click', () => { state.align = !state.align; lsSet('cifras_align_v1', state.align); relayout('[data-act="align"]'); toast(state.align ? 'Barras alinhadas: até 4 compassos por linha.' : 'Linhas como escritas na cifra.'); });
-  // subdivisões em figuras (♬ sobre o acorde) ou com sinais (<): só aparece quando a música tem subdivisão
-  const hasSub = r.ok && r.lines.some(L => L.k === 'grid' && L.cells.some(c => (c.items || []).some(x => (x.t === 'ch' || x.t === 'nc') && Math.abs(x.at - Math.round(x.at)) > 1e-6)));
+  // escrita da subdivisão: contagem (1 e & a), figuras (♬ sobre o acorde) ou sinais (> < <<). Só aparece quando a música tem subdivisão
+  const hasSub = r.ok && r.lines.some(L => L.k === 'grid' && L.cells.some(c => (c.items || []).some(x => ((x.t === 'ch' || x.t === 'nc') && Math.abs(x.at - Math.round(x.at)) > 1e-6) || (x.t === 'nts' && x.parts && x.parts.some(p => p.mk)))));
   let fgb = null;
   if (hasSub) {
-    fgb = iconBtn('figs', state.figs ? 'Mostrar subdivisões com sinais' : 'Mostrar subdivisões em figuras', 'sm keeptip'); fgb.dataset.act = 'figs'; kbHint(fgb, 'S');
-    fgb.setAttribute('aria-pressed', String(state.figs)); if (state.figs) fgb.classList.add('on'); if (state.view === 'text') fgb.disabled = true;
-    fgb.addEventListener('click', () => { state.figs = !state.figs; lsSet('cifras_figs_v1', state.figs); relayout('[data-act="figs"]'); toast(state.figs ? 'Subdivisões em figuras.' : 'Subdivisões com sinais.'); });
+    const SUB = ['count', 'figs', 'signs'], SUBN = { count: 'contagem (1 e & a)', figs: 'figuras', signs: 'sinais (> < <<)' };
+    const nx = SUB[(SUB.indexOf(state.sub) + 1) % 3];
+    fgb = iconBtn('figs', `Escrita da subdivisão: ${SUBN[state.sub]} · clique para ${SUBN[nx]}`, 'sm keeptip'); fgb.dataset.act = 'figs'; kbHint(fgb, 'S');
+    if (state.sub !== 'count') fgb.classList.add('on'); if (state.view === 'text') fgb.disabled = true;
+    fgb.addEventListener('click', () => { state.sub = nx; lsSet('cifras_sub_v1', nx); relayout('[data-act="figs"]'); toast(`Escrita da subdivisão: ${SUBN[nx]}.`); });
   }
   zOut.disabled = state.zoom <= 0.8; zIn.disabled = state.zoom >= 2.2;
   zOut.addEventListener('click', () => setZoom(-0.1)); zIn.addEventListener('click', () => setZoom(0.1));
@@ -6262,7 +6267,7 @@ function figsOf(c) {
   return out;
 }
 function renderChart(w, r, al) {
-  w.classList.toggle('figs', !!state.figs);
+  w.classList.toggle('figs', state.sub === 'figs');
   let sec = null, pendingTom = null, pendingTomLn = 0;
   // data-bl: linha do rascunho que gerou o elemento (o editor faz piscar o que está sendo editado)
   const bl = (x, n) => { if (n) x.dataset.bl = n; return x; };
@@ -6304,7 +6309,7 @@ function renderChart(w, r, al) {
     if (al) { const ld = el('span', 'alead'); if (L.bStart) ld.append(bl(bar('start'), L.openLn)); line.append(ld); }
     else if (L.bStart) line.append(bl(bar('start'), L.openLn));
     L.cells.forEach((c, i) => {
-      const fg = state.figs ? figsOf(c) : null;
+      const fg = state.sub === 'figs' ? figsOf(c) : null;
       const fgEl = it => { const x = fg && fg.get(it); if (!x || !x.f) return null; line.classList.add('hfg'); const s = el('span', 'fg'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = (x.gap ? '<i>' + figSvg(x.gap) + '</i>' : '') + figSvg(x.f); return s; };
       const m = el('span', 'm' + (c.kind === 'pct' ? ' pct' : '')); m.dataset.pid = li + '.' + i; if (L.oi != null) m.dataset.opid = L.oi + '.' + i;
       if (c.sig) { const sg = el('span', 'msig', c.sig); sg.title = 'Mudança de compasso para ' + c.sig; m.append(sg); }
@@ -6322,12 +6327,12 @@ function renderChart(w, r, al) {
           if (it.t === 'nc') { const n = el('span', 'nc', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; const f = fgEl(it); if (f) { n.classList.add('hf'); n.append(f); } m.append(n); continue; }
           if (it.t === 'nts') {
             const n = el('span', 'seqc ntg'); n.dataset.tip = it.tip; n.tabIndex = 0; n.setAttribute('aria-label', it.text);
-            if (it.parts) { n.append('['); it.parts.forEach((p, k) => { n.append((k ? ' ' : '') + '- '.repeat(p.sep)); if (p.mk) n.append(el('span', 'mk', p.mk)); n.append(p.txt); }); n.append(']'); }
+            if (it.parts) { n.append('['); it.parts.forEach((p, k) => { n.append((k ? ' ' : '') + '- '.repeat(p.sep)); if (p.mk) n.append(el('span', 'mk', mkTxt(p.mk))); n.append(p.txt); }); n.append(']'); }
             else n.textContent = it.text;
             m.append(n); continue;
           }
           const b = el('button', 'chd' + (it.ferm ? ' ferm' : '') + (it.dia ? ' dia' : '') + (it.hit ? ' hit' : '')); b.type = 'button'; b.dataset.tip = it.tip;
-          if (it.mk) b.append(el('span', 'mk', it.mk));
+          if (it.mk) b.append(el('span', 'mk', mkTxt(it.mk)));
           if (it.ped && it.bass && it.label.endsWith('/' + it.bass)) {
             // pedal tonal (sostenuto): "sost." escrito embaixo da nota do baixo
             const pb = el('span', 'pbn', it.bass); pb.setAttribute('aria-label', it.bass + ' com pedal tonal');
