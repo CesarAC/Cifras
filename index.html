@@ -3233,7 +3233,7 @@ const Player = (() => {
     g.append(el('div', 'sub', 'NA CIFRA'));
     row(['Clique'], 'Ir ao acorde ou compasso, na próxima barra', 1); row(['⇧ + clique'], 'Loop do compasso (o 2º estende)', 1);
     g.append(el('div', 'sub', 'TECLADO'));
-    row(['Espaço'], 'Pausar ou continuar'); row(['←', '→'], 'Seção anterior ou seguinte');
+    row(['Espaço'], 'Pausar ou continuar'); row(['K'], 'Pausar ou continuar'); row(['⇧ J', '⇧ L'], 'Voltar ou avançar 10 segundos'); row(['←', '→'], 'Seção anterior ou seguinte');
     row(['R'], 'Repetir a seção mais uma vez'); row(['H'], 'Segurar a seção até soltar');
     row(['L'], 'Desfazer o loop'); row(['M'], 'Ligar ou desligar o metrônomo'); row(['S'], 'Som do piano (mudo)'); row(['Esc'], 'Parar');
     row(['−', '+'], 'Diminuir ou aumentar o texto'); row(['C'], 'Colunas');
@@ -3542,7 +3542,7 @@ const Player = (() => {
   return {
     secPill, attach, inEditor: () => !!(P && P.host), root: rt, stale: v => { if (P) P.stale = v; },
     setMute, muted: () => !!(P && P.mute), start, pause, resume, stop, refresh, reload, dockSync, toggleHelp, helpOpen: () => !!(D && D.help.classList.contains('on')), metro, setMetro, seekPid, seekMeasure, gotoSec, stepSec, again, hold, loopMeasure, clearLoop, scrub, frac, info,
-    seekFrac: fr => P && seek(fr * P.end), hasLoop: () => !!(P && P.loop),
+    seekFrac: fr => P && seek(fr * P.end), seekBy: s => { if (P && !P.loading) seek((P.paused ? P.pos : livePos()) + s); }, hasLoop: () => !!(P && P.loop),
     dur: (r, bpm, meter, arr) => { try { return build(r, bpm, meter, arr).end || 0; } catch (e) { return 0; } },
     active: () => !!P, song: () => P && P.song, paused: () => !!(P && P.paused), loading: () => !!(P && P.loading), time: () => P ? fmt(P.pos) + ' / ' + fmt(P.end) : ''
   };
@@ -3635,7 +3635,8 @@ document.addEventListener('keydown', e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   // ? abre os atalhos da execução (fora da execução, abre a tela de atalhos); Esc fecha o cartão antes de parar
   if (k === '?' || (k === 'Escape' && Player.helpOpen())) { e.preventDefault(); e.stopImmediatePropagation(); Player.toggleHelp(k === '?' ? undefined : false); return; }
-  const run = { ' ': () => Player.paused() ? Player.resume() : Player.pause(), Escape: () => setPlay(false),
+  if (e.shiftKey && (k === 'j' || k === 'l')) { e.preventDefault(); e.stopImmediatePropagation(); Player.seekBy(k === 'j' ? -10 : 10); return; }
+  const run = { ' ': () => Player.paused() ? Player.resume() : Player.pause(), k: () => Player.paused() ? Player.resume() : Player.pause(), Escape: () => setPlay(false),
     ArrowLeft: () => Player.stepSec(-1), ArrowRight: () => Player.stepSec(1), r: () => Player.again(), h: () => Player.hold(), l: () => Player.clearLoop(), s: () => Player.setMute(!Player.muted()), m: () => { const on = !Player.metro().on; Player.setMetro({ on }); Player.dockSync(); toast(on ? 'Metrônomo ligado.' : 'Metrônomo desligado.'); } }[k];
   if (!run || e.repeat) return;
   e.preventDefault(); e.stopImmediatePropagation(); run();
@@ -5156,14 +5157,14 @@ function renderAtalhos() {
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['B', 'Alinhar as barras de compasso (até 4 compassos por linha), ou voltar'], ['S', 'Mostrar as subdivisões em figuras ou com sinais (quando a música tem subdivisão)'], ['C', 'Dividir em 2 ou 3 colunas (até 2 com as barras alinhadas), ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
-    g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
+    g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['K', 'Pausar ou continuar'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
     g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
     g('Menu do botão direito', 'Na cifra e nas listas', [['Botão direito', 'Ações do acorde, compasso, seção ou item da lista sob o ponteiro'], ['Tecla Menu / Shift+F10', 'O mesmo menu, para o item em foco'], ['↑ ↓ e Enter', 'Escolher no menu'], ['Shift+botão direito', 'Menu do navegador']]),
-    g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto']]),
+    g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto (sem vídeo aberto, toca a cifra)'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos no vídeo']]),
     g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Nova música (no repertório e em Cifras) ou novo repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
-    g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
+    g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['K', 'Fora do rascunho: tocar ou pausar o vídeo do rodapé, se aberto, ou a cifra'], ['Shift+J / Shift+L', 'Fora do rascunho: voltar ou avançar 10 segundos'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
     g('Mapa da música', 'No nome de um trecho, ao revisar o mapa', [['↑ / ↓', 'Abrir a lista de seções e percorrê-la'], ['Enter', 'Escolher a seção destacada'], ['Esc', 'Fechar a lista sem trocar']]),
     g('Calendário', 'No campo Data do repertório', [['← / →', 'Dia anterior ou seguinte'], ['↑ / ↓', 'Semana anterior ou seguinte'], ['PgUp / PgDn', 'Mês anterior ou seguinte'], ['Enter', 'Escolher a data'], ['Esc', 'Fechar o calendário']]));
   w.append(pg);
@@ -7268,8 +7269,8 @@ const Video = (() => {
   function controls(onPlay) {
     const c = {}, up = 'up';
     c.play = kbHint(vBtn('play', 'Tocar', onPlay || (() => P.toggle()), 'vd-play', up), 'K');
-    c.back = vBtn('undo', 'Voltar 10 segundos', () => P.seekBy(-10), null, up);
-    c.fwd = vBtn('fwd', 'Avançar 10 segundos', () => P.seekBy(10), null, up);
+    c.back = kbHint(vBtn('undo', 'Voltar 10 segundos', () => P.seekBy(-10), null, up), 'Shift+J');
+    c.fwd = kbHint(vBtn('fwd', 'Avançar 10 segundos', () => P.seekBy(10), null, up), 'Shift+L');
     c.cur = el('span', 'vd-t', '0:00'); c.dur = el('span', 'vd-t vd-d', '0:00');
     c.time = el('span', 'vd-time'); c.time.append(c.cur, el('span', 'sl', '/'), c.dur);
     c.seek = el('input', 'vd-rng vd-seek'); c.seek.type = 'range'; c.seek.min = 0; c.seek.max = 1000; c.seek.value = 0; c.seek.setAttribute('aria-label', 'Posição do vídeo');
@@ -7383,7 +7384,11 @@ const Video = (() => {
   function key(e) {
     const k = e.key.toLowerCase();
     if (k === 'v' && !e.shiftKey) { const b = document.querySelector('[data-act="video"]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return true; }
-    if (k === 'k' && P.open) { e.preventDefault(); P.toggle(); return true; }
+    if (k === 'k' && !e.shiftKey) {
+      if (P.open) { e.preventDefault(); P.toggle(); return true; }
+      const b = document.querySelector('[data-act="play"]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return true;
+    }
+    if (e.shiftKey && (k === 'j' || k === 'l') && P.open) { e.preventDefault(); P.seekBy(k === 'j' ? -10 : 10); return true; }
     return false;
   }
   // editor: os mesmos controles no rodapé, só com o áudio, para ouvir enquanto escreve. O player só carrega no primeiro play
@@ -7411,7 +7416,7 @@ const Video = (() => {
     };
     P.ed = true; P.paint();
     return {
-      el: bar,
+      el: bar, btn: { play: c.play, back: c.back, fwd: c.fwd },
       // link trocado no formulário: o vídeo antigo para
       sync() { if (P.open && P.playing && P.vid !== id() && P.yt && P.yt.pauseVideo) P.yt.pauseVideo(); P.paint(); },
       close() { P.ed = false; sets.splice(sets.indexOf(c), 1); if (P.open && (!was || P.vid !== curVideo())) P.close(); else sync(); },
@@ -7934,9 +7939,24 @@ function openEditor(id, gotoLine, presetDraft) {
     plTm = setTimeout(() => { if (!Player.inEditor()) return; Player.reload(plOpts()); Player.stale(false); Player.refresh(); }, 450);
   }
   ta.addEventListener('input', () => { typedAt = Date.now(); });
+  // K: toca ou pausa o vídeo do rodapé (se estiver aberto) ou a cifra; Shift+J / Shift+L: 10 segundos para trás ou para a frente
+  const edKey = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !d.m.isConnected || d.m.classList.contains('mapping')) return;
+    const k = e.key.toLowerCase(); if (!(k === 'k' && !e.shiftKey) && !(e.shiftKey && (k === 'j' || k === 'l'))) return;
+    const tg = e.target; if (tg && tg.closest && tg.closest('input:not([type="range"]),textarea,select,[contenteditable="true"]')) return;
+    if (document.querySelectorAll('.scrim').length > 1 || popEl || mnuEl || ddEl || trEl) return;
+    const vOn = !vid.el.hidden, go = x => { if (x && !x.disabled) x.click(); };
+    if (k === 'k') { if (vOn) go(vid.btn.play); else if (Player.active()) { if (Player.paused()) Player.resume(); else Player.pause(); } else go(plT); }
+    else if (vOn) go(k === 'j' ? vid.btn.back : vid.btn.fwd);
+    else if (Player.active()) Player.seekBy(k === 'j' ? -10 : 10);
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  document.addEventListener('keydown', edKey, true);
   if (fromStage) Player.attach(plRoot);
   const close0 = d.close;
   d.close = () => {
+    document.removeEventListener('keydown', edKey, true);
     clearTimeout(plTm); close0(); vid.close();
     if (fromStage && Player.active()) Player.attach({ onState: playState }); else Player.stop(true);
     if (backStage) renderStage();
