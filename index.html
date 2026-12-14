@@ -1775,8 +1775,8 @@ const Cifra = (() => {
       r.paren = true;
       return r;
     }
-    // compasso inteiro entre colchetes: sequência de notas sem ritmo
-    if (tok[0] === '[' && tok.endsWith(']') && tok.indexOf('[', 1) < 0 && tok.indexOf(']') === tok.length - 1) {
+    // compasso inteiro entre colchetes: sequência de notas sem ritmo (com “>”, “<” ou “<<” dentro, são notas com ritmo, a partir do tempo 1)
+    if (tok[0] === '[' && tok.endsWith(']') && tok.indexOf('[', 1) < 0 && tok.indexOf(']') === tok.length - 1 && !/[<>]/.test(tok)) {
       const inner = tok.slice(1, -1);
       const parts = inner.split('-');
       const notes = [];
@@ -4798,7 +4798,7 @@ const GD = {
       ['1 5^', 'Acento', '“^” depois do acorde: ataque marcado e curto, a banda inteira junto. Na cifra aparece o ^ sobre o acorde.', inC('1 5^')],
       ['1!', 'Fermata', '“!” logo depois do acorde: segura além do tempo, até o regente soltar. Na cifra aparece o 𝄐 sobre o acorde.', inC('1!')],
       ['1 %', 'Repetir o compasso', '“%” repete o compasso anterior inteiro.', inC('1 %')],
-      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2.", inC('1-[>3<<5]-..')],
+      ['1-[>3<<5]-..', 'Notas dentro do compasso', "Entre colchetes no meio do compasso, as notas ocupam um tempo, como um acorde, e o acorde anterior continua soando por baixo. Dentro, “>”, “<” e “<<” põem a nota no e, no & e no a do tempo; sem marca, ela cai no começo do tempo. Um hífen dentro dos colchetes passa para o tempo seguinte: “[1-2-3]” ocupa três tempos. Aqui: C no 1, E no “2 e” e G no “2 a”, e o C segue nos tempos 3 e 4. Um ponto antes, colado, segura o tempo: “.[2]” põe a nota no tempo 2. As notas também podem abrir o compasso: “[7>1<2<<5]” toca 7 no 1, 1 no “1 e”, 2 no “1 &” e 5 no “1 a”. Sem nenhum “>” ou “<”, um compasso só de colchetes é uma sequência de notas, sem ritmo.", inC('1-[>3<<5]-..')],
       ["[5,-1-3-1']", 'Sequência de notas', "Notas avulsas, sem ritmo. “'” sobe e “,” desce uma oitava; na cifra aparecem como ↑ e ↓ (só indicam acima ou abaixo, não a oitava exata).", inC("[5,-1-3-1']")]] },
     { id: 'formula', h: 'Mudar a fórmula de compasso', p: 'Fórmulas aceitas: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8. Como na partitura, a fórmula só muda no início de um compasso.', items: [
       ['1 ~2/4~4-5', 'Mudar a partir de um compasso', '“~2/4~” colado no começo do compasso. Vale até a próxima mudança; antes dele entra uma barra dupla e o rótulo da fórmula.', inC('1 ~2/4~4-5')],
