@@ -1351,6 +1351,13 @@ body.playmode #stage .chd{cursor:pointer}
 .mp-occ:hover .mp-del,.mp-del:focus-visible{opacity:1;pointer-events:auto}
 .mp-del:hover{color:var(--dan);border-color:currentColor}
 .mp-del:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.mp-add{position:absolute;left:12px;top:-12px;z-index:3;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px 0 8px;border:1px solid var(--bd2);border-radius:999px;background:var(--bg);color:var(--mu);font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+.mp-add .i,.mp-addend .i{width:11px;height:11px;fill:currentColor}
+.mp-occ:hover .mp-add,.mp-add:focus-visible{opacity:1;pointer-events:auto}
+.mp-add:hover,.mp-addend:hover{color:var(--tx);border-color:var(--tx)}
+.mp-addend{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:28px;margin-top:14px;padding:0 12px 0 10px;border:1px dashed var(--bd2);border-radius:999px;background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.mp-none{color:var(--fa);font-style:italic;font-size:13.5px}
+.mp-dh .lnk[hidden]{display:none}.mp-dh .lnk+.lnk{margin-left:12px}
 .mp-join .i{width:13px;height:12px;fill:currentColor}
 .mp-occ:hover .mp-join,.mp-join:focus-visible{opacity:1;pointer-events:auto}
 .mp-join:hover{color:var(--tx);border-color:var(--fc)}
@@ -4718,8 +4725,8 @@ const GD = {
     { id: 'mapa', h: 'Mapear a música pela letra', p: 'Monte as seções a partir da letra e ganhe as deixas prontas. Fica no editor, ao lado de “Mostrar sintaxe”.',
       steps: [['Trazer a letra', 'Em “Mapear a música”, cole a letra completa; linhas em branco separam as estrofes. Ou use a “Busca automática”, que traz a letra e abre o mapa já nas seções. Preencha o nome da música antes: ele ajuda a reconhecer o refrão.'],
               ['O app sugere as seções', 'Estrofes iguais viram uma seção, e a repetida que traz o nome da música vira refrão. O trecho que sempre vem antes do refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'],
-              ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura, mescle-o com o de baixo ou exclua um trecho que não deve entrar na música (“Excluir trecho”, ao lado do nome). “Desfazer” volta a última mudança.'],
-              ['Aplicar o mapa', 'No primeiro mapa, se o rascunho estiver vazio, as seções já entram nele na ordem da música (a que volta aparece com “...”). Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
+              ['Você revisa', 'Clique no nome de um trecho para trocá-lo (vale para todas as repetições), divida um trecho com a tesoura, mescle-o com o de baixo ou exclua um trecho que não deve entrar na música (“Excluir trecho”, ao lado do nome). “+ Seção”, no alto de cada trecho, acrescenta ali uma seção sem letra (intro, interlúdio, turnaround, instrumental, ministração, saída) ou uma já criada; “Remover repetições” deixa só o 1º trecho de cada seção. “Desfazer” volta a última mudança.'],
+              ['Aplicar o mapa', '“Aplicar mapa” guarda o mapa sem mexer no rascunho. “Passar a ordem para o rascunho” aplica o mapa e escreve as seções no rascunho, na ordem da música (a que volta aparece com “...”); se o rascunho já tiver conteúdo, você escolhe entre reorganizar (o que já foi escrito em cada seção fica) ou substituir tudo. Depois de aplicar, escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra. “Editar mapa” reabre a revisão; “Remover mapa” tira o mapa, mas as deixas já escritas continuam.']] },
     { id: 'busca', h: 'Busca automática', p: 'Encontre o vídeo e a letra da música sem sair do editor, e abra a página do MultiTracks para conferir o tom e o BPM.',
       steps: [['Preencher e buscar', 'No editor, escreva o nome da música e, de preferência, o cantor. Depois clique em “Busca automática”. A pré-visualização dá lugar à busca, e os passos à esquerda mostram em que fase está cada uma.'],
               ['MultiTracks', 'A busca do site abre em outra aba, só com o nome da música. O app não lê nada de lá: consulte o tom e o BPM e preencha os campos. Enquanto isso, as outras buscas continuam. “Abrir de novo” reabre a aba.'],
@@ -6746,7 +6753,7 @@ const Mapa = (() => {
   }
 
   /* nomes de seção: coletânea em português + os nomes que você já usou */
-  const SEC_NAMES = ['intro', 'verso', 'pré-refrão', 'refrão', 'pós-refrão', 'ponte', 'coro', 'tag', 'interlúdio', 'instrumental', 'solo', 'ministração', 'rampa', 'virada', 'final', 'saída', 'parte A', 'parte B', 'parte C'];
+  const SEC_NAMES = ['intro', 'verso', 'pré-refrão', 'refrão', 'pós-refrão', 'ponte', 'coro', 'tag', 'interlúdio', 'turnaround', 'instrumental', 'solo', 'ministração', 'rampa', 'virada', 'final', 'saída', 'parte A', 'parte B', 'parte C'];
   const LS_NAMES = 'cifras_secnames_v1';
   const baseOf = n => String(n).trim().replace(/\s+\d+$/, '');
   const known = n => SEC_NAMES.some(x => x.toLowerCase() === n.toLowerCase());
@@ -6860,6 +6867,36 @@ const Mapa = (() => {
     return A;
   }
 
+  // adicionar um trecho na posição k: uma seção já criada (com a letra do 1º trecho dela) ou uma seção nova, sem letra
+  function addOcc(map, k, raw) {
+    const n = canonName(String(raw).trim()).slice(0, 40); if (!n) return null;
+    let f = map.families.find(x => x.name.toLowerCase() === n.toLowerCase());
+    let stanzas = [];
+    if (f) {
+      const o0 = map.seq.find(o => o.fam === f.id), stz = new Map(map.stanzas.map(s => [s.i, s]));
+      let next = Math.max(-1, ...map.stanzas.map(s => s.i)) + 1;
+      if (o0) o0.stanzas.forEach((i, p) => { const s = stz.get(i); if (s && (p === 0 || s.cont)) { const c = { i: next++, lines: s.lines.slice(), cont: p > 0 }; map.stanzas.push(c); stanzas.push(c.i); } });
+    } else {
+      const used = new Set(map.families.map(x => x.color)); let color = 0; while (used.has(color)) color++;
+      f = { id: Math.max(0, ...map.families.map(x => x.id)) + 1, name: n, role: '', cue: '', lines: [], count: 0, review: '', color, manualNum: /\s\d+$/.test(n) };
+      map.families.push(f); rememberName(n);
+    }
+    map.seq.splice(Math.max(0, Math.min(k, map.seq.length)), 0, { fam: f.id, stanzas, times: 1 });
+    map.families.forEach(x => { x.count = map.seq.filter(y => y.fam === x.id).reduce((s, y) => s + y.times, 0); });
+    refreshCues(map); renumber(map);
+    return f;
+  }
+  // remover repetições: fica só o 1º trecho de cada seção, sem o “2x”
+  const hasReps = map => map.seq.some((o, k) => o.times > 1 || map.seq.findIndex(x => x.fam === o.fam) !== k);
+  function dropReps(map) {
+    if (!hasReps(map)) return null;
+    const seen = new Set();
+    map.seq = map.seq.filter(o => { if (seen.has(o.fam)) return false; seen.add(o.fam); return true; }).map(o => Object.assign({}, o, { times: 1 }));
+    const live = new Set(map.seq.flatMap(x => x.stanzas)); map.stanzas = map.stanzas.filter(s => live.has(s.i));
+    map.families.forEach(x => { x.count = map.seq.filter(y => y.fam === x.id).length; });
+    refreshCues(map); renumber(map);
+    return true;
+  }
   function dropOcc(map, k) {
     if (map.seq.length <= 1) return 'O mapa precisa de ao menos um trecho.';
     const o = map.seq[k]; if (!o) return null;
@@ -6940,7 +6977,7 @@ const Mapa = (() => {
       [['Repetição', ' — estrofes iguais formam uma seção. A repetida que traz o nome da música vira refrão.'], ['Posição', ' — o trecho que sempre antecede o refrão é pré-refrão; a estrofe nova depois do 2º refrão é ponte.'], ['Forma', ' — vocalises viram coro, texto falado vira ministração e o título repetido vira tag.'], ['Parênteses', ' — backing vocals ficam fora da comparação e da deixa.']]
         .forEach(([b, t]) => { const li = el('li'); li.append(el('b', null, b), document.createTextNode(t)); ul.append(li); });
       c.append(ul);
-      const c2 = el('div', 'mp-card'); c2.append(el('h4', null, 'Você decide'), el('p', null, 'O mapa é uma sugestão. Revise antes de aplicar: renomeie uma seção (vale para todas as repetições), divida um trecho com a tesoura entre duas linhas, mescle um trecho com o de baixo pelo botão no pé dele, exclua um trecho que não deve entrar (“Excluir trecho”, ao lado do nome) ou junte um trecho a outra seção escolhendo o nome dela.'));
+      const c2 = el('div', 'mp-card'); c2.append(el('h4', null, 'Você decide'), el('p', null, 'O mapa é uma sugestão. Revise antes de aplicar: renomeie uma seção (vale para todas as repetições), divida um trecho com a tesoura entre duas linhas, mescle um trecho com o de baixo pelo botão no pé dele, exclua um trecho que não deve entrar (“Excluir trecho”, ao lado do nome), junte um trecho a outra seção escolhendo o nome dela, acrescente uma seção pelo “+ Seção” no alto de cada trecho (intro, interlúdio, instrumental… ou uma já criada) ou use “Remover repetições” para deixar só o 1º trecho de cada seção.'));
       rail.append(c, c2);
       const go = () => {
         lyrics = ta.value; if (!lyrics.trim()) { ta.focus(); toast('Cole a letra da música para mapear.'); return; }
@@ -6956,8 +6993,12 @@ const Mapa = (() => {
       const dh = el('div', 'mp-dh'); dh.append(el('h3', null, ctx.name().trim() || (work.header && work.header.title) || 'Letra anotada'), el('span', 'c', 'Clique no nome de um trecho para trocá-lo'));
       const un = el('button', 'lnk mp-undo'); un.type = 'button'; un.innerHTML = ic('undo'); un.append(document.createTextNode('Desfazer'));
       un.addEventListener('click', () => { if (!hist.length) return; work = hist.pop(); sel = null; draw(); drawRail(); updUndo(); });
-      const updUndo = () => { un.hidden = !hist.length; };
-      const tl = el('button', 'lnk', 'Editar letra'); tl.type = 'button'; tl.addEventListener('click', () => { hist.length = 0; paste(); }); dh.append(un, tl); doc.append(dh);
+      const updUndo = () => { un.hidden = !hist.length; rr.hidden = !hasReps(work); };
+      const tl = el('button', 'lnk', 'Editar letra'); tl.type = 'button'; tl.addEventListener('click', () => { hist.length = 0; paste(); });
+      // remover repetições: só aparece quando há trechos repetidos
+      const rr = el('button', 'lnk', 'Remover repetições'); rr.type = 'button'; rr.title = 'Deixa só o 1º trecho de cada seção';
+      rr.addEventListener('click', () => { const n0 = work.seq.length; if (!edit(() => dropReps(work))) return; sel = null; draw(); drawRail(); toast(`Repetições removidas: ${n0 - work.seq.length} ${n0 - work.seq.length === 1 ? 'trecho saiu' : 'trechos saíram'}. Use “Desfazer” para voltar.`); });
+      dh.append(un, rr, tl); doc.append(dh);
       if (work.header) {
         const i = el('div', 'mp-info'); i.append(el('span', null, `“${work.header.title}${work.header.singer ? ' · ' + work.header.singer : ''}” foi lido como título e artista.`));
         const u = el('button', 'lnk', 'Usar como estrofe'); u.type = 'button'; u.addEventListener('click', () => { hist.length = 0; work = analyze(lyrics, { title: ctx.name(), singer: ctx.singer(), keepFirst: true }); result(); }); i.append(u); doc.append(i);
@@ -6983,6 +7024,19 @@ const Mapa = (() => {
         if (why) { toast(why); return; } if (!r) return;
         sel = null; draw(); drawRail();
         toast(`Trecho “${nm}” excluído do mapa. Use “Desfazer” para trazê-lo de volta.`);
+      };
+      const NOLYR = ['intro', 'interlúdio', 'turnaround', 'instrumental', 'ministração', 'saída'];
+      const add = (k, nm) => { const f = edit(() => addOcc(work, k, nm)); if (!f) return; draw(); drawRail(); select(f.id, k, true); toast(`Seção “${f.name}” adicionada.`); };
+      const addMenu = (btnEl, k) => {
+        const mine = work.families.map(f => f.name), has = n => mine.some(x => baseOf(x).toLowerCase() === n.toLowerCase());
+        const items = ['Sem letra', ...NOLYR.filter(n => !has(n)).map(n => ['note', n, () => add(k, n)])];
+        if (mine.length) items.push(null, 'Desta música', ...mine.map(n => ['music', n, () => add(k, n)]));
+        const r = btnEl.getBoundingClientRect(); openMenu(btnEl, items, { x: r.left, y: r.bottom + 4 });
+      };
+      const addBtn = (k, cls, label) => {
+        const a = el('button', cls); a.type = 'button'; a.innerHTML = ic('plus'); a.append(el('span', null, label));
+        a.setAttribute('aria-label', k >= work.seq.length ? 'Adicionar seção no fim' : 'Adicionar seção antes deste trecho');
+        a.addEventListener('click', e => { e.stopPropagation(); addMenu(a, k); }); return a;
       };
       const select = (fam, occ, scroll) => {
         sel = { fam, occ };
@@ -7021,7 +7075,8 @@ const Mapa = (() => {
             });
             txt.append(blk);
           });
-          r.append(lab, txt);
+          if (!o.stanzas.length) txt.append(el('div', 'mp-none', 'Sem letra'));
+          r.append(lab, txt, addBtn(k, 'mp-add', 'Seção'));
           // mesclar com o trecho de baixo: botão na borda inferior do trecho
           if (k < work.seq.length - 1) {
             const nx = famById(work, work.seq[k + 1].fam);
@@ -7033,6 +7088,8 @@ const Mapa = (() => {
           r.addEventListener('mouseenter', () => { const a = document.activeElement; if (!(a && a.closest && a.closest('.np'))) select(f.id, k); });
           rows[k] = r; body.append(r);
         });
+        body.append(addBtn(work.seq.length, 'mp-addend', 'Adicionar seção no fim'));
+        updUndo();
         if (sel) select(sel.fam, sel.occ);
       };
       const drawRail = () => {
@@ -7053,9 +7110,10 @@ const Mapa = (() => {
         if (sel) select(sel.fam, sel.occ);
       };
       draw(); drawRail(); updUndo();
-      const bts = [cancelBtn(), btn('Aplicar mapa', () => ctx.onApply(Object.assign(clone(work), { lyrics })), 'pri')];
+      const ob = btn('Passar a ordem para o rascunho', () => ctx.onApply(Object.assign(clone(work), { lyrics }), { order: true })); ob.title = 'Aplica o mapa e escreve as seções no rascunho, na ordem do mapa';
+      const bts = [cancelBtn(), ob, btn('Aplicar mapa', () => ctx.onApply(Object.assign(clone(work), { lyrics })), 'pri')];
       if (ctx.map && ctx.onRemove) bts.unshift(btn('Remover mapa', ctx.onRemove, 'ghost danger'));
-      setFoot('Entre duas linhas: dividir. No pé do trecho: mesclar.', bts);
+      setFoot('Entre duas linhas: dividir. No pé do trecho: mesclar. No alto: adicionar seção.', bts);
     };
     const build = () => { setFoot('', [cancelBtn()]); doc.textContent = ''; const pr = el('div'); doc.append(pr); runMapping(pr, lyrics, { title: ctx.name(), singer: ctx.singer() }, res => { if (!res) { toast('Não foi possível ler estrofes nesta letra.'); paste(); return; } work = res; result(); }); };
     if (ctx.lyrics) { lyrics = ctx.lyrics; build(); } else if (ctx.lyrics === '') { lyrics = ''; paste(); } else work ? result() : paste();
@@ -7707,25 +7765,58 @@ function openEditor(id, gotoLine, presetDraft) {
       lyrics: typeof lyr === 'string' ? lyr : null,
       map: b.map, name: () => iName.value, singer: () => iSinger.value,
       onCancel: exitMap,
-      onApply: m => {
-        // primeiro mapa com o rascunho vazio: as seções entram no rascunho, na ordem do mapa
-        // (a seção que volta ganha “...”; a repetida em seguida, “2x”)
-        const first = !b.map; b.map = m;
-        if (first && !ta.value.trim() && Array.isArray(m.seq) && m.seq.length) {
-          const seen = new Set();
-          ta.value = m.seq.map(o => {
-            const f = m.families.find(x => x.id === o.fam); if (!f || !f.name) return null;
-            const nm = f.name.trim(), again = seen.has(nm.toLowerCase()); seen.add(nm.toLowerCase());
-            return nm + (again ? ' ...' : '') + (o.times > 1 ? ' ' + o.times + 'x' : '');
-          }).filter(Boolean).join('\n\n') + '\n';
-        }
+      onApply: (m, opt) => {
+        b.map = m;
         if (m.header && !iName.value.trim()) iName.value = Cifra.titleCase(m.header.title);
         if (m.header && !iSinger.value.trim() && m.header.singer) iSinger.value = Cifra.titleCase(m.header.singer);
         exitMap(); upd();
-        toast('Mapa aplicado. Escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra.');
+        if (!(opt && opt.order)) { toast('Mapa aplicado. Escreva o nome de uma seção no rascunho e a deixa da letra aparece na cifra.'); return; }
+        const put = mode => { ta.value = orderDraft(m, ta.value, mode); upd(); ta.focus(); toast(mode === 'reorg' ? 'Mapa aplicado e rascunho reorganizado na ordem do mapa.' : 'Mapa aplicado. As seções entraram no rascunho, na ordem do mapa.'); };
+        if (!ta.value.trim()) { put('new'); return; }
+        // rascunho com conteúdo: reorganizar (mantém o que já foi escrito em cada seção) ou substituir tudo
+        const dl = modal('narrow dlg', 'O rascunho já tem conteúdo');
+        dl.mb.append(el('p', null, 'Reorganizar põe as seções na ordem do mapa e mantém o que já foi escrito em cada uma; as que faltam entram só com o nome e as que não estão no mapa vão para o fim. Substituir tudo apaga o rascunho e escreve só os nomes das seções.'));
+        const fo = el('div', 'mf'), bc = el('button', 'btn sm', 'Cancelar'), bs = el('button', 'btn sm dan', 'Substituir tudo'), bo = el('button', 'btn sm pri', 'Reorganizar');
+        [bc, bs, bo].forEach(x => { x.type = 'button'; });
+        bc.addEventListener('click', () => { dl.close(); toast('Mapa aplicado. O rascunho ficou como estava.'); });
+        bs.addEventListener('click', () => { dl.close(); put('new'); });
+        bo.addEventListener('click', () => { dl.close(); put('reorg'); });
+        fo.append(bc, bs, bo); dl.m.append(fo); bo.focus();
       },
       onRemove: () => { b.map = null; exitMap(); upd(); toast('Mapa removido. As deixas escritas no rascunho continuam.'); },
     });
+  }
+  // rascunho na ordem do mapa. "new": só os nomes (a seção que volta ganha “...”, a repetida em seguida, “2x”).
+  // "reorg": cada seção já escrita leva o conteúdo dela; as que faltam entram só com o nome; as que sobram vão para o fim
+  function orderDraft(m, draft, mode) {
+    const seen = new Set();
+    const list = (m.seq || []).map(o => {
+      const f = m.families.find(x => x.id === o.fam); if (!f || !f.name) return null;
+      const nm = f.name.trim(), again = seen.has(nm.toLowerCase()); seen.add(nm.toLowerCase());
+      return { nm, again, times: o.times };
+    }).filter(Boolean);
+    const hdr = x => x.nm + (x.again ? ' ...' : '') + (x.times > 1 ? ' ' + x.times + 'x' : '');
+    if (mode !== 'reorg' || !draft.trim()) return list.map(hdr).join('\n\n') + '\n';
+    const lines = draft.replace(/\r\n?/g, '\n').split('\n');
+    let items = []; try { items = Cifra.parseDraft(draft).items; } catch (e) {}
+    // blocos: cada seção do rascunho, com a mudança de tom que vem logo antes dela
+    const blocks = []; let pend = null;
+    items.forEach(it => {
+      if (it.type === 'key') { if (pend == null) pend = it.line - 1; return; }
+      if (it.type !== 'sec') return;
+      blocks.push({ key: it.key, rep: !!it.repeatOf, start: pend != null ? pend : it.line - 1 }); pend = null;
+    });
+    if (!blocks.length) return draft.replace(/\s+$/, '') + '\n\n' + list.map(hdr).join('\n\n') + '\n';
+    blocks.forEach((bk, k) => { bk.text = lines.slice(bk.start, k + 1 < blocks.length ? blocks[k + 1].start : lines.length).join('\n').replace(/\s+$/, ''); });
+    const head = lines.slice(0, blocks[0].start).join('\n').trim();
+    const used = new Set(), out = [];
+    list.forEach(x => {
+      const key = Cifra.secKey(x.nm);
+      const bi = blocks.findIndex((bk, i) => !used.has(i) && bk.key === key && bk.rep === x.again);
+      if (bi >= 0) { used.add(bi); out.push(blocks[bi].text); } else out.push(hdr(x));
+    });
+    blocks.forEach((bk, i) => { if (!used.has(i)) out.push(bk.text); });
+    return (head ? head + '\n\n' : '') + out.join('\n\n') + '\n';
   }
   function exitMap() { d.m.classList.remove('mapping'); d.h.textContent = title0; mapV.textContent = ''; mapF.textContent = ''; updMapT(); mapT.focus(); }
   mapT.addEventListener('click', () => enterMap());
