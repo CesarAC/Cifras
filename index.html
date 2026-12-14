@@ -1713,7 +1713,7 @@ const Cifra = (() => {
   function parseRep(tok) { const m = REP_RE.exec(tok); return m ? parseInt(m[1] || m[2], 10) : null; }
   // grau, qualidade ("m" menor; "M" maior explícito; o "m" de "maj" é sufixo), sufixo, marcas (! fermata, * ataca e deixa soar, ^ acento) e baixo;
   // "pt" no lugar do baixo: pedal tonal, ou sostenuto (o baixo do acorde anterior continua soando, sem novo ataque)
-  const CHORD_RE = /^(<<|<|>)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?((?:(?!pt)[^./!*^_<>])*)([!*^]*)(?:\/([b#]?)([1-7])|(pt))?([!*^]*)/;
+  const CHORD_RE = /^(<<|<|>)?([b#]?)([1-7])(m(?!aj)|M(?!aj))?((?:(?!pt)[^./!*^_<>~'])*)([!*^]*)(?:\/([b#]?)([1-7])|(pt))?([!*^]*)/;
   const NC_RE = /^N\.?C\.?/i;
   // grafia única dos sufixos, no padrão brasileiro (Chediak): 7M, 7(9), m7(b5), °, (add9)
   function normSuffix(q, suf) {
@@ -1861,7 +1861,7 @@ const Cifra = (() => {
   // ~X/Y~ só no início do compasso: na partitura a fórmula nunca muda no meio de um compasso
   function parseMeasureM(tok) {
     let start = null, next = null, rest = '', last = 0, m;
-    const re = /~([^~]+)~/g;
+    const re = /~\s*(\d+\s*\/\s*\d+)\s*~/g;
     while ((m = re.exec(tok))) {
       const v = m[1].trim();
       if (!METERS[v]) return { err: 'meter', tok, el: m[0] };
@@ -2077,7 +2077,7 @@ const Cifra = (() => {
   function isChordLine(line) {
     const toks = splitTokens(line);
     if (!toks.some(t => /[0-9\[%]/.test(t) || /^~+$/.test(t) || NC_RE.test(t))) return false;
-    if (!toks.every(t => /^[\[\]%.<>#b0-9()xX\-\/'°,+~N_]/.test(t))) {
+    if (!toks.every(t => /^[\[\]%.<>#b0-9()xX\-\/'°,+~Nn_]/.test(t))) {
       // maioria dos tokens é compasso válido e o primeiro também: é cifra com erro, não letra
       const okN = toks.filter(t => parseRep(t) != null || !parseMeasureM(t).err).length;
       return toks.length >= 2 && !parseMeasureM(toks[0]).err && okN * 2 >= toks.length;
@@ -2472,7 +2472,10 @@ const Cifra = (() => {
     const posStr = x => { const b = Math.floor(x + 1e-9), f = Math.round((x - b) * 4) / 4; return f ? `${b} ${{ 0.25: 'e', 0.5: '&', 0.75: 'a' }[f]}` : `tempo ${b}`; };
     // tempo em que começa cada grupo de notas do compasso
     const ntsBeat = m => { const r = new Map(); let cu = 1; for (const e of m.els) { if (e.t === 'nts') r.set(e, cu); cu += e.t === 'ch' || e.t === 'nc' ? (e.glue ? 0 : 1) : e.n; } return r; };
-    const ntsTip = (e, b) => 'notas ' + e.notes.map(n => `${conv(n.deg, n.acc)}${octStr(n.oct)} no ${posStr(b + n.at)}`).join(', ') + ' (o acorde continua soando)';
+    const ntsTip = (e, b, m) => {
+      let under = true; if (m) for (let k = m.els.indexOf(e) - 1; k >= 0; k--) { const x = m.els[k]; if (x.t === 'ch') break; if (x.t === 'nc' || x.t === 'rest') { under = false; break; } }
+      return 'notas ' + e.notes.map(n => `${conv(n.deg, n.acc)}${octStr(n.oct)} no ${posStr(b + n.at)}`).join(', ') + (under ? ' (o acorde continua soando)' : ' (sem acorde por baixo)');
+    };
     // compasso só com pausas: pausa de compasso inteiro (𝄻), como na partitura, qualquer que seja a fórmula
     const allRest = m => m.kind === 'ch' && m.els.length > 0 && m.els.every(e => e.t === 'rest');
     const measureStr = m => {
@@ -2499,14 +2502,14 @@ const Cifra = (() => {
         for (const e of m.els) {
           if (e.t === 'rest') { parts.push(e.n > 1 ? `pausa nos tempos ${cur} a ${cur + e.n - 1}` : `pausa no tempo ${cur}`); cur += e.n; }
           else if (e.t === 'dots') cur += e.n;
-          else if (e.t === 'nts') { parts.push(ntsTip(e, cur)); cur += e.n; }
+          else if (e.t === 'nts') { parts.push(ntsTip(e, cur, m)); cur += e.n; }
           else if (e.glue) parts.push(`${labelOf(e)} no ${ordinal(e, cur - 1)}`);
           else { parts.push(`${labelOf(e)} no ${ordinal(e, cur)}`); cur++; }
         }
         return parts.join(', ');
       }
       const nb = ntsBeat(m);
-      const parts = t.pos.map(([e, b]) => [b + (ANT[e.mk] || 0), `${labelOf(e)} no ${ordinal(e, b)}`]).concat([...nb].map(([e, b]) => [b, ntsTip(e, b)])).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const parts = t.pos.map(([e, b]) => [b + (ANT[e.mk] || 0), `${labelOf(e)} no ${ordinal(e, b)}`]).concat([...nb].map(([e, b]) => [b, ntsTip(e, b, m)])).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       if (t.pos.length && (t.pos[0][1] > 1 || t.pos[0][0].mk)) parts.unshift('acorde anterior até a entrada');
       return parts.join(', ');
     };
@@ -2523,7 +2526,7 @@ const Cifra = (() => {
       const items = allRest(m) ? [{ t: 'rest', whole: true, text: '𝄻', at: 0 }] : m.els.map((e, i) => {
         if (e.t === 'nts') {
           const b0 = nb.get(e) - 1;
-          return { t: 'nts', text: ntsStr(e), tip: ntsTip(e, b0 + 1), at: b0, notes: e.notes.map((n, k) => ({ n: conv(n.deg, n.acc), o: (n.oct.match(/'/g) || []).length - (n.oct.match(/,/g) || []).length, at: b0 + n.at, d: ((k + 1 < e.notes.length ? e.notes[k + 1].at : e.n) - n.at) })) };
+          return { t: 'nts', text: ntsStr(e), tip: ntsTip(e, b0 + 1, m), at: b0, notes: e.notes.map((n, k) => ({ n: conv(n.deg, n.acc), o: (n.oct.match(/'/g) || []).length - (n.oct.match(/,/g) || []).length, at: b0 + n.at, d: ((k + 1 < e.notes.length ? e.notes[k + 1].at : e.n) - n.at) })) };
         }
         if (e.t === 'dots') return e.tie ? { t: 'dots', tie: e.n, first: i === 0, text: ties(e.n) } : { t: 'dots', text: slashes(e.n) };
         if (e.t === 'rest') return { t: 'rest', text: rests(e.n), at: restAt.get(e) - 1 };
