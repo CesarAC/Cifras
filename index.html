@@ -448,6 +448,39 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .it .n{font-size:12.5px;color:var(--fa);font-variant-numeric:tabular-nums;text-align:right}
 .it.sel .n{color:var(--limeT);font-weight:650}
 .it .t{font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* timbre principal da música */
+.s-row{overflow-x:clip}
+.tb-b{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left}
+.tb-b::before{content:"";position:absolute;left:-7px;top:6px;bottom:6px;width:1px;background:var(--bdF)}
+.tb-b span{border-bottom:1px solid transparent;transition:border-color .15s;overflow-wrap:anywhere}
+.tb-b:hover span,.tb-b[aria-expanded="true"] span{border-color:color-mix(in srgb,var(--tx) 45%,transparent)}
+.tb-b.no{color:var(--mu);font-weight:500}
+body.stage .tb-b.no,body.playmode .tb-b.no{display:none}
+@media (min-width:1061px){.s-head>.s-tt{flex:1 1 0;min-width:300px}}
+.it.tb{padding-top:7px;padding-bottom:7px}
+.tb-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.tb-s{font-size:12px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pop{position:fixed;z-index:86;width:264px;max-width:calc(100vw - 24px);background:var(--pop);border:1px solid var(--popBd);border-radius:16px;padding:6px;box-shadow:var(--shadow);animation:pin .12s ease-out}
+.tb-in{width:100%;height:38px;border:0;border-bottom:1px solid var(--popBd);background:none;padding:0 10px 4px;font-size:13.5px;outline:0}
+.tb-in::placeholder{color:var(--mu);opacity:1}
+.tb-ls{display:flex;flex-direction:column;padding-top:6px;max-height:min(380px,50vh);overflow:auto}
+.tb-r{display:flex;align-items:center;flex:none;border-radius:10px;padding-right:4px}
+.tb-r:hover,.tb-r:focus-within{background:var(--hover)}
+.tb-o{display:flex;align-items:center;gap:10px;height:36px;flex:1 0 auto;min-width:0;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mu);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left}
+.tb-o span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-r .tb-o{flex:1 1 0}
+.tb-o.new{flex:none;color:var(--tx)}.tb-o.new:hover{background:var(--hover)}
+.tb-r:hover .tb-o,.tb-o:focus-visible{color:var(--tx)}
+.tb-a{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:none;color:var(--mu);font-size:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0}
+.tb-r:hover .tb-a,.tb-r:focus-within .tb-a{opacity:1}
+.tb-a:hover{background:var(--hover);color:var(--tx)}
+.tb-rn{flex:1;min-width:0;height:36px;border:0;background:none;padding:0 10px 0 34px;font-size:13.5px;font-weight:550;color:var(--tx);outline:0;border-radius:10px;box-shadow:inset 0 0 0 1px var(--bdF)}
+.tb-o:focus-visible{outline-offset:-2px}
+.tb-o[aria-pressed="true"]{color:var(--tx);font-weight:600}
+.tb-o .ck{flex:none;opacity:0;fill:none;stroke:var(--limeT);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb-o[aria-pressed="true"] .ck{opacity:1}
+@media (hover:none){.tb-a{opacity:1;width:44px;height:44px}.tb-rn{height:44px;font-size:16px}.tb-o{height:44px}.tb-b{min-height:40px}.tb-in{height:44px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.tb-pop{animation:none}}
 .trp{position:fixed;z-index:86;width:264px;background:var(--pop);border:1px solid var(--popBd);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow);animation:pin .12s ease-out}
 .trp h4{margin:0 0 10px;font-size:13px;font-weight:650;color:var(--mu)}
 .trrow{display:flex;align-items:center;gap:10px}
@@ -3694,7 +3727,7 @@ function cuesOf(s) {
 const conv = (s, id, draft) => Cifra.convert({ name: s.name, key: s.key, meter: s.meter, bpm: s.bpm, draft: draft == null ? s.draft : draft, cues: cuesOf(s), simplify: simpOf(id), transpose: id ? trOf(id) : 0 });
 
 /* ---------------- armazenamento ---------------- */
-const store = { mode: 'loading', songs: new Map(), reps: new Map(), col: null, stale: false };
+const store = { mode: 'loading', songs: new Map(), reps: new Map(), timbres: null, col: null, stale: false };
 const ORPH = 'avulsas';
 const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name).localeCompare(String(b.name), 'pt-BR');
 function usedIds() { const u = new Set(); store.reps.forEach(r => (r.songIds || []).forEach(i => u.add(i))); return u; }
@@ -3730,8 +3763,8 @@ function migSong(id, v) {
   return Object.assign({}, v, { draft, nv: 4 });
 }
 function ingest(entries) {
-  store.songs = new Map(); store.reps = new Map();
-  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, v); else store.songs.set(id, migSong(id, v)); }
+  store.songs = new Map(); store.reps = new Map(); store.timbres = null;
+  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, v); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else store.songs.set(id, migSong(id, v)); }
 }
 const LS_SEED = 'cifras_seed_v1';
 function readSeed() { try { const s = document.getElementById('seed'); return s ? JSON.parse(s.textContent) : null; } catch (e) { return null; } }
@@ -3742,7 +3775,7 @@ function useLocal() {
   if (seed && seed.data && lsGet(LS_SEED) !== seed.exportedAt) { saved = seed.data; lsSet(LS_SONGS, saved); lsSet(LS_SEED, seed.exportedAt); }
   ingest(Object.entries(saved || {})); setStore(); route();
 }
-const persistLocal = () => lsSet(LS_SONGS, Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps)));
+const persistLocal = () => lsSet(LS_SONGS, Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps), store.timbres ? { [TB_DOC]: { kind: 'timbres', names: store.timbres } } : {}));
 // ouve a coleção (claude.ai ou Firebase: as duas têm a mesma forma) e devolve a função de parar
 function listenCol() {
   const timer = setTimeout(() => { store.stale = true; setStore(); }, 10000);
@@ -4123,6 +4156,7 @@ function ctxSong(s) {
     null,
     ctxAct('tr', 'tr', 'Tom de exibição…', 'T'),
     ctxAct('arrb', 'reps', 'Arranjo da música…', 'A'),
+    ctxAct('timbre', 'music', 'Timbre da música…'),
     null,
     ctxAct('align', 'align', state.align ? 'Desalinhar as barras' : 'Alinhar as barras', 'B'),
     ctxAct('cols', 'cols', (() => { const b = document.querySelector('#stageHead [data-act="cols"] .ntip'); return b && b.firstChild ? b.firstChild.nodeValue : 'Colunas'; })(), 'C'),
@@ -4772,6 +4806,7 @@ const GD = {
              ['Direitos autorais', 'As letras são dos autores. Use-as para estudar e ensaiar.']] },
     { id: 'recursos', h: 'Outros recursos', p: 'O que mais o app faz, além de escrever a cifra.',
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
+              ['Timbre da música', 'Um lembrete do som principal do teclado em cada música, sozinho ou combinado (por exemplo, “Wurly + Grand Piano”). Clique em “Timbre”, ao lado do tom e do andamento, e marque até três. Se o seu não estiver na lista, digite o nome e tecle Enter para criar. Na lista, os botões ao lado de cada nome renomeiam e excluem o timbre, também nas músicas que o usam; o aviso permite desfazer. O timbre fica na própria música, vale em todos os repertórios e aparece embaixo do nome na lista do repertório.'],
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
               ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
               ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
@@ -4935,7 +4970,7 @@ function guiaPages() {
                ['Ir para um acorde', 'Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo.'],
                ['Barra de cima', 'Continuam o tom, o tamanho do texto, as barras alinhadas, a escrita da subdivisão, as colunas, editar (a música continua no editor) e parar.']])] },
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
-      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Barras alinhadas', 'Escrita da subdivisão', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
+      secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Timbre da música', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Barras alinhadas', 'Escrita da subdivisão', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'ouvir', t: 'Ouvir e estudar', lead: 'Ouça cada acorde e veja as notas no teclado.',
       secs: [df('acorde', 'Ouvir o acorde', null, [
                ['Ouvir', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde, ou use o botão de som no quadro de notas do acorde.'],
@@ -5321,7 +5356,7 @@ async function saveFile(name, text) {
 }
 function buildDataJson() {
   const data = Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps));
-  return JSON.stringify({ app: 'cifras', formato: 1, exportedAt: new Date().toISOString(), data }, null, 2);
+  return JSON.stringify({ app: 'cifras', formato: 1, exportedAt: new Date().toISOString(), data, timbres: store.timbres || undefined }, null, 2);
 }
 function openExport() {
   const d = modal('narrow', 'Exportar dados');
@@ -5383,14 +5418,14 @@ function parseImport(text) {
   if (!data || typeof data !== 'object') throw new Error('Arquivo sem dados reconhecíveis.');
   const out = {};
   for (const [id, v] of Object.entries(data)) {
-    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !v || typeof v !== 'object') continue;
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !v || typeof v !== 'object' || v.kind === 'timbres') continue;
     if (v.kind === 'rep') out[id] = { kind: 'rep', name: String(v.name || 'Sem nome').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : todayStr(), desc: String(v.desc || '').slice(0, 280), songIds: Array.isArray(v.songIds) ? v.songIds.filter(x => typeof x === 'string') : [], createdAt: String(v.createdAt || ''), updatedAt: String(v.updatedAt || '') };
     else out[id] = { name: String(v.name || 'Sem nome').slice(0, 120), singer: String(v.singer || '').slice(0, 120), key: String(v.key || '').slice(0, 8), meter: Cifra.meters.includes(v.meter) ? v.meter : '', bpm: String(v.bpm || '').slice(0, 8), draft: String(v.draft || '').slice(0, 50000), order: Number.isFinite(v.order) ? v.order : undefined, updatedAt: String(v.updatedAt || '') };
     if (out[id].order === undefined) delete out[id].order;
     if (v.kind !== 'rep' && v.nv >= 2) out[id].nv = Math.min(4, Math.floor(v.nv));
-    if (v.kind !== 'rep') { const mp = cleanMap(v.map); if (mp) out[id].map = mp; if (typeof v.video === 'string' && Video.ytId(v.video)) out[id].video = v.video.trim().slice(0, 300); }
+    if (v.kind !== 'rep') { const mp = cleanMap(v.map); if (mp) out[id].map = mp; if (typeof v.video === 'string' && Video.ytId(v.video)) out[id].video = v.video.trim().slice(0, 300); const tb = cleanTimbre(v.timbre); if (tb.length) out[id].timbre = tb; }
   }
-  return { exportedAt: payload.exportedAt || '', data: out };
+  return { exportedAt: payload.exportedAt || '', data: out, timbres: Array.isArray(payload.timbres) ? cleanNames(payload.timbres) : null };
 }
 function diffImport(data) {
   let add = 0, upd = 0, keep = 0;
@@ -5448,6 +5483,8 @@ function openImport() {
           const cur = (v.kind === 'rep' ? store.reps : store.songs).get(id);
           if (replace || !cur || String(v.updatedAt) > String(cur.updatedAt || '')) { await putDoc(id, v); n++; }
         }
+        // lista de timbres: ao substituir, vale a do arquivo; ao mesclar, entram os que faltam
+        if (parsed.timbres) await timbreCommit(replace ? parsed.timbres : timbreNames().concat(parsed.timbres), {});
         if (replace) for (const id of [...store.songs.keys(), ...store.reps.keys()]) if (!parsed.data[id]) await delDoc(id);
         d.close(); toast(n ? `Importação concluída: ${n} ${n === 1 ? 'item gravado' : 'itens gravados'}.` : 'Nada a importar: tudo já estava atualizado.');
         location.hash = '#repertorios'; route();
@@ -5622,7 +5659,7 @@ function renderList() {
     li.dataset.id = s.id; li.tabIndex = 0;
     if (s.id === state.sel) li.setAttribute('aria-current', 'true');
     const k = viewKey(s, s.id);
-    li.append(el('span', 'n', String(i + 1)), el('span', 't', Cifra.titleCase(s.name) || 'Sem nome'), el('span', 'k' + (trOf(s.id) ? ' tr' : ''), k ? k.name : (s.key || '—')));
+    li.append(el('span', 'n', String(i + 1)), timbreRow(li, s, el('span', 't', Cifra.titleCase(s.name) || 'Sem nome')), el('span', 'k' + (trOf(s.id) ? ' tr' : ''), k ? k.name : (s.key || '—')));
     const g = el('span', 'g'); g.innerHTML = ic('grip'); g.setAttribute('aria-hidden', 'true'); li.append(g);
     li.title = Cifra.titleCase(s.name);
     ol.append(li);
@@ -5711,6 +5748,7 @@ function renderStage() {
   if (trOf(state.sel)) tr.append(el('p', 's-orig', 'tom original ' + (Cifra.parseKey(s.key) || { name: s.key }).name));
   const trow = el('div', 's-trow'); trow.append(el('h1', 's-title', Cifra.titleCase(s.name) || 'Sem nome'));
   if (r.ok && r.notes.length) trow.append(suggDot(r.notes));
+  tr.append(timbreBtn(s, state.sel)); if (tbEl && tbId !== state.sel) closeTimbre();
   tt.append(trow, tr);
   const tools = el('div', 'tools');
   const zOut = iconBtn('zout', 'Diminuir texto', 'sm', 'l'), zIn = iconBtn('zin', 'Aumentar texto', 'sm');
@@ -6138,13 +6176,122 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
-  if (document.querySelector('.scrim') || popEl || trEl || mnuEl) return;
+  if (document.querySelector('.scrim') || popEl || trEl || mnuEl || tbEl) return;
   if ((e.key === 'f' || e.key === 'F') && (state.rep != null || state.page === 'song')) { e.preventDefault(); setStage(!state.stage, true); }
   else if (e.key === 'Escape' && state.stage) { e.preventDefault(); setStage(false, true); }
   else if (state.rep != null || state.page === 'song') Video.key(e);
 });
 // sair da tela da música desliga o palco
 window.addEventListener('hashchange', () => { if (Player.active() && state.rep == null && state.page !== 'song') { Player.stop(true); document.body.classList.remove('playmode'); } if (state.stage && state.rep == null && state.page !== 'song') { state.stage = false; document.body.classList.remove('stage'); if (document.fullscreenElement && stageFs) { stageFs = false; document.exitFullscreen().catch(() => {}); } } });
+
+/* timbre principal da música (lembrete): s.timbre = até 3 nomes, guardados na própria música */
+const TIMBRES = ['Grand Piano', 'Órgão', 'Pad', 'Rhodes', 'Soft Piano', 'Strings', 'Synth', 'Upright Piano', 'Wurly'], TB_MAX = 3;
+const TB_DOC = 'timbres';
+const cleanNames = (a, max = 200) => { const o = []; (Array.isArray(a) ? a : []).forEach(x => { if (typeof x !== 'string') return; const n = x.replace(/\s+/g, ' ').trim().slice(0, 40); if (n && !o.some(y => tbKey(y) === tbKey(n))) o.push(n); }); return o.slice(0, max); };
+const cleanTimbre = a => cleanNames(a, TB_MAX);
+const tbKey = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let tbEl = null, tbId = null;
+// a lista salva (ou a de fábrica) mais os que alguma música usa
+function timbreNames() { const m = new Map((store.timbres || TIMBRES).map(n => [tbKey(n), n])); store.songs.forEach(s => cleanTimbre(s.timbre).forEach(n => { if (!m.has(tbKey(n))) m.set(tbKey(n), n); })); return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); }
+function timbreBtn(s, id) {
+  const ns = cleanTimbre(s.timbre), b = el('button', 'tb-b' + (ns.length ? '' : ' no')); b.type = 'button'; b.dataset.act = 'timbre';
+  b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(!!tbEl && tbId === id)); b.setAttribute('aria-label', ns.length ? 'Timbre: ' + ns.join(' + ') : 'Escolher o timbre da música');
+  if (!ns.length) b.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+  b.append(el('span', null, ns.length ? ns.join(' + ') : 'Timbre'));
+  b.addEventListener('click', () => openTimbre(id)); return b;
+}
+function timbreRow(li, s, t) {
+  const ns = cleanTimbre(s.timbre); if (!ns.length) return t;
+  li.classList.add('tb'); const w = el('span', 'tb-t'), x = el('span', 'tb-s', ns.join(' + ')); w.append(t, x); return w;
+}
+function closeTimbre(refocus) {
+  if (!tbEl) return; tbEl.remove(); tbEl = null; tbId = null;
+  document.removeEventListener('mousedown', tbOutside, true); window.removeEventListener('keydown', tbEsc, true); window.removeEventListener('resize', tbPlace);
+  const b = document.querySelector('[data-act="timbre"]'); if (b) { b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); }
+}
+const tbOutside = e => { if (tbEl && !tbEl.contains(e.target) && !(e.target.closest && e.target.closest('[data-act="timbre"]'))) closeTimbre(); };
+const tbEsc = e => { if (e.key === 'Escape' && tbEl) { e.preventDefault(); e.stopPropagation(); const r = tbEl.querySelector('.tb-rn'); if (r) r._cancel(); else closeTimbre(true); } };
+function tbPlace() {
+  const b = document.querySelector('[data-act="timbre"]'); if (!b || !tbEl) return; const r = b.getBoundingClientRect();
+  tbEl.style.left = Math.max(12, Math.min(r.left - 16, innerWidth - tbEl.offsetWidth - 12)) + 'px'; tbEl.style.top = r.bottom + 8 + 'px';
+}
+function tbPaint() {
+  renderList(); const s = store.songs.get(state.sel), b = document.querySelector('[data-act="timbre"]');
+  if (s && b) b.replaceWith(timbreBtn(s, state.sel)); tbPlace();
+}
+// grava a lista (names, se mudou) e os timbres das músicas ({ id: [nomes] }). A tela muda na hora e volta atrás se não der para salvar.
+// Devolve como desfazer, ou null se falhou
+async function timbreCommit(names, songs) {
+  const pN = store.timbres, pS = {}, at = new Date().toISOString();
+  Object.keys(songs).forEach(id => { const s = store.songs.get(id); if (!s) return; pS[id] = cleanTimbre(s.timbre); store.songs.set(id, Object.assign({}, s, { timbre: cleanTimbre(songs[id]), updatedAt: at })); });
+  if (names) store.timbres = cleanNames(names);
+  tbPaint();
+  try {
+    if (store.mode !== 'db') persistLocal();
+    else await Promise.all([names && store.col.doc(TB_DOC).set({ kind: 'timbres', names: store.timbres }), ...Object.keys(pS).map(id => store.col.doc(id).update({ timbre: store.songs.get(id).timbre, updatedAt: at }))].filter(Boolean));
+    return () => timbreCommit(names ? pN || TIMBRES : null, pS);
+  } catch (e) {
+    if (names) store.timbres = pN; Object.keys(pS).forEach(id => { const c = store.songs.get(id); if (c) store.songs.set(id, Object.assign({}, c, { timbre: pS[id] })); });
+    tbPaint(); toast('Não foi possível salvar o timbre (' + errText(e) + ').'); return null;
+  }
+}
+const tbUsing = n => [...store.songs].filter(([, s]) => cleanTimbre(s.timbre).some(x => tbKey(x) === tbKey(n))).map(([id]) => id);
+// renomear (to = nome novo) ou excluir (to = null) um timbre da lista e de todas as músicas que o usam
+async function timbreChange(n, to) {
+  const k = tbKey(n), ids = tbUsing(n), songs = {}, sw = a => a.map(x => tbKey(x) === k ? to : x).filter(Boolean);
+  ids.forEach(id => { songs[id] = sw(cleanTimbre(store.songs.get(id).timbre)); });
+  const undo = await timbreCommit(sw(timbreNames()), songs); if (!undo) return;
+  const q = ids.length ? ' em ' + ids.length + (ids.length === 1 ? ' música' : ' músicas') : '';
+  toast(to ? '“' + n + '” agora é “' + to + '”' + q + '.' : '“' + n + '” excluído' + (ids.length ? ' da lista e de ' + ids.length + (ids.length === 1 ? ' música' : ' músicas') : '') + '.', 'Desfazer', async () => { await undo(); if (tbEl) tbEl._draw(); });
+}
+function openTimbre(id) {
+  if (tbEl) { closeTimbre(true); return; }
+  closePop(); closeTranspose(false); hideTip();
+  const p = el('div', 'tb-pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Timbre da música');
+  const inp = el('input', 'tb-in'); inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'Buscar ou criar timbre'; inp.setAttribute('aria-label', 'Buscar ou criar timbre');
+  const ls = el('div', 'tb-ls'), cur = () => cleanTimbre((store.songs.get(id) || {}).timbre);
+  const flip = (n, isNew) => {
+    const a = cur(), on = a.some(x => tbKey(x) === tbKey(n));
+    if (!on && a.length >= TB_MAX) { toast('Até ' + TB_MAX + ' timbres por música. Desmarque um para trocar.'); return; }
+    timbreCommit(isNew ? timbreNames().concat(n) : null, { [id]: on ? a.filter(x => tbKey(x) !== tbKey(n)) : a.concat(n) }); draw(n);
+  };
+  const cap = q => { q = q.replace(/\s+/g, ' ').trim(); return q && q[0].toUpperCase() + q.slice(1); };
+  // renomear na própria linha: Enter ou sair do campo grava, Esc desiste
+  const rename = (row, n) => {
+    const i = el('input', 'tb-rn'); i.type = 'text'; i.maxLength = 40; i.value = n; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Novo nome de ' + n);
+    let end = false; const done = ok => { if (end) return; end = true; const v = cap(i.value); if (ok && v && v !== n) { timbreChange(n, v); draw(v); } else draw(n); };
+    i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } });
+    i.addEventListener('blur', () => done(true)); i._cancel = () => done(false);
+    row.textContent = ''; row.append(i); i.focus(); i.select();
+  };
+  const act = (icn, lbl, fn) => { const b = el('button', 'tb-a'); b.type = 'button'; b.innerHTML = ic(icn); b.setAttribute('aria-label', lbl); b.title = lbl; b.addEventListener('click', fn); return b; };
+  const draw = foc => {
+    if (tbEl && tbEl !== p) return;
+    const q = cap(inp.value), k = tbKey(q), a = cur(), all = timbreNames(), top = ls.scrollTop; ls.textContent = '';
+    all.filter(n => tbKey(n).includes(k)).forEach(n => {
+      const row = el('div', 'tb-r'), b = el('button', 'tb-o'); b.type = 'button'; b.setAttribute('aria-pressed', String(a.some(x => tbKey(x) === tbKey(n))));
+      b.innerHTML = '<svg class="ck" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>'; b.append(el('span', null, n)); b.title = n;
+      b.addEventListener('click', () => flip(n));
+      row.append(b, act('edit', 'Renomear ' + n, () => rename(row, n)), act('del', 'Excluir ' + n, () => { timbreChange(n, null); draw(); inp.focus({ preventScroll: true }); }));
+      ls.append(row); if (foc === n && document.activeElement !== inp) b.focus({ preventScroll: true });
+    });
+    if (q && !all.some(n => tbKey(n) === k)) { const b = el('button', 'tb-o new', 'Criar “' + q + '”'); b.type = 'button'; b.addEventListener('click', () => { if (cur().length < TB_MAX) inp.value = ''; flip(q, true); }); ls.append(b); }
+    ls.scrollTop = top;
+  };
+  p._draw = draw;
+  inp.addEventListener('input', () => draw());
+  // Enter: o nome exato, senão o único que sobrou, senão cria
+  inp.addEventListener('keydown', e => { if (e.key !== 'Enter' || !inp.value.trim()) return; e.preventDefault(); const os = [...ls.querySelectorAll('.tb-o')], k = tbKey(inp.value.trim()); const b = os.find(x => !x.classList.contains('new') && tbKey(x.textContent) === k) || (os.length === 2 && os[1].classList.contains('new') && tbKey(os[0].textContent).startsWith(k) ? os[0] : os.find(x => x.classList.contains('new')));
+    if (b) { b.click(); if (!b.classList.contains('new')) { inp.value = ''; draw(); } } });
+  p.addEventListener('keydown', e => {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.target.closest('.tb-rn')) { e.preventDefault(); const f = [inp, ...ls.querySelectorAll('.tb-o')], i = f.indexOf(document.activeElement); const x = f[i + (e.key === 'ArrowDown' ? 1 : -1)]; x && x.focus(); }
+    if (e.key !== 'Tab') e.stopPropagation();
+  });
+  p.append(inp, ls); document.body.append(p); tbEl = p; tbId = id; draw(); tbPlace();
+  const b = document.querySelector('[data-act="timbre"]'); b && b.setAttribute('aria-expanded', 'true');
+  document.addEventListener('mousedown', tbOutside, true); window.addEventListener('keydown', tbEsc, true); window.addEventListener('resize', tbPlace);
+  if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true }); else { const o = ls.querySelector('.tb-o'); o && o.focus({ preventScroll: true }); }
+}
 
 /* tom de exibição: só muda o que aparece, nunca a cifra salva; fica guardado neste aparelho */
 let trEl = null;
