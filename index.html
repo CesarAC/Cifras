@@ -6797,7 +6797,7 @@ const Mapa = (() => {
   }
 
   /* nomes de seção: coletânea em português + os nomes que você já usou */
-  const SEC_NAMES = ['intro', 'verso', 'pré-refrão', 'refrão', 'pós-refrão', 'ponte', 'coro', 'tag', 'interlúdio', 'turnaround', 'instrumental', 'solo', 'ministração', 'rampa', 'virada', 'final', 'saída', 'parte A', 'parte B', 'parte C'];
+  const SEC_NAMES = ['intro', 'verso', 'pré-refrão', 'refrão', 'pós-refrão', 'ponte', 'coro', 'tag', 'vamp', 'interlúdio', 'turnaround', 'instrumental', 'solo', 'ministração', 'rampa', 'virada', 'final', 'saída', 'parte A', 'parte B', 'parte C'];
   const LS_NAMES = 'cifras_secnames_v1';
   const baseOf = n => String(n).trim().replace(/\s+\d+$/, '');
   const known = n => SEC_NAMES.some(x => x.toLowerCase() === n.toLowerCase());
@@ -7069,7 +7069,7 @@ const Mapa = (() => {
         sel = null; draw(); drawRail();
         toast(`Trecho “${nm}” excluído do mapa. Use “Desfazer” para trazê-lo de volta.`);
       };
-      const NOLYR = ['intro', 'interlúdio', 'turnaround', 'instrumental', 'ministração', 'saída'];
+      const NOLYR = ['intro', 'interlúdio', 'turnaround', 'instrumental', 'ministração', 'saída', 'final'];
       const add = (k, nm) => { const f = edit(() => addOcc(work, k, nm)); if (!f) return; draw(); drawRail(); select(f.id, k, true); toast(`Seção “${f.name}” adicionada.`); };
       // painel de escolha: seções desta música (com a cor delas no mapa) e seções sem letra, cada grupo em ordem alfabética
       const abc = (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
