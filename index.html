@@ -449,12 +449,15 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .it.sel .n{color:var(--limeT);font-weight:650}
 .it .t{font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* timbre principal da música */
-.tb-b{display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left}
-.tb-b span{border-bottom:1px solid transparent;transition:border-color .15s;overflow-wrap:anywhere}
-.tb-b:hover span,.tb-b[aria-expanded="true"] span{border-color:color-mix(in srgb,var(--tx) 45%,transparent)}
+/* a altura e a linha de base são as mesmas com e sem timbre: escolher não mexe no cabeçalho */
+.tb-b{display:inline-flex;align-items:baseline;gap:6px;line-height:1.45;max-width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left}
+.tb-b svg{flex:none;align-self:center}
+.tb-b span{text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .15s;overflow-wrap:anywhere}
+.tb-b:hover span,.tb-b[aria-expanded="true"] span{text-decoration-color:color-mix(in srgb,var(--tx) 45%,transparent)}
 .tb-b.no{color:var(--mu);font-weight:500}
 body.stage .tb-b.no,body.playmode .tb-b.no{display:none}
-@media (min-width:1061px){.s-head>.s-tt{flex:1 1 0;min-width:300px}}
+/* uma linha só: nome longo termina em reticências em vez de descer e empurrar o título */
+@media (min-width:761px){.s-head>.s-tt{flex:1 1 0;min-width:300px}.s-row{flex-wrap:nowrap}.s-row>*{flex:none}.s-row>.s-singer{flex:0 .2 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-row>.tb-b{flex:0 1 auto;min-width:60px}.tb-b span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .it.tb{padding-top:7px;padding-bottom:7px}
 .tb-t{min-width:0;display:flex;flex-direction:column;gap:1px}
 .tb-s{font-size:12px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -477,7 +480,7 @@ body.stage .tb-b.no,body.playmode .tb-b.no{display:none}
 .tb-o[aria-pressed="true"]{color:var(--tx);font-weight:600}
 .tb-o .ck{flex:none;opacity:0;fill:none;stroke:var(--limeT);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tb-o[aria-pressed="true"] .ck{opacity:1}
-@media (hover:none){.tb-a{opacity:1;width:44px;height:44px}.tb-rn{height:44px;font-size:16px}.tb-o{height:44px}.tb-b{min-height:40px}.tb-in{height:44px;font-size:16px}}
+@media (hover:none){.tb-a{opacity:1;width:44px;height:44px}.tb-rn{height:44px;font-size:16px}.tb-o{height:44px}.tb-in{height:44px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){.tb-pop{animation:none}}
 .trp{position:fixed;z-index:86;width:264px;background:var(--pop);border:1px solid var(--popBd);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow);animation:pin .12s ease-out}
 .trp h4{margin:0 0 10px;font-size:13px;font-weight:650;color:var(--mu)}
@@ -6192,7 +6195,7 @@ let tbEl = null, tbId = null;
 // a lista salva (ou a de fábrica) mais os que alguma música usa
 function timbreNames() { const m = new Map((store.timbres || TIMBRES).map(n => [tbKey(n), n])); store.songs.forEach(s => cleanTimbre(s.timbre).forEach(n => { if (!m.has(tbKey(n))) m.set(tbKey(n), n); })); return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); }
 function timbreBtn(s, id) {
-  const ns = cleanTimbre(s.timbre), b = el('button', 'tb-b' + (ns.length ? '' : ' no')); b.type = 'button'; b.dataset.act = 'timbre';
+  const ns = cleanTimbre(s.timbre), b = el('button', 'tb-b' + (ns.length ? '' : ' no')); b.type = 'button'; b.dataset.act = 'timbre'; if (ns.length) b.title = ns.join(' + ');
   b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(!!tbEl && tbId === id)); b.setAttribute('aria-label', ns.length ? 'Timbre: ' + ns.join(' + ') : 'Escolher o timbre da música');
   if (!ns.length) b.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
   b.append(el('span', null, ns.length ? ns.join(' + ') : 'Timbre'));
