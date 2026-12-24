@@ -461,6 +461,8 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .as-it:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .as-it .as-k{flex:none;min-width:34px;text-align:center;font-size:12px;font-weight:650;color:var(--mu);padding:2px 8px;border-radius:999px;background:var(--field)}.as-it .as-in{flex:none;color:var(--mu)}
 .mvit.as-it:disabled{opacity:.6}
+body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
+.as-rm{margin-right:auto}.as-rm[hidden]{display:none}
 .as-no{padding:26px 10px;color:var(--mu);font-size:13px;text-align:center}
 .ord-dlg .mb{position:relative}
 .or-b{position:relative;user-select:none;-webkit-user-select:none}
@@ -1756,7 +1758,7 @@ body:has(.modal.edm.playing) .pd-mm,body:has(.modal.edm.playing) .pd-tip{z-index
         <button class="ib sm" id="bRepHide" type="button" aria-label="Ocultar repertório"><span class="ntip r">Ocultar repertório</span></button>
       </div>
     </div>
-    <button class="addrow" id="bNew" type="button"><span class="pl">ICON:plus</span>Adicionar música<span class="kb">N</span></button>
+    <button class="addrow" id="bNew" type="button"><span class="pl">ICON:plus</span>Adicionar música</button>
     <ol class="list" id="list" aria-describedby="dndHelp"></ol>
     <p class="sr" id="dndHelp">Arraste para reordenar, ou use Alt com as setas para cima e para baixo.</p>
     <div class="rep-e hide" id="repEmpty">Este repertório ainda não tem músicas. Use “Adicionar música” para colocar a primeira.</div>
@@ -4933,7 +4935,7 @@ const GD = {
               ['Modo palco', 'Esconde o menu e o repertório e deixa a cifra em destaque, com só os botões de texto, tocar, vídeo e palco. Entra e sai pelo botão “Palco” ou pela tecla F.'],
               ['Vídeo da música', 'Cole um link do YouTube no campo “Vídeo da música” do editor, ou deixe a “Busca automática” achar o vídeo. Na tela da música, o vídeo abre ao lado da cifra ou numa janela flutuante. O vídeo e o play não tocam juntos: abrir um fecha o outro.'],
               ['Imprimir ou salvar em PDF', 'No menu ⋯ da música, ou no botão da impressora no alto do repertório, para imprimir todas de uma vez. Escolha 1 ou 2 colunas, acordes ou graus e, se houver, com ou sem anotações. Cada música começa em uma página, no tom de exibição e no arranjo daquele repertório. Para gerar o arquivo, escolha “Salvar como PDF” na janela do navegador.'],
-              ['Adicionar músicas ao repertório', '“Adicionar música” (tecla N) abre as suas cifras em ordem alfabética. Busque por nome ou cantor, marque quantas quiser e adicione todas de uma vez: elas entram no fim, na ordem em que foram marcadas. Para escrever uma cifra do zero, use “Criar música nova”, no alto. A cifra é a mesma em todos os repertórios: editar em um muda nos outros.'],
+              ['Adicionar músicas ao repertório', '“Adicionar música” abre as suas cifras em ordem alfabética. Busque por nome ou cantor, marque quantas quiser e adicione todas de uma vez: elas entram no fim, na ordem em que foram marcadas. Para escrever uma cifra do zero, use “Criar música nova”, no alto, ou a tecla N na tela do repertório. “Remover todas” esvazia o repertório sem excluir as cifras. A cifra é a mesma em todos os repertórios: editar em um muda nos outros.'],
               ['Ordenar músicas', 'Para um ajuste rápido, arraste a música na própria lista; Esc durante o arraste devolve ao lugar. Num repertório longo, use o botão “Ordenar músicas”, no alto do painel: as músicas aparecem em colunas, e você arrasta de uma para outra ou clica no número e digita a nova posição. No teclado, Alt com as setas move a música. A ordem só muda ao clicar em “Salvar ordem”.'],
               ['Duplicar repertório', 'Passe o mouse no cartão do repertório, na tela inicial, e use o botão de copiar (ou o botão direito). A cópia leva a ordem e os arranjos. As músicas são as mesmas: editar uma muda nos dois repertórios.'],
               ['Sem internet', 'Na versão publicada, depois do primeiro acesso com internet o app abre também sem rede, com as cifras da sua conta. O que você mudar sobe quando a conexão voltar. Os vídeos do YouTube precisam de internet. No palco, no play e na rolagem automática, a tela não apaga sozinha.'],
@@ -5323,7 +5325,7 @@ function renderAtalhos() {
     g('Editor do arranjo', 'Com um bloco da trilha em foco', [['← →', 'Ir para o bloco ao lado'], ['Shift+← / Shift+→', 'Mover o bloco'], ['+ / −', 'Tocar uma vez a mais ou a menos'], ['Delete', 'Tirar o bloco do arranjo'], ['Enter / Espaço', 'Selecionar o bloco']]),
     g('Menu do botão direito', 'Na cifra e nas listas', [['Botão direito', 'Ações do acorde, compasso, seção ou item da lista sob o ponteiro'], ['Tecla Menu / Shift+F10', 'O mesmo menu, para o item em foco'], ['↑ ↓ e Enter', 'Escolher no menu'], ['Shift+botão direito', 'Menu do navegador']]),
     g('Vídeo da música', 'Na tela da música, quando ela tem vídeo cadastrado', [['V', 'Abrir ou fechar o vídeo'], ['K', 'Tocar ou pausar o vídeo aberto (sem vídeo aberto, toca a cifra)'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos no vídeo']]),
-    g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Adicionar música (no repertório e em Cifras) ou criar repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
+    g('Em qualquer tela', 'Fora de campos de texto', [['N', 'Criar música nova (no repertório e em Cifras) ou criar repertório (na tela inicial)'], ['?', 'Abrir esta tela'], ['Esc', 'Fechar o painel, o popup ou a janela aberta']]),
     g('Lista do repertório', 'Com uma música da lista em foco', [['↑ / ↓', 'Ir para a música de cima ou de baixo'], ['Enter / Espaço', 'Abrir a música'], ['Alt+↑ / Alt+↓', 'Mudar a música de posição']]),
     g('Formulário da música', 'Ao criar ou editar', [['Ctrl+S', 'Salvar'], ['Esc', 'Fechar (pede confirmação se houver alterações)'], ['K', 'Fora do rascunho: tocar ou pausar o vídeo do rodapé, se aberto, ou a cifra'], ['Shift+J / Shift+L', 'Fora do rascunho: voltar ou avançar 10 segundos'], ['Alt+K', 'Com o vídeo aberto no rodapé, mesmo digitando: tocar ou pausar o vídeo'], ['Alt+J / Alt+L', 'Com o vídeo aberto no rodapé, mesmo digitando: voltar ou avançar 10 segundos'], ['↓', 'No campo Tom, abrir a lista de tons'], ['Enter', 'Na lista de tons, escolher o tom destacado']]),
     g('Mapa da música', 'No nome de um trecho, ao revisar o mapa', [['↑ / ↓', 'Abrir a lista de seções e percorrê-la'], ['Enter', 'Escolher a seção destacada'], ['Esc', 'Fechar a lista sem trocar']]),
@@ -6225,7 +6227,7 @@ document.addEventListener('keydown', e => {
     if (d) { e.preventDefault(); sa.scrollBy({ top: d, behavior: 'smooth' }); return; }
     if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); sa.scrollTo({ top: e.key === 'Home' ? 0 : sa.scrollHeight, behavior: 'smooth' }); return; }
   }
-  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); addSongs(); }
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openEditor(null); }
 });
 // atalhos da barra de ferramentas da música: uma tecla, fora de campos de texto. Sem Ctrl/Alt/⌘ para não
 // chocar com o navegador (Ctrl+/−/=, Ctrl+T, Ctrl+S…) nem com o sistema; o botão precisa estar visível e ativo
@@ -6853,7 +6855,7 @@ function addSongs() {
   if (state.rep && state.rep !== ORPH && store.reps.has(state.rep) && store.songs.size) openAddSongs(state.rep); else openEditor(null);
 }
 function openAddSongs(repId) {
-  const inRep = new Set(repSongIds(repId)), pick = new Set(); let q = '';
+  let inRep = new Set(repSongIds(repId)), q = ''; const pick = new Set();
   const all = [...store.songs.entries()].map(([id, s]) => { const k = Cifra.parseKey(s.key), name = Cifra.titleCase(s.name) || 'Sem nome', singer = s.singer ? Cifra.titleCase(s.singer) : ''; return { id, name, singer, key: k ? k.name : s.key || '', hay: normS(name + ' ' + singer) }; })
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }) || a.singer.localeCompare(b.singer, 'pt-BR'));
   const d = modal('add-dlg', 'Adicionar músicas');
@@ -6895,7 +6897,23 @@ function openAddSongs(repId) {
       toast(add.length === 1 ? 'Música adicionada ao repertório.' : `${add.length} músicas adicionadas ao repertório.`);
     } catch (e) { foot(); toast('Não foi possível adicionar (' + errText(e) + ').'); }
   });
-  f.append(c, go); d.mb.append(sr, nw, ls); d.m.append(f); fill(); foot(); si.focus();
+  // esvaziar: as músicas só saem deste repertório (as cifras e os arranjos continuam guardados)
+  const rm = el('button', 'btn sm ghost danger as-rm', 'Remover todas'); rm.type = 'button'; rm.title = 'Remover todas as músicas do repertório';
+  const redraw = () => { renderAll(); if (!d.sc.isConnected) return; inRep = new Set(repSongIds(repId)); inRep.forEach(id => pick.delete(id)); rm.hidden = !inRep.size; fill(); foot(); };
+  rm.hidden = !inRep.size;
+  rm.addEventListener('click', () => {
+    const prev = repSongIds(repId), n = prev.length, nm = (store.reps.get(repId) || {}).name || 'repertório';
+    confirmDlg('Remover todas as músicas?', `${n === 1 ? 'A música sai' : `As ${n} músicas saem`} de “${nm}”, mas ${n === 1 ? 'continua' : 'continuam'} em Cifras.`, 'Remover todas', async () => {
+      try { await setRepSongs(repId, []); } catch (e) { redraw(); toast('Não foi possível remover (' + errText(e) + ').'); return; }
+      redraw(); si.focus();
+      toast(n === 1 ? 'Música removida do repertório.' : `${n} músicas removidas do repertório.`, 'Desfazer', async () => {
+        const back = prev.filter(id => store.songs.has(id)), cur = repSongIds(repId);
+        try { await setRepSongs(repId, back.concat(cur.filter(id => !back.includes(id)))); } catch (e) { toast('Não foi possível desfazer.'); return; }
+        redraw();
+      });
+    });
+  });
+  f.append(rm, c, go); d.mb.append(sr, nw, ls); d.m.append(f); fill(); foot(); si.focus();
 }
 
 /* ordenar músicas: o repertório inteiro à vista, em colunas; arrasta ou digita a posição. Só grava em "Salvar ordem" */
