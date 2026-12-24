@@ -448,6 +448,9 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .it .n{font-size:12.5px;color:var(--fa);font-variant-numeric:tabular-nums;text-align:right}
 .it.sel .n{color:var(--limeT);font-weight:650}
 .it .t{font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* aviso de conexão: no pé da tela, ao lado do menu; só existe quando há problema */
+.netst{position:fixed;left:96px;bottom:20px;z-index:30;padding:7px 12px;border:1px solid var(--popBd);border-radius:10px;background:var(--pop);color:var(--mu);font-size:12.5px;font-weight:550;pointer-events:none}
+body.stage .netst,body.playmode .netst{display:none}
 /* timbre principal da música */
 /* a altura e a linha de base são as mesmas com e sem timbre: escolher não mexe no cabeçalho */
 .tb-b{display:inline-flex;align-items:baseline;gap:6px;line-height:1.45;max-width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left}
@@ -1705,6 +1708,7 @@ body:has(.modal.edm.playing) .pd-mm,body:has(.modal.edm.playing) .pd-tip{z-index
 </div>
 </div>
 <div data-app id="pagerHost"></div>
+<div data-app id="netSt" class="netst hide" role="status"></div>
 <div data-app id="toast" role="status" aria-live="polite"></div>
 <div data-app id="tip" class="tip hide" role="tooltip"></div>
 
@@ -2459,7 +2463,7 @@ const Cifra = (() => {
     }
 
     {
-      let curM = meter, pend = null; const seen = new Set();
+      let curM = METERS[meter] ? meter : '4/4', pend = null; const seen = new Set();
       for (const it of secs) {
         if (it.type === 'key') continue;
         for (const l of it.lines) { if (!l.measures) continue; for (const m of l.measures) {
@@ -3746,6 +3750,11 @@ function setStore() {
     else { d.classList.add('warn'); t = 'Salvo só neste navegador'; }
     w.append(d, el('span', null, t));
   });
+  // aviso de conexão: só aparece quando algo ainda não chegou à conta ou a lista pode estar velha
+  const n = $('#netSt'); if (!n) return;
+  const off = store.mode === 'db' && (navigator.onLine === false || fb.slow || store.stale);
+  const msg = !off ? '' : fb.wait ? 'Sem conexão · as alterações sobem quando a internet voltar' : 'Sem conexão · a lista pode estar desatualizada';
+  if (n.textContent !== msg) n.textContent = msg; n.classList.toggle('hide', !msg);
 }
 // notação 2: o "<" vale dentro do tempo em que está escrito. Cifras gravadas antes são convertidas só na memória; vão para o banco quando salvas
 const migNotes = new Map();
@@ -3779,12 +3788,15 @@ function useLocal() {
 const persistLocal = () => lsSet(LS_SONGS, Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps), store.timbres ? { [TB_DOC]: { kind: 'timbres', names: store.timbres } } : {}));
 // ouve a coleção (claude.ai ou Firebase: as duas têm a mesma forma) e devolve a função de parar
 function listenCol() {
-  const timer = setTimeout(() => { store.stale = true; setStore(); }, 10000);
-  return store.col.onSnapshot(snap => {
+  let timer = 0;
+  const off = () => { clearTimeout(timer); timer = 0; }, arm = () => { if (!timer) timer = setTimeout(() => { store.stale = true; setStore(); }, 10000); };
+  arm();
+  const stop = store.col.onSnapshot(snap => {
     ingest(snap.docs.map(d => [d.id, d.data()]));
-    if (!snap.metadata.fromCache) { clearTimeout(timer); store.stale = false; }
+    if (!snap.metadata.fromCache) { off(); store.stale = false; } else arm();
     setStore(); if (!state.dragging) route();
-  }, err => { clearTimeout(timer); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
+  }, err => { off(); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
+  return () => { off(); stop && stop(); };
 }
 async function initStore() {
   setStore();
@@ -3805,7 +3817,17 @@ const FB_CFG = { apiKey: 'AIzaSyBsv5zEEVtgnvD9bBdocK7Iia2c6D428I0', authDomain: 
 const FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 // no claude.ai os dados ficam na conta do Claude; no Pages (ou com ?fb na URL, para testar), no Firebase
 const useFirebase = () => !window.claude && (location.hostname === 'cesarac.github.io' || new URLSearchParams(location.search).has('fb'));
-const fb = { A: null, F: null, auth: null, db: null, stop: null, uid: null };
+const fb = { A: null, F: null, auth: null, db: null, stop: null, uid: null, wait: 0, slow: false };
+// sem rede, o Firestore guarda a alteração na hora e a envia depois, mas a promessa só termina quando o servidor confirma.
+// O app espera a confirmação por pouco tempo e segue; se o servidor recusar mais tarde, avisa
+function fbAck(p) {
+  let late = false, done = false; fb.wait++;
+  const end = () => { done = true; fb.wait--; if (!fb.wait) fb.slow = false; setStore(); };
+  p = p.then(v => { fb.slow = false; end(); return v; }, e => { end(); if (late) toast('Uma alteração não foi aceita pela sua conta (' + errText(e) + ').'); throw e; });
+  p.catch(() => {});
+  return Promise.race([p, new Promise(res => setTimeout(() => { if (!done) { late = true; fb.slow = true; setStore(); } res(); }, fb.slow || navigator.onLine === false ? 60 : 3000))]);
+}
+['online', 'offline'].forEach(ev => window.addEventListener(ev, () => setStore()));
 async function initFirebase() {
   try {
     const [{ initializeApp }, A, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(FB_SDK + f)));
@@ -3828,7 +3850,7 @@ function fbStart(user) {
   // mesma forma da coleção do claude.ai: o resto do app não muda
   store.col = {
     onSnapshot: (ok, bad) => F.onSnapshot(cref, { includeMetadataChanges: true }, ok, bad),
-    doc: id => { const r = F.doc(cref, id); return { set: d => F.setDoc(r, d), update: p => F.updateDoc(r, p), delete: () => F.deleteDoc(r) }; },
+    doc: id => { const r = F.doc(cref, id); return { set: d => fbAck(F.setDoc(r, d)), update: p => fbAck(F.updateDoc(r, p)), delete: () => fbAck(F.deleteDoc(r)) }; },
   };
   store.mode = 'db'; store.stale = false; setStore();
   fb.stop = listenCol();
@@ -4341,7 +4363,9 @@ function openArr(s, r) {
   if (ch && ch.legacy) vers.push({ id: 'a' + Date.now().toString(36), name: ch.name, list: arrResolve(r, ch.list) || orig.slice(), fresh: true });
   let curV = ch ? (ch.legacy ? vers[vers.length - 1].id : ch.id) : 'orig';
   if (!vers.some(v => v.id === curV)) curV = 'orig';
-  const removed = new Set();
+  const removed = new Set(), sid = state.sel, repId = state.rep;
+  // outros repertórios que tocam esta música com a versão
+  const usedBy = vid => [...store.reps].filter(([k, x]) => k !== repId && x.arr && x.arr[sid] && x.arr[sid].v === vid);
   let sel = -1, drag = null, renaming = false;
   const V = () => vers.find(v => v.id === curV);
   const list = () => curV === 'orig' ? orig : V().list;
@@ -4462,7 +4486,13 @@ function openArr(s, r) {
   const rn = el('button', 'btn sm ghost'), rm = el('button', 'btn sm ghost'); rn.type = rm.type = 'button';
   rn.innerHTML = ic('edit'); rn.append(document.createTextNode('Renomear')); rm.innerHTML = ic('del'); rm.append(document.createTextNode('Apagar versão'));
   rn.addEventListener('click', () => { renaming = true; draw(); });
-  rm.addEventListener('click', () => { const v = V(); if (!v) return; if (!v.fresh) removed.add(v.id); vers = vers.filter(x => x !== v); curV = 'orig'; sel = -1; draw(); });
+  rm.addEventListener('click', () => {
+    const v = V(); if (!v) return;
+    const go = () => { if (!v.fresh) removed.add(v.id); vers = vers.filter(x => x !== v); curV = 'orig'; sel = -1; draw(); use.focus(); };
+    const us = v.fresh ? [] : usedBy(v.id); if (!us.length) { go(); return; }
+    const nm = us.map(([, x]) => '“' + (x.name || 'Sem nome') + '”').sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    confirmDlg('Apagar “' + v.name + '”?', (nm.length > 1 ? 'Os repertórios ' + nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] + ' também usam' : 'O repertório ' + nm[0] + ' também usa') + ' esta versão e ' + (nm.length > 1 ? 'voltarão' : 'voltará') + ' à ordem da cifra.', 'Apagar versão', go);
+  });
   vtools.append(rn, rm);
   const ph = el('div', 'arr-sub'); ph.append(el('span', null, 'Seções da cifra'), el('small', null, 'clique para acrescentar no fim ou arraste para a trilha'));
   d.mb.append(vb, stage, sb, ph, pal);
@@ -4475,8 +4505,9 @@ function openArr(s, r) {
     const arrs = vers.map(v => ({ id: v.id, name: v.name, list: toList(v.list) }));
     const before = JSON.stringify(s.arrs || []), after = JSON.stringify(arrs);
     try {
-      if (before !== after) await putDoc(state.sel, Object.assign({}, store.songs.get(state.sel) || s, { arrs, updatedAt: new Date().toISOString() }));
-      await setRepArr(state.rep, state.sel, pick === 'orig' ? null : { v: pick });
+      if (before !== after) await putDoc(sid, Object.assign({}, store.songs.get(sid) || s, { arrs, updatedAt: new Date().toISOString() }));
+      await setRepArr(repId, sid, pick === 'orig' ? null : { v: pick });
+      for (const vid of removed) for (const [k] of usedBy(vid)) await setRepArr(k, sid, null);
     } catch (e) { toast('Não foi possível salvar o arranjo.'); return; }
     renderStage(); toast(pick === 'orig' ? 'Neste repertório vale a ordem da cifra.' : 'Arranjo “' + (vers.find(v => v.id === pick) || {}).name + '” neste repertório.');
   });
@@ -4580,8 +4611,20 @@ let lastMX = 0, lastMY = 0; document.addEventListener('mousemove', e => { lastMX
 document.addEventListener('mouseleave', () => { if (repMode !== 'hover') return; if (lastMX >= innerWidth - 12 && repBand(lastMY)) { repCancelClose(); return; } repScheduleClose(260); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.app').classList.contains('rep-open') && !document.querySelector('.scrim') && !popEl) { setRepOverlay(false); $('#repToggle').focus(); } });
 
+// guarda onde está o foco (busca ou linha da tabela) e devolve a função que o repõe depois de redesenhar a mesma página
+function keepFocus(pg) {
+  const a = document.activeElement, nop = () => {};
+  if (!a || !document.body.classList.contains('pg-' + pg)) return nop;
+  if (a.matches('.topbar .cif-find input')) {
+    const v = a.value, s = a.selectionStart, e = a.selectionEnd;
+    return () => { const n = $('.topbar .cif-find input'); if (!n) return; if (n.value !== v) n.value = v; n.focus({ preventScroll: true }); n.setSelectionRange(s, e); };
+  }
+  const id = a.matches('table.cif tr[data-id]') && a.dataset.id;
+  return id ? () => { const n = [...document.querySelectorAll('table.cif tr[data-id]')].find(x => x.dataset.id === id); n && n.focus({ preventScroll: true }); } : nop;
+}
 function renderAll() {
   const pg = state.rep != null ? 'rep' : state.page;
+  const back = keepFocus(pg);
   document.querySelectorAll('.topbar .cif-find').forEach(x => x.remove());
   document.querySelector('.app').classList.toggle('home', pg !== 'rep');
   document.body.className = document.body.className.replace(/\bpg-\S+/g, '').trim() + ' pg-' + pg + (pg === 'song' ? ' pg-rep' : '');
@@ -4593,8 +4636,8 @@ function renderAll() {
   if (pg === 'song') { $('#pagerHost').textContent = ''; applyRepLayout(false); renderStage(); setStore(); return; }
   applyRepLayout(false);
   if (pg === 'home') { renderHome(); setStore(); return; }
-  if (pg === 'cifras') { renderCifras(); setStore(); return; }
-  if (pg === 'guia') { renderGuia(); setStore(); return; }
+  if (pg === 'cifras') { renderCifras(); back(); setStore(); return; }
+  if (pg === 'guia') { renderGuia(); back(); setStore(); return; }
   if (pg === 'atalhos') { renderAtalhos(); setStore(); return; }
   const r = state.rep === ORPH ? null : store.reps.get(state.rep);
   $('#repTab').textContent = state.rep === ORPH ? 'Cifras sem repertório' : (r ? r.name : 'Repertório');
@@ -4608,7 +4651,7 @@ function route() {
   const hsh = location.hash.slice(1);
   let rep = null;
   const page = hsh === 'cifras' ? 'cifras' : hsh === 'guia' ? 'guia' : hsh === 'atalhos' ? 'atalhos' : hsh.startsWith('c-') ? 'song' : 'home';
-  if (state.page !== page && !hsh.startsWith('r-') && hsh !== ORPH) { state.page = page; window.scrollTo(0, 0); }
+  if (state.page !== page) { state.page = page; window.scrollTo(0, 0); }
   if (hsh === ORPH) rep = ORPH;
   else if (hsh.startsWith('r-')) rep = hsh.slice(2);
   if (rep && store.mode !== 'loading' && rep !== ORPH && !store.reps.has(rep)) { rep = null; if (location.hash) history.replaceState(null, '', '#repertorios'); }
@@ -5365,7 +5408,7 @@ function openExport() {
   const sum = el('div', 'xsum');
   [[nR, nR === 1 ? 'repertório' : 'repertórios'], [nS, nS === 1 ? 'cifra' : 'cifras'], [new Date().toLocaleDateString('pt-BR'), 'data do arquivo']].forEach(([v, l]) => { const c = el('div'); c.append(el('b', null, String(v)), el('span', null, l)); sum.append(c); });
   const ul = el('ul', 'xlist');
-  ['Baixa um arquivo .json só com os dados: repertórios, cifras, cantores, a ordem das músicas, os vídeos e a letra das músicas mapeadas.', 'Use “Importar dados” para levar esse arquivo para outra conta, outro navegador ou uma cópia do app.'].forEach(t => ul.append(el('li', null, t)));
+  ['Baixa um arquivo .json só com os dados: repertórios, cifras, cantores, a ordem das músicas, os arranjos, as anotações, os vídeos e a letra das músicas mapeadas.', 'Use “Importar dados” para levar esse arquivo para outra conta, outro navegador ou uma cópia do app.'].forEach(t => ul.append(el('li', null, t)));
   d.mb.append(sum, ul);
   const f = el('div', 'mf');
   const c = el('button', 'btn sm ghost', 'Cancelar'); c.type = 'button'; c.addEventListener('click', d.close);
@@ -5404,6 +5447,23 @@ function cleanMap(m) {
     };
   } catch (e) { return null; }
 }
+// anotações, versões de arranjo e a versão escolhida em cada repertório, vindas de arquivo: só os campos conhecidos, com limites
+const impS = (x, n) => String(x == null ? '' : x).slice(0, n);
+function cleanAnn(a) {
+  const pick = (o, re) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => re.test(k) && v && typeof v === 'object' && v.t).slice(0, 500).map(([k, v]) => [k, { n: impS(v.n, 200), t: impS(v.t, 280) }]));
+  const s = pick(a && a.s, /^\d+$/), m = pick(a && a.m, /^-?\d+:\d+$/);
+  return Object.keys(s).length || Object.keys(m).length ? { s, m } : null;
+}
+const cleanArrList = l => (Array.isArray(l) ? l : []).filter(x => x && Number.isInteger(x.i) && x.i >= 0).slice(0, 200).map(x => ({ i: x.i, n: impS(x.n, 200) }));
+const cleanArrs = a => (Array.isArray(a) ? a : []).filter(v => v && typeof v.id === 'string' && v.id).slice(0, 50).map(v => ({ id: v.id.slice(0, 64), name: impS(v.name, 40), list: cleanArrList(v.list) })).filter(v => v.list.length);
+function cleanRepArr(a) {
+  const out = {};
+  Object.entries(a && typeof a === 'object' ? a : {}).slice(0, 500).forEach(([id, v]) => {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !v) return;
+    if (Array.isArray(v)) { const l = cleanArrList(v); if (l.length) out[id] = l; } else if (typeof v.v === 'string' && v.v) out[id] = { v: v.v.slice(0, 64) };
+  });
+  return Object.keys(out).length ? out : null;
+}
 /* importar: arquivo .json de dados (também aceita os HTML exportados por versões anteriores) */
 function parseImport(text) {
   let payload = null;
@@ -5424,7 +5484,8 @@ function parseImport(text) {
     else out[id] = { name: String(v.name || 'Sem nome').slice(0, 120), singer: String(v.singer || '').slice(0, 120), key: String(v.key || '').slice(0, 8), meter: Cifra.meters.includes(v.meter) ? v.meter : '', bpm: String(v.bpm || '').slice(0, 8), draft: String(v.draft || '').slice(0, 50000), order: Number.isFinite(v.order) ? v.order : undefined, updatedAt: String(v.updatedAt || '') };
     if (out[id].order === undefined) delete out[id].order;
     if (v.kind !== 'rep' && v.nv >= 2) out[id].nv = Math.min(4, Math.floor(v.nv));
-    if (v.kind !== 'rep') { const mp = cleanMap(v.map); if (mp) out[id].map = mp; if (typeof v.video === 'string' && Video.ytId(v.video)) out[id].video = v.video.trim().slice(0, 300); const tb = cleanTimbre(v.timbre); if (tb.length) out[id].timbre = tb; }
+    if (v.kind !== 'rep') { const mp = cleanMap(v.map); if (mp) out[id].map = mp; if (typeof v.video === 'string' && Video.ytId(v.video)) out[id].video = v.video.trim().slice(0, 300); const tb = cleanTimbre(v.timbre); if (tb.length) out[id].timbre = tb; const an = cleanAnn(v.ann); if (an) out[id].ann = an; const vs = cleanArrs(v.arrs); if (vs.length) out[id].arrs = vs; }
+    else { const ar = cleanRepArr(v.arr); if (ar) out[id].arr = ar; }
   }
   return { exportedAt: payload.exportedAt || '', data: out, timbres: Array.isArray(payload.timbres) ? cleanNames(payload.timbres) : null };
 }
@@ -6667,16 +6728,19 @@ function openReps(sid) {
 }
 
 /* excluir com desfazer */
-async function removeWithUndo(id) {
+// go: o que fechar antes de excluir (o editor); se a pessoa cancelar, ele continua aberto como estava
+async function removeWithUndo(id, go) {
   const s = store.songs.get(id); if (!s) return;
-  if (state.page === 'song' && state.rep == null) {
+  if (state.rep == null) {
     const reps = songReps(id);
     confirmDlg('Excluir esta cifra?', reps.length ? `Ela será removida de ${reps.length === 1 ? '1 repertório' : reps.length + ' repertórios'} e excluída. Essa ação não pode ser desfeita.` : 'Essa ação não pode ser desfeita.', 'Excluir', async () => {
-      try { for (const r of reps) await setRepSongs(r.id, repSongIds(r.id).filter(x => x !== id)); await delDoc(id); toast('Cifra excluída.'); location.hash = '#cifras'; }
+      if (go) go();
+      try { for (const r of reps) await setRepSongs(r.id, repSongIds(r.id).filter(x => x !== id)); await delDoc(id); toast('Cifra excluída.'); if (location.hash === '#cifras') route(); else location.hash = '#cifras'; }
       catch (e) { toast('Não foi possível excluir (' + errText(e) + ').'); }
     });
     return;
   }
+  if (go) go();
   const repId = state.rep, copy = Object.assign({}, s), list = sorted(), idx = list.findIndex(x => x.id === id);
   const r = repId !== ORPH ? store.reps.get(repId) : null;
   const prevIds = r ? (r.songIds || []).slice() : null;
@@ -6697,6 +6761,10 @@ async function removeWithUndo(id) {
 }
 
 /* ---------------- modais ---------------- */
+// a janela da frente: o play, o vídeo e as dicas também ficam presos ao fim da página, então conta só as janelas
+const topScrim = () => { const l = document.querySelectorAll('.scrim'); return l[l.length - 1] || null; };
+// menu ou balão aberto por cima da janela: o teclado é dele
+const overModal = () => !!(popEl || mnuEl || annPop || trEl || tbEl);
 function modal(cls, title, onClose) {
   const prev = document.activeElement;
   const sc = el('div', 'scrim'); const m = el('div', 'modal' + (cls ? ' ' + cls : '')); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
@@ -6709,11 +6777,12 @@ function modal(cls, title, onClose) {
     request() { onClose ? onClose(api) : api.close(); }
   };
   const key = e => {
-    if (e.key === 'Escape' && document.querySelector('.scrim:last-of-type') === sc) {
+    if (e.key === 'Escape' && topScrim() === sc && !overModal()) {
       if (sc.querySelector('.lb:not(.hide)') || sc.querySelector('.calp') || ddEl) return;
+      if (Player.helpOpen()) { e.preventDefault(); e.stopPropagation(); Player.toggleHelp(false); return; }
       e.preventDefault(); e.stopPropagation(); api.request();
     }
-    if (e.key === 'Tab' && document.querySelector('.scrim:last-of-type') === sc) {
+    if (e.key === 'Tab' && topScrim() === sc && !overModal()) {
       const f = [...m.querySelectorAll('button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
       if (!f.length) return; const a = f[0], z = f[f.length - 1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
@@ -7345,7 +7414,7 @@ const Video = (() => {
       const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev && prev(); res(window.YT); };
       const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { apiP = null; res(null); }; document.head.append(s);
       // sem resposta (bloqueado pelo ambiente): desiste depois de alguns segundos
-      setTimeout(() => res(window.YT && window.YT.Player ? window.YT : null), 8000);
+      setTimeout(() => { const ok = window.YT && window.YT.Player; if (!ok) { apiP = null; s.remove(); } res(ok ? window.YT : null); }, 8000);
     });
     return apiP;
   }
@@ -8061,11 +8130,12 @@ function openEditor(id, gotoLine, presetDraft) {
   const vid = Video.editor(() => iVid.value);
   if (s) {
     const delb = el('button', 'btn sm ghost danger'); delb.type = 'button'; delb.innerHTML = ic('del'); delb.append(document.createTextNode('Excluir música'));
-    delb.addEventListener('click', () => { Player.stop(true); document.body.classList.remove('playmode'); d.close(); removeWithUndo(id); });
+    delb.addEventListener('click', () => removeWithUndo(id, () => { Player.stop(true); document.body.classList.remove('playmode'); d.close(); }));
     fL.append(delb);
   }
   const cancel = el('button', 'btn sm ghost', 'Cancelar'); cancel.type = 'button'; cancel.addEventListener('click', () => d.request());
-  const save = el('button', 'btn sm pri', s ? 'Salvar alterações' : 'Salvar no repertório'); save.type = 'button';
+  const inRep = !!state.rep && state.rep !== ORPH;
+  const save = el('button', 'btn sm pri', s ? 'Salvar alterações' : inRep ? 'Salvar no repertório' : 'Salvar música'); save.type = 'button';
   const rs = el('div', 'ed-rs');
   fL.append(st); fR.append(cancel, save); f.append(fL, vid.el, rs, fR); d.m.append(f, mapF);
   // clicar nos controles não tira o cursor do rascunho: dá para pausar e seguir digitando
@@ -8121,10 +8191,14 @@ function openEditor(id, gotoLine, presetDraft) {
     e.preventDefault(); e.stopImmediatePropagation();
   };
   document.addEventListener('keydown', edKey, true);
+  // fechar ou recarregar a aba com algo por salvar: o navegador pergunta antes
+  let mapTouched = false; ['input', 'click'].forEach(ev => mapV.addEventListener(ev, () => { mapTouched = true; }));
+  const onLeave = e => { if (dirty() || (mapTouched && d.m.classList.contains('mapping'))) { e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', onLeave);
   if (fromStage) Player.attach(plRoot);
   const close0 = d.close;
   d.close = () => {
-    document.removeEventListener('keydown', edKey, true);
+    document.removeEventListener('keydown', edKey, true); window.removeEventListener('beforeunload', onLeave);
     clearTimeout(plTm); close0(); vid.close();
     if (fromStage && Player.active()) Player.attach({ onState: playState }); else Player.stop(true);
     if (backStage) renderStage();
@@ -8289,7 +8363,7 @@ function openEditor(id, gotoLine, presetDraft) {
       if (b.video) doc.video = b.video.slice(0, 300);
       await putSong(sid, doc);
       if (!id && state.rep && state.rep !== ORPH && !repSongIds(state.rep).includes(sid)) await setRepSongs(state.rep, repSongIds(state.rep).concat(sid));
-      d.close(); if (!id && state.rep == null && state.page === 'cifras') location.hash = '#c-' + sid; else select(sid); toast(s ? 'Alterações salvas.' : 'Música adicionada ao repertório.');
+      d.close(); if (!id && state.rep == null && state.page === 'cifras') location.hash = '#c-' + sid; else select(sid); toast(s ? 'Alterações salvas.' : inRep ? 'Música adicionada ao repertório.' : 'Música adicionada.');
     } catch (e) { save.disabled = false; toast('Não foi possível salvar (' + errText(e) + ').'); }
   });
   d.m.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!d.m.classList.contains('mapping')) save.click(); } });
