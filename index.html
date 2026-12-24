@@ -5242,7 +5242,7 @@ const GD = {
       ['coro 2x', 'Repetir a seção', '“2x” ao lado do nome repete a seção inteira.', ''],
       ['1 5 6m 4 2x', 'Repetir a linha', '“2x” no fim da linha de cifra repete só aquela linha.', inC('1 5 6m 4 2x')],
       ['{ … } 2x', 'Repetir um bloco', '“{” e “} 2x”, cada um em linha própria, repetem as linhas entre eles. Na cifra aparecem como ||: … :||; com 3x ou mais, o número fica ao lado do :||.', ''],
-      ['1ª vez · 2ª vez', 'Casas de 1ª e 2ª vez', 'Para um bloco que repete com finais diferentes. Dentro do bloco, cada uma em linha própria: as linhas depois de “1ª vez” tocam na primeira passada e voltam ao ||:; as de “2ª vez” tocam na última e seguem adiante. Na cifra, cada casa ganha um colchete numerado (1., 2.) em cima.', ''],
+      ['1ª vez · 2ª vez', 'Casas de 1ª e 2ª vez', 'Para um bloco que repete com finais diferentes. Dentro do bloco, cada uma em linha própria: as linhas depois de “1ª vez” tocam em todas as passadas menos a última e voltam ao ||:; as de “2ª vez” tocam na última e seguem adiante. Na partitura, o número da casa diz as passadas: num bloco 3x, “1. 2.” e “3.”. Na cifra, cada casa ganha um colchete numerado (1., 2.) em cima.', ''],
       ['verso ...', 'Reaproveitar uma seção', 'Reescreve uma seção que já apareceu, com deixa e repetições. As intensidades da original não são copiadas; para marcar uma, escreva-a em linha própria logo abaixo (ex.: “f”), e ela vale desde o começo da cópia.', ''],
       ['passagem pro refrão:', 'Garantir o nome da seção', 'Dois-pontos no fim fazem a linha ser lida como nome de seção, e não como letra.', '']] },
     { id: 'dinamica', h: 'Dinâmica', p: 'Sempre em linha própria, entre as linhas de cifra. Vale a partir da linha seguinte até a próxima indicação. Na cifra aparece como na partitura; ao tocar a música, o som não muda de intensidade.', items: [
@@ -5296,6 +5296,7 @@ const GD = {
       ['Crescendo e diminuendo', 'Aumentar ou diminuir a intensidade aos poucos. Na partitura, um sinal que se abre ou que se fecha.'],
       ['Dedilhado', 'O número do dedo que toca cada nota: 1 é o polegar e 5, o mínimo, nas duas mãos.'],
       ['Em bloco', 'Todas as notas do acorde ao mesmo tempo.'],
+      ['Marcato', 'O sinal ^: um acento mais forte que o comum (>), em geral também um pouco mais curto. É como o acento da cifra aparece na partitura.'],
       ['MusicXML', 'Formato de arquivo aberto para levar uma partitura de um programa a outro.'],
       ['Posição aberta e fechada', 'Fechada: as notas ficam o mais juntas possível. Aberta: ficam mais espalhadas pelo teclado.'],
       ['Quiáltera', 'Grupo de notas iguais que cabe num espaço que não se divide assim, como três notas no lugar de duas (a tercina).'],
@@ -7184,10 +7185,12 @@ const Score = (() => {
     const [num, den] = String(mt || '4/4').split('/').map(Number), d8 = den === 8, comp = d8 && num % 3 === 0 && num > 3;
     return { mt: num + '/' + den, M: num * (d8 ? 4 : 8), u: d8 ? 4 : 8, beat: comp ? 12 : d8 ? 4 : 8, grp: comp ? 12 : 8, comp, d8, cut: mt === '5/4' ? 24 : mt === '7/8' ? 16 : 0 };
   }
+  // grupo de colcheias em que um instante cai; o 7/8 se lê em 2 + 2 + 3
+  const grpAt = (s, f) => f.mt === '7/8' ? Math.min(2, Math.floor(s / 8 + 1e-6)) : Math.floor(s / f.grp + 1e-6);
   function fits(s, v, e, f) {
     if (s + v > e) return false;
     if (f.comp) return v >= 12 ? s % 12 === 0 && v !== 32 && v !== 16 && (v !== 48 || s === 0) : (v < 8 || s % 4 === 0) && Math.floor(s / 12) === Math.floor((s + v - 1) / 12);
-    if (v === 48 || (v === 32 && s)) return false;
+    if (v === 48 || (v === 32 && s) || (f.M === 32 && v === 12 && s === 8)) return false; // no 4/4, o 3º tempo fica à vista
     if (v >= f.beat) return s % f.beat === 0 || (!f.d8 && v === 8 && s % 16 === 4 && s + 8 === e); // colcheia, semínima, colcheia
     return Math.floor(s / f.beat) === Math.floor((s + v - 1) / f.beat);
   }
@@ -7315,11 +7318,11 @@ const Score = (() => {
   // r: a cifra como aparece (com arranjo, seções repetidas); r0: a cifra original, de onde sai o tom de cada trecho
   function model(r, r0, key0, P) {
     const vm = voices(r, P), secs = [], all = []; let sec = null, snd = null, num = 0, pend = null, mtP = null;
-    const kAt = []; { let k = keyCount(key0); r0.lines.forEach((L, i) => { if (L.k === 'tom') k = keyCount(Cifra.parseKey(L.text.replace(/^TOM: /, ''))); kAt[i] = k; }); }
+    const kAt = [], mAt = []; { let k = keyCount(key0), n = !!(key0 && key0.minor); r0.lines.forEach((L, i) => { if (L.k === 'tom') { const z = Cifra.parseKey(L.text.replace(/^TOM: /, '')); k = keyCount(z); n = !!(z && z.minor); } kAt[i] = k; mAt[i] = n; }); }
     let tom = null;
     const need = () => (pend = pend || { cues: [], dyn: null });
     r.lines.forEach((L, li) => {
-      const kc = kAt[L.oi != null ? L.oi : li];
+      const kc = kAt[L.oi != null ? L.oi : li], mn = mAt[L.oi != null ? L.oi : li];
       if (L.k === 'tom') { tom = L; return; }
       if (L.k === 'sec') { const m = /^(.*?)( \((\d+)x\))?$/.exec(L.text); sec = { L, name: m[1], rep: L.rep || 1, tom, kc, ms: [], cues: [], end: [] }; tom = null; if (pend) { const p = secs[secs.length - 1]; (p ? p.end : sec.cues).push(...pend.cues); pend = pend.dyn ? { cues: [], dyn: pend.dyn } : null; } secs.push(sec); return; }
       if (!sec) { if (L.k !== 'cue' && L.k !== 'dyn' && L.k !== 'grid') return; sec = { L: {}, name: '', rep: 1, tom, kc, ms: [], cues: [], end: [] }; tom = null; secs.push(sec); }
@@ -7328,7 +7331,7 @@ const Score = (() => {
       if (L.k !== 'grid') return;
       L.cells.forEach((c, ci) => {
         const f = mtInfo(c.mt), pid = li + '.' + ci;
-        const m = { li, ci, L, c, f, M: f.M, pid, opid: L.oi != null ? L.oi + '.' + ci : null, sec, kc, n: ++num, key: P ? P.key(li, ci) : null, a0: !ci, a1: ci === L.cells.length - 1, segs: [], nts: [], pre: pend, newMt: f.mt !== mtP };
+        const m = { li, ci, L, c, f, M: f.M, pid, opid: L.oi != null ? L.oi + '.' + ci : null, sec, kc, mn, n: ++num, key: P ? P.key(li, ci) : null, a0: !ci, a1: ci === L.cells.length - 1, segs: [], nts: [], pre: pend, newMt: f.mt !== mtP };
         pend = null; mtP = f.mt; m.first = !sec.ms.length; sec.ms.push(m); all.push(m);
         if (c.kind === 'pct') { m.pct = true; return; }
         if (c.kind === 'seq') { m.seq = (c.notes || []).map(noteHead).filter(Boolean); m.segs.push({ s: 0, e: f.M, rest: true, whole: true, hide: true }); snd = null; return; }
@@ -7365,6 +7368,8 @@ const Score = (() => {
       s.badge = '';
       if (s.rep > 1 && s.ms.length) { if (nest) s.badge = s.rep + 'x'; else { s.ms[0].rs = true; const z = s.ms[s.ms.length - 1]; z.bar = 'rep'; z.times = s.rep + 'x'; } } else if (s.rep > 1) s.badge = s.rep + 'x';
     });
+    // casas: cada uma mostra as passadas em que é tocada (num bloco 3x, "1. 2." e "3.")
+    secs.forEach(s => { let g = []; const end = () => { if (!g.length) return; const nE = Math.max(...g.map(m => m.L.ending)), n = Math.max(nE, ...g.map(m => m.L.bEnd || 0)); g.forEach(m => { const k = m.L.ending; m.vz = k === nE ? [n] : k === nE - 1 ? Array.from({ length: n - k }, (_, i) => k + i) : [k]; m.vl = m.vz.length > 3 ? m.vz[0] + '.–' + m.vz[m.vz.length - 1] + '.' : m.vz.map(v => v + '.').join(' '); }); g = []; }; s.ms.forEach(m => { if (!m.L.ending || (g.length && m.L.ending < g[g.length - 1].L.ending)) end(); if (m.L.ending) g.push(m); }); end(); });
     all.forEach((m, i) => { m.idx = i; const nx = all[i + 1]; if (nx && m.bar === '|' && (nx.newMt || nx.kc !== m.kc)) m.bar = 'dbl'; figures(m, P); });
     accidentals(all);
     return { secs, all, oct: octave(all), P, hair: P ? hairs(all, P) : [] };
@@ -7474,7 +7479,7 @@ const Score = (() => {
   function place(m, q) {
     if (!m.cols.length) return Math.max(6, 6 * Math.sqrt(q)) + (m.vis.some(p => p.g && p.g.nc) ? 1 : 0);
     const C = m.cols; let x = PADL + C[0].L;
-    C.forEach((c, i) => { c.x = x; const nx = C[i + 1]; x += Math.max(c.R + .4 + (nx ? nx.L : 0), spOf(c.dt) * q); });
+    C.forEach((c, i) => { c.x = x; const nx = C[i + 1]; const tie = nx && nx.ps.some(p => p.tieIn); x += Math.max(c.R + (tie ? 1.25 : .4) + (nx ? nx.L : 0), spOf(c.dt) * q); });
     // o nome de um acorde não encosta no seguinte
     let prev = null;
     C.forEach((c, i) => { if (!c.lw) return; if (prev) { const d = prev.x + prev.lw + .7 - c.x; if (d > 0) { for (let t = i; t < C.length; t++) C[t].x += d; x += d; } } prev = c; });
@@ -7491,7 +7496,7 @@ const Score = (() => {
     const dirOf = l => { const mid = l[0].st || o.fc ? 22 : 34 - o.oct * 7, is = l.flatMap(p => p.hs.map(h => h.i)); return mid - Math.min(...is) > Math.max(...is) - mid ? 1 : -1; };
     Object.values(by).forEach(l => {
       let cur = null;
-      l.forEach(p => { if (p.rest || p.v >= 8) { cur = null; return; } const w = p.tup || Math.floor(p.s / m.f.grp); if (cur && cur.w === w) cur.l.push(p); else m.beams.push(cur = { w, l: [p] }); });
+      l.forEach(p => { if (p.rest || p.v >= 8) { cur = null; return; } const w = p.tup || grpAt(p.s, m.f); if (cur && cur.w === w) cur.l.push(p); else m.beams.push(cur = { w, l: [p] }); });
       l.forEach(p => { if (!p.rest) p.dir = p.up ? 1 : p.two ? -1 : dirOf([p]); });
     });
     m.tups = [...new Set(m.ps.filter(p => p.tup).map(p => p.tup))]; m.tups.forEach(t => { t.l = m.ps.filter(p => p.tup === t); const d = dirOf(t.l); t.l.forEach(p => { p.dir = d; }); });
@@ -7600,10 +7605,17 @@ const Score = (() => {
         gl.forEach(k => { q += G(k, x, y + .72 * z, '', z); x += GL[k][0] * z; }); out[0].push(q); see(0, y + s * .85);
       });
       // dedilhado: mão direita em cima da nota, mão esquerda embaixo; os números na ordem das notas
-      if (o.fing) m.vis.forEach(p => { if (!p.fg || !/[1-5]/.test(p.fg)) return; const low = p.st === 1, e = p.v >= 32 ? [] : [p.bt != null ? p.bt : p.tip], cx = p.x + headW(p.v) / 2, ds = [...p.fg].filter(c => c !== '0'); let y = low ? Math.max(6.1, Math.max(...p.ys, ...e) + 2.1) : Math.min(-.7, Math.min(...p.ys, ...e) - .85); (low ? ds.reverse() : ds).forEach(c => { B[mi][p.st].push(G('n' + c, cx - .45, y, 'sc-fn', 1.12)); see(p.st, low ? y + .2 : y - 1.4); y += low ? 1.35 : -1.35; }); if (!low) p.fy = y + 1.35; });
+      if (o.fing) m.vis.forEach(p => { if (!p.fg || !/[1-5]/.test(p.fg)) return; const low = p.st === 1, e = p.v >= 32 ? [] : [p.bt != null ? p.bt : p.tip], cx = p.x + headW(p.v) / 2, ds = [...p.fg].filter(c => c !== '0'); let y = low ? Math.max(6.1, Math.max(...p.ys, ...e) + 2.1) : Math.min(-.7, Math.min(...p.ys, ...e) - .85); (low ? ds.reverse() : ds).forEach(c => { B[mi][p.st].push(G('n' + c, cx - .45, y, 'sc-fn', 1.12)); see(p.st, low ? y + .2 : y - 1.4); y += low ? 1.35 : -1.35; }); p.fy = low ? y - 1.35 : y + 1.35; });
       // marcas sobre o acorde: acento marcado, fermata, "l.v." (ataca e deixa soar)
-      m.cols.forEach(c => { if (!c.ps) return; const p = c.ps.find(q => !q.st && !q.vc && q.att && q.g.src); if (!p || !p.hs) return; const it = p.g.src.it, cx = p.x + headW(p.v) / 2; let y = Math.min(-.3, Math.min(...p.ys) - .8, p.v < 32 && p.dir > 0 ? (p.bm ? Math.min(...p.bm.l.map(q => q.tip)) - .3 : p.tip) - .4 : 9, p.fy != null ? p.fy - 1.7 : 9);
-        if (it.hit) { out[0].push(ev(p, G('marc', cx - .47, y))); y -= 1.35; see(0, y); } if (it.ferm) { out[0].push(ev(p, G('ferm', cx - 1.21, y))); see(0, y - 1.5); } });
+      m.vis.forEach(p => { p.mk = []; });
+      for (let st = 0; st < o.staves; st++) m.vis.forEach(p => {
+        if (p.st !== st || p.vc || !p.hs || !p.g.src || !p.g.att || p.s !== p.g.s) return; const it = p.g.src.it; if (!it.hit && !it.ferm) return;
+        let z = p; if (it.ferm) m.vis.forEach(q => { if (q.st === st && !q.vc && q.hs && q.g === p.g && q.tieIn && Math.abs(q.s - z.s - z.v) < 1e-6) z = q; });
+        // lugar da marca: acima da mão direita; na esquerda, embaixo e invertida
+        const s = st ? 1 : -1, far = st ? Math.max : Math.min, base = q => far(st ? 4.3 : -.3, far(...q.ys) + s * .8, q.v < 32 && (q.dir > 0) === !st ? (q.bm ? far(...q.bm.l.map(w => w.tip)) + s * .3 : q.tip) + s * .4 : st ? -9 : 9, q.fy != null ? q.fy + s * (st ? .5 : 1.7) : st ? -9 : 9);
+        const put = (q, k, w, h, y) => { const x = q.x + headW(q.v) / 2 - w / 2; out[st].push(ev(q, st ? G(k, x, y).replace(/scale\(([\d.]+)\)/, 'scale($1 -$1)') : G(k, x, y))); see(st, y + s * h); q.mk.push({ k, x0: x - .2, x1: x + w + .2, y0: Math.min(y, y + s * h) - .15, y1: Math.max(y, y + s * h) + .15 }); };
+        let y = base(p); if (it.hit && !p.tieIn) { put(p, 'marc', .94, 1.15, y); y += s * 1.35; } if (it.ferm) put(z, 'ferm', 2.42, 1.5, z === p ? y : base(z));
+      });
     });
     function ledger(st, a, b, hi, lo) { let s = ''; for (let y = 5; y <= lo + .01; y++) s += Hz(a - .4, b + .4, y, ENG.led); for (let y = -1; y >= hi - .01; y--) s += Hz(a - .4, b + .4, y, ENG.led); return s; }
     // ligaduras: de cada nota para a mesma nota da figura seguinte; na quebra de linha, metade em cada lado
@@ -7651,7 +7663,7 @@ const Score = (() => {
       // casa de 1ª e 2ª vez
       if (m.L.ending) {
         const pv = S.ms[i - 1], nx = S.ms[i + 1], st = m.a0 && m.L.endFirst, cont = pv && pv.L.ending === m.L.ending && !st, end = m.a1 && m.L.endLast, a = (i ? m.x0 : S.hd - .2) + (cont ? 0 : .15), b = e - (end ? .12 : 0);
-        d.push(Hz(a, b, yV, ENG.thin)); if (st) d.push(V(a + .08, yV - .08, yV + 1.6, ENG.thin), T(m.L.ending + '.', a + .5, yV + 1.35, 1.35, 'sc-x')); if (end && m.bar === 'rep') d.push(V(b - .08, yV - .08, yV + 1.6, ENG.thin));
+        d.push(Hz(a, b, yV, ENG.thin)); if (st) d.push(V(a + .08, yV - .08, yV + 1.6, ENG.thin), T(m.vl, a + .5, yV + 1.35, 1.35, 'sc-x')); if (end && m.bar === 'rep') d.push(V(b - .08, yV - .08, yV + 1.6, ENG.thin));
       }
       m.segs.forEach(g => { if (g.att && g.src.it.dia) { const c = m.cols.find(c => c.t === g.s); if (c) d.push(T('l.v.', m.px + c.x, yLv, 1.45, 'sc-lv')); } });
     });
@@ -8090,19 +8102,19 @@ function scoreXML(s, r, r0, key0) {
   function note(p, m) {
     const V = `<voice>${p.vo}</voice>`, S = `<staff>${p.st + 1}</staff>`; if (p.whole) return `<note><rest measure="yes"/><duration>${D(m.M)}</duration>${V}${S}</note>`;
     const [ty, dot] = TY[p.v], tm = p.tup ? `<time-modification><actual-notes>${p.tup.t}</actual-notes><normal-notes>${p.tup.a}</normal-notes></time-modification>` : '', head = `<type>${ty}</type>${dot ? '<dot/>' : ''}`, du = `<duration>${D(len(p))}</duration>`;
-    if (!p.hs) return `<note><rest/>${du}${V}${head}${tm}${S}</note>`; const src = !p.vc && p.att && p.g.src && p.g.att && !p.nt && p.sq == null && !p.st ? p.g.src.it : null;
+    if (!p.hs) return `<note><rest/>${du}${V}${head}${tm}${S}</note>`; const own = !p.vc && p.g.src && p.g.att && !p.nt && p.sq == null, src = own && p.s === p.g.s && !p.tieIn ? p.g.src.it : null, fz = own && p.g.src.it.ferm && (p.s === p.g.s || p.tieIn) && !m.ps.some(q => q.st === p.st && !q.vc && q.hs && q.g === p.g && q.tieIn && Math.abs(q.s - p.s - p.v) < 1e-6);
     return p.hs.map((h, i) => {
       const n = p.ms[i], a = h.a, nt = [], sl = h.sl; if (!sl) { if (p.ti.has(n)) nt.push('<tied type="stop"/>'); if (p.to.has(n)) nt.push('<tied type="start"/>'); }
       if (!i && p.tup) { const l = m.pct ? null : p.tup.l || m.ps.filter(q => q.tup === p.tup), z = l || L.find(q => q.m === m).ps.filter(q => q.tup === p.tup); if (z[0].s === p.s) nt.push('<tuplet type="start"/>'); if (z[z.length - 1].s === p.s) nt.push('<tuplet type="stop"/>'); }
-      if (p.fg && p.fg[i] !== '0') nt.push(`<technical><fingering>${p.fg[i]}</fingering></technical>`); if (!i && src && src.hit) nt.push('<articulations><strong-accent/></articulations>'); if (!i && src && src.ferm) nt.push('<fermata/>');
+      if (p.fg && p.fg[i] !== '0') nt.push(`<technical><fingering>${p.fg[i]}</fingering></technical>`); if (!i && src && src.hit) nt.push(`<articulations><strong-accent type="${p.st ? 'down' : 'up'}"/></articulations>`); if (!i && fz) nt.push(`<fermata type="${p.st ? 'inverted' : 'upright'}"/>`);
       return `<note>${i ? '<chord/>' : ''}<pitch><step>${'CDEFGAB'[((h.i % 7) + 7) % 7]}</step>${a ? `<alter>${a}</alter>` : ''}<octave>${Math.floor(h.i / 7)}</octave></pitch>${du}${!sl && p.ti.has(n) ? '<tie type="stop"/>' : ''}${!sl && p.to.has(n) ? '<tie type="start"/>' : ''}${V}${head}${h.acc ? `<accidental>${{ nat: 'natural', sharp: 'sharp', flat: 'flat', dsharp: 'double-sharp', dflat: 'flat-flat' }[h.acc]}</accidental>` : ''}${tm}${p.two ? '<stem>down</stem>' : p.vc ? '<stem>up</stem>' : ''}${sl ? '<notehead>slash</notehead>' : ''}${S}${nt.length ? `<notations>${nt.join('')}</notations>` : ''}</note>`;
     }).join('');
   }
   const bpm = Number(String(s.bpm || '').replace(',', '.')), hr = M.hair;
   L.forEach(({ m, ps }, i) => {
     const f = m.f, a = [], first = !i, sec = m.first ? m.sec : null, nx = M.all[i + 1]; o.push(`<measure number="${m.n}">`);
-    if (m.rs || (m.L.ending && m.a0 && m.L.endFirst)) o.push(`<barline location="left">${m.rs ? '<bar-style>heavy-light</bar-style>' : ''}${m.L.ending && m.a0 && m.L.endFirst ? `<ending number="${m.L.ending}" type="start">${m.L.ending}.</ending>` : ''}${m.rs ? '<repeat direction="forward"/>' : ''}</barline>`);
-    if (first) a.push(`<divisions>${8 * K}</divisions>`); if (first || m.kc !== M.all[i - 1].kc) a.push(`<key><fifths>${m.kc}</fifths></key>`); if (first || m.newMt) { const [x, y] = f.mt.split('/'); a.push(`<time><beats>${x}</beats><beat-type>${y}</beat-type></time>`); }
+    if (m.rs || (m.L.ending && m.a0 && m.L.endFirst)) o.push(`<barline location="left">${m.rs ? '<bar-style>heavy-light</bar-style>' : ''}${m.L.ending && m.a0 && m.L.endFirst ? `<ending number="${m.vz.join(', ')}" type="start">${m.vl}</ending>` : ''}${m.rs ? '<repeat direction="forward"/>' : ''}</barline>`);
+    if (first) a.push(`<divisions>${8 * K}</divisions>`); if (first || m.kc !== M.all[i - 1].kc) a.push(`<key><fifths>${m.kc}</fifths><mode>${m.mn ? 'minor' : 'major'}</mode></key>`); if (first || m.newMt) { const [x, y] = f.mt.split('/'); a.push(`<time><beats>${x}</beats><beat-type>${y}</beat-type></time>`); }
     if (first) a.push(`<staves>2</staves><clef number="1"><sign>G</sign><line>2</line>${M.oct ? '<clef-octave-change>-1</clef-octave-change>' : ''}</clef><clef number="2"><sign>F</sign><line>4</line></clef>`); if (a.length) o.push(`<attributes>${a.join('')}</attributes>`);
     if (first && bpm > 0) o.push(`<direction placement="above"><direction-type><metronome><beat-unit>${f.d8 ? 'eighth' : 'quarter'}</beat-unit><per-minute>${bpm}</per-minute></metronome></direction-type><staff>1</staff><sound tempo="${f.d8 ? bpm / 2 : bpm}"/></direction>`);
     if (sec) { if (sec.name) o.push(`<direction placement="above"><direction-type><rehearsal>${X(sec.name + (sec.badge ? ' ' + sec.badge : ''))}</rehearsal></direction-type><staff>1</staff></direction>`); sec.cues.forEach(c => o.push(words(c.text, 1, 'above', ' font-style="italic"'))); }
@@ -8117,7 +8129,7 @@ function scoreXML(s, r, r0, key0) {
     });
     back(m.M); if (nx == null || nx.first) (nx == null || nx.first ? m.sec.end : []).forEach(c => o.push(words(c.text, 1, 'above', ' font-style="italic"')));
     const en = m.L.ending && m.a1 && m.L.endLast, rp = m.bar === 'rep', bs = rp || m.bar === 'fin' ? 'light-heavy' : m.bar === 'dbl' ? 'light-light' : ''; if (m.times && rp) o.push(words(m.times, 1, 'above'));
-    if (bs || en) o.push(`<barline location="right">${bs ? `<bar-style>${bs}</bar-style>` : ''}${en ? `<ending number="${m.L.ending}" type="${rp ? 'stop' : 'discontinue'}"/>` : ''}${rp ? `<repeat direction="backward"${parseInt(m.times) > 2 ? ` times="${parseInt(m.times)}"` : ''}/>` : ''}</barline>`);
+    if (bs || en) o.push(`<barline location="right">${bs ? `<bar-style>${bs}</bar-style>` : ''}${en ? `<ending number="${m.vz.join(', ')}" type="${rp ? 'stop' : 'discontinue'}"/>` : ''}${rp ? `<repeat direction="backward"${parseInt(m.times) > 2 ? ` times="${parseInt(m.times)}"` : ''}/>` : ''}</barline>`);
     o.push('</measure>');
   });
   return `<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${X(Cifra.titleCase(s.name) || 'Sem nome')}</work-title></work><identification>${s.singer ? `<creator type="artist">${X(Cifra.titleCase(s.singer))}</creator>` : ''}<encoding><software>Cifras</software><encoding-date>${todayStr()}</encoding-date></encoding></identification><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">\n${o.join('\n')}\n</part></score-partwise>\n`;
@@ -8147,17 +8159,19 @@ const Edu = (() => {
   const nm = h => PT[md(h.i)] + (h.a ? ' ' + ACN[h.a] : ''), sn = h => PT[md(h.i)] + AC[h.a], ci = h => LT[md(h.i)] + AC[h.a];
   const FIG = { 48: ['semibreve', 1], 32: ['semibreve'], 24: ['mínima', 1], 16: ['mínima'], 12: ['semínima', 1], 8: ['semínima'], 6: ['colcheia', 1], 4: ['colcheia'], 3: ['semicolcheia', 1], 2: ['semicolcheia'], 1: ['fusa'] };
   const fig = (v, pl) => { const [n, d] = FIG[v] || ['figura']; return n + (pl ? 's' : '') + (d ? ' pontuada' + (pl ? 's' : '') : ''); }, cap = s => s[0].toUpperCase() + s.slice(1);
-  const len = (v, f) => { if (f.d8) { const n = v / 4, t = v / 12; return (({ .25: 'um quarto de colcheia', .5: 'meia colcheia', .75: 'três quartos de colcheia', 1: '1 colcheia', 1.5: '1 colcheia e meia' })[n] || n + ' colcheias') + (f.comp && Number.isInteger(t) ? t === 1 ? ', que é 1 tempo' : `, que são ${t} tempos` : ''); } const n = v / 8; return ({ .125: 'um oitavo de tempo', .25: 'um quarto de tempo', .375: 'três oitavos de tempo', .5: 'meio tempo', .75: 'três quartos de tempo', 1: '1 tempo', 1.5: '1 tempo e meio' })[n] || (n % 1 === .5 ? Math.floor(n) + ' tempos e meio' : n + ' tempos'); };
+  const len = (v, f) => { if (f.d8) { const n = v / 4, t = v / 12; return (({ .25: 'um quarto de colcheia', .5: 'meia colcheia', .75: 'três quartos de colcheia', 1: '1 colcheia', 1.5: '1 colcheia e meia' })[n] || n + ' colcheias') + (f.comp && Number.isInteger(t) ? t === 1 ? ', ou 1 tempo' : `, ou ${t} tempos` : ''); } const n = v / 8; return ({ .125: 'um oitavo de tempo', .25: 'um quarto de tempo', .375: 'três oitavos de tempo', .5: 'meio tempo', .75: 'três quartos de tempo', 1: '1 tempo', 1.5: '1 tempo e meio' })[n] || (n % 1 === .5 ? Math.floor(n) + ' tempos e meio' : n + ' tempos'); };
   const at = (s, f) => { const b = f.d8 ? 4 : 8, i = Math.floor(s / b + 1e-6); return i + 1 + ['', ' e', ' &', ' a'][Math.floor((s - i * b) / (b / 4) + 1e-6)]; };
   // "no 2 &"; entre uma sílaba e outra da contagem, "logo depois do 2 &"
   const when = (s, f, de) => { const q = s / (f.d8 ? 1 : 2), ex = Math.abs(q - Math.round(q)) < .01, x = at(s, f); return ex ? (de ? 'do ' : 'no ') + x : (de ? 'de ' : '') + 'logo depois do ' + x; };
   // lugar na pauta: y = 0 na linha de cima, 4 na de baixo
   const place = y => { if (y < 0 || y > 4) { const up = y < 0, d = up ? -y : y - 4, n = Math.floor(d + .01); return !n ? up ? 'logo acima da 5ª linha' : 'logo abaixo da 1ª linha' : Number.isInteger(y) ? `na ${ORD[n]} linha suplementar ${up ? 'de cima' : 'de baixo'}` : `${up ? 'acima' : 'abaixo'} da ${ORD[n]} linha suplementar ${up ? 'de cima' : 'de baixo'}`; } return Number.isInteger(y) ? `na ${5 - y}ª linha` : `no ${Math.floor(4 - y) + 1}º espaço`; };
-  const ROLE = { 1: 'fundamental', b3: 'terça menor', 3: 'terça maior', 5: 'quinta', b5: 'quinta diminuta', '#5': 'quinta aumentada', b7: 'sétima menor', 7: 'sétima maior', bb7: 'sétima diminuta', 6: 'sexta', 9: 'nona', b9: 'nona menor', 4: 'quarta', 2: 'segunda', 11: 'décima primeira', '#11': 'décima primeira aumentada', 13: 'décima terceira', b13: 'décima terceira menor' };
+  const ROLE = { 1: 'fundamental', b3: 'terça menor', 3: 'terça maior', 5: 'quinta justa', b5: 'quinta diminuta', '#5': 'quinta aumentada', b7: 'sétima menor', 7: 'sétima maior', bb7: 'sétima diminuta', b6: 'sexta menor', 6: 'sexta maior', 9: 'nona', b9: 'nona menor', '#9': 'nona aumentada', 4: 'quarta', 2: 'segunda', 11: 'décima primeira', '#11': 'décima primeira aumentada', 13: 'décima terceira', b13: 'décima terceira menor' };
   const role = (p, h) => { const it = p.g && p.g.src && !p.nt && p.sq == null && p.g.src.it; if (!it) return ''; const n = Cifra.chordInfo(it.root, it.q, it.suf, it.bass).notes, pc = ((Score.midiOf(h) % 12) + 12) % 12, x = n.find(q => !q.bass && notePc(q.n) === pc) || n.find(q => notePc(q.n) === pc); return x ? ROLE[x.deg] || '' : ''; };
   // quiáltera: quantas notas no lugar de quantas
   const TUP = { 3: 'tercina', 5: 'quintina', 6: 'sextina', 7: 'septina' }, tupN = t => TUP[t.t] || 'quiáltera de ' + t.t, durOf = p => p.tup ? p.v * p.tup.a / p.tup.t : p.v;
   const TON = { 0: 'Dó', 1: 'Sol', 2: 'Ré', 3: 'Lá', 4: 'Mi', 5: 'Si', 6: 'Fá♯', 7: 'Dó♯', '-1': 'Fá', '-2': 'Si♭', '-3': 'Mi♭', '-4': 'Lá♭', '-5': 'Ré♭', '-6': 'Sol♭', '-7': 'Dó♭' };
+  // relativa menor: a tônica fica um tom e meio abaixo da maior
+  const TONm = { 0: 'Lá', 1: 'Mi', 2: 'Si', 3: 'Fá♯', 4: 'Dó♯', 5: 'Sol♯', 6: 'Ré♯', 7: 'Lá♯', '-1': 'Ré', '-2': 'Sol', '-3': 'Dó', '-4': 'Fá', '-5': 'Si♭', '-6': 'Mi♭', '-7': 'Lá♭' };
   const list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1], keyL = kc => (kc > 0 ? SH : FL).slice(0, Math.abs(kc));
   const keyTx = kc => !kc ? 'nenhum sinal' : Math.abs(kc) === 1 ? kc > 0 ? '1 sustenido' : '1 bemol' : Math.abs(kc) + (kc > 0 ? ' sustenidos' : ' bemóis');
 
@@ -8168,12 +8182,14 @@ const Edu = (() => {
       const g = S.gap, add = (k, x0, x1, y0, y1, d) => { const o = Object.assign({ k, S, si, x0, x1, y0, y1 }, d); out.push(o); return o; }, m0 = S.ms[0], box = S.el.getBoundingClientRect();
       const dom = q => [...S.el.querySelectorAll(q)].map(e => { const r = e.getBoundingClientRect(), x = (r.left - box.left) / S.sp; return { x0: x - .2, x1: (r.right - box.left) / S.sp + .2, y0: (r.top - box.top) / S.sp + S.top - .25, y1: (r.bottom - box.top) / S.sp + S.top + .25, m: S.ms.filter(m => m.x0 <= x + .8).pop() || m0, el: e }; });
       add('clefG', .35, 3.2, -1.7, M.oct ? 7.2 : 5.9, { m: m0, oct: M.oct }); add('clefF', .35, 3.3, g - .25, g + 3.5, { m: m0 });
-      const key = (x, m, ch) => [0, 1].forEach(st => add('key', x - .15, x + Math.abs(m.kc) * W(m.kc) + .15, (st ? g : 0) - 1.4, (st ? g : 0) + 4.6, { m, kc: m.kc, st, ch: !!ch })), mt = (x, m) => [0, 1].forEach(st => add('meter', x - .15, x + 1.85, (st ? g : 0) - .15, (st ? g : 0) + 4.15, { m, st }));
-      if (m0.kc) key(3.5, m0, m0.idx && m0.kc !== m0.pk); if (!m0.idx) mt(3.5 + kw(m0.kc), m0);
+      const key = (x, m, ch, av) => [0, 1].forEach(st => add('key', x - .15, x + Math.abs(m.kc) * W(m.kc) + .15, (st ? g : 0) - 1.4, (st ? g : 0) + 4.6, { m, kc: m.kc, st, ch: !!ch, av })), nat = (x, m, av) => [0, 1].forEach(st => add('key', x - .15, x + Math.abs(m.pk) * .72 + .1, (st ? g : 0) - 1.4, (st ? g : 0) + 4.6, { m, kc: 0, st, ch: true, av })), mt = (x, m, av) => [0, 1].forEach(st => add('meter', x - .15, x + 1.85, (st ? g : 0) - .15, (st ? g : 0) + 4.15, { m, st, av }));
+      if (m0.kc) key(3.5, m0, m0.idx && m0.kc !== m0.pk); if (!m0.idx || m0.newMt) mt(3.5 + kw(m0.kc), m0);
+      // aviso no fim da linha: a armadura e a fórmula que começam na linha seguinte
+      const zz = S.ms[S.ms.length - 1], nm0 = M.all[zz.idx + 1]; if (nm0 && (nm0.kc !== nm0.pk || nm0.newMt)) { let x = zz.x0 + zz.w + .5; if (nm0.kc !== nm0.pk) { if (nm0.kc) key(x, nm0, true, true); else nat(x, nm0, true); x += kw(nm0.kc) || Math.abs(nm0.pk) * .72 + .5; } if (nm0.newMt) mt(x, nm0, true); }
       S.ms.forEach((m, i) => {
-        let x = m.x0; const e = m.x0 + m.w; if (i) { if (m.kc !== m.pk) { if (m.kc) key(x + .5, m, true); x += (kw(m.kc) || Math.abs(m.pk) * .72 + .5) + .5; } if (m.newMt) mt(x + .5, m); }
+        let x = m.x0; const e = m.x0 + m.w; if (i) { if (m.kc !== m.pk) { if (m.kc) key(x + .5, m, true); else nat(x + .5, m); x += (kw(m.kc) || Math.abs(m.pk) * .72 + .5) + .5; } if (m.newMt) mt(x + .5, m); }
         if (m.rs) add('rs', x - .1, x + 1.6, -.2, g + 4.2, { m }); if (m.bar === 'rep') add('re', e - 1.6, e + .1, -.2, g + 4.2, { m }); else if (m.bar === 'fin') add('fin', e - 1, e + .1, -.2, g + 4.2, { m }); else if (m.bar === 'dbl') add('dbl', e - .9, e + .2, -.2, g + 4.2, { m }); else if (!(S.ms[i + 1] && S.ms[i + 1].rs)) add('bar', e - .45, e + .35, -.2, g + 4.2, { m });
-        if (m.L.ending && m.a0 && m.L.endFirst) { const yV = S.yLab - 4.05; add('volta', (i ? m.x0 : m.px - .5), e - .1, yV - .3, yV + 1.75, { m, num: m.L.ending }); }
+        if (m.L.ending && m.a0 && m.L.endFirst) { const yV = S.yLab - 4.05; add('volta', (i ? m.x0 : m.px - .5), e - .1, yV - .3, yV + 1.75, { m, num: m.vl }); }
         if (m.pct) { [0, 1].forEach(st => add('pct', m.px + m.cw / 2 - 1.5, m.px + m.cw / 2 + 1.5, (st ? g : 0) + .5, (st ? g : 0) + 3.5, { m, st })); return; }
         const last = {};
         m.ps.forEach(p => {
@@ -8183,7 +8199,7 @@ const Edu = (() => {
           p.hs.forEach((h, j) => { if (h.sl) return; add('note', p.hx[j] - .1, p.hx[j] + hw + .1, o + p.ys[j] - .52, o + p.ys[j] + .52, Object.assign({ h, j, y: p.ys[j] }, d)); if (h.acc) { const ax = p.x - (p.sh || 0) + h.ax; add('acc', ax - .1, ax + 1.05, o + p.ys[j] - 1.5, o + p.ys[j] + 1.4, Object.assign({ h, j, y: p.ys[j] }, d)); } });
           const lo = Math.min(...p.ys), hi = Math.max(...p.ys), xr = Math.max(...p.hx) + hw; if (FIG[p.v] && FIG[p.v][1]) add('dot', xr + .2, xr + .95, o + lo - .8, o + hi + .3, d);
           const q = last[p.st + '' + p.vc]; if (p.tieIn) add('tie', q ? Math.max(...q.hx) + (q.v >= 32 ? 1.69 : 1.18) : Math.max(p.x - 2.3, m.px - .8), p.x - .05, o + lo - 1, o + hi + 1, Object.assign({ from: q || null }, d));
-          if (!p.st && !p.vc && p.att && p.g.src) { const it = p.g.src.it, cx = p.x + hw / 2; let y = Math.min(-.3, lo - .8, p.v < 32 && p.dir > 0 ? (p.bt != null ? p.bt : p.tip) - .7 : 9, p.fy != null ? p.fy - 1.7 : 9); if (it.hit) { add('marc', cx - .7, cx + .7, y - 1.3, y + .2, d); y -= 1.35; } if (it.ferm) add('ferm', cx - 1.4, cx + 1.4, y - 1.6, y + .2, d); }
+          (p.mk || []).forEach(k => add(k.k, k.x0, k.x1, o + k.y0, o + k.y1, d));
           last[p.st + '' + p.vc] = p;
         });
         S.ms[i + 1] && Object.assign(last, {});
@@ -8225,7 +8241,7 @@ const Edu = (() => {
   const unit = m => 60 / (Number(String((store.songs.get(state.sel) || {}).bpm || 80).replace(',', '.')) || 80) / m.f.u;
   function measures(i, j, o) { o = o || {}; const M = Score.piano(), N = Score.notes(stageV, stageV.pno), out = []; let t = 0, pv = null; const last = {}, k = o.slow || 1; for (let z = 0; z <= j; z++) { const m = M.all[z], c = N.by.get(m.pid); if (!m.pct) pv = c; if (z < i || !pv) continue; const u = unit(m) * k; if (o.click) for (let b = 0; b < m.M; b += m.f.d8 ? 4 : 8) out.push({ t: t + b * u, d: .05, click: b ? 0 : 1 }); if (o.on) out.push({ t, d: 0, f: () => o.on(m) }); pv.l.forEach(x => { if (o.st != null && x.st !== o.st) return; const T = t + x.s * u, l = last[x.st]; if (x.tie && l && Math.abs(l.t + l.d - T) < 1e-6 && l.n.join() === x.n.join()) { l.d += (x.e - x.s) * u; return; } const y = { t: T, d: (x.e - x.s) * u, n: x.n }; last[x.st] = y; out.push(y); }); t += m.M * u; } return out; }
   const pbtn = (label, get, end) => { const b = el('button', 'vx-play'); b.type = 'button'; b.innerHTML = ic('play'); b.append(el('span', null, label)); b.addEventListener('click', () => { const w = b.classList.contains('playing'); hush(); if (w) return; play(get(), () => { b.classList.remove('playing'); end && end(); }); b.classList.add('playing'); }); return b; };
-  return { PT, LT, FIG, SH, FL, nm, sn, ci, md, fig, cap, len, at, when, place, role, TON, tupN, durOf, list, keyL, keyTx, scan, crop, boxDiv, clear, show, ladder, counter, play, hush, measures, unit, pbtn, tick };
+  return { PT, LT, FIG, SH, FL, nm, sn, ci, md, fig, cap, len, at, when, place, role, TON, TONm, tupN, durOf, list, keyL, keyTx, scan, crop, boxDiv, clear, show, ladder, counter, play, hush, measures, unit, pbtn, tick };
 })();
 /* textos de cada símbolo: [grupo, nome, o => [o que é, nesta música, como ler]] */
 Edu.KD = (() => {
@@ -8233,28 +8249,34 @@ Edu.KD = (() => {
   const KD = {
     clefG: ['Notas e claves', () => 'Clave de sol', o => ['A clave diz que nota mora em cada linha. A voltinha da clave de sol abraça a 2ª linha: quem está ali é o Sol. As outras notas se contam a partir dela.', 'Aqui ela marca a pauta de cima, a da mão direita.' + (o.oct ? ' O 8 embaixo avisa que tudo soa uma oitava abaixo do que está escrito. Assim a pauta fica com menos linhas extras.' : ''), ['As linhas, de baixo para cima: Mi, Sol, Si, Ré, Fá.', 'Os espaços, de baixo para cima: Fá, Lá, Dó, Mi.']]],
     clefF: ['Notas e claves', () => 'Clave de fá', () => ['Os dois pontos da clave de fá ficam um de cada lado da 4ª linha: quem está ali é o Fá.', 'Aqui ela marca a pauta de baixo, a da mão esquerda, onde fica o baixo de cada acorde.', ['As linhas, de baixo para cima: Sol, Si, Ré, Fá, Lá.', 'Os espaços, de baixo para cima: Lá, Dó, Mi, Sol.']]],
-    key: ['Notas e claves', () => 'Armadura de clave', o => { const l = E.keyL(o.kc), one = l.length === 1, s = o.kc > 0; return ['Os sinais logo depois da clave valem para a pauta inteira, em todas as oitavas, até a armadura mudar. Assim não é preciso escrevê-los em cada nota.', `Aqui há ${E.keyTx(o.kc)}: ${E.list(l)}. ${one ? 'Todo ' + l[0] + ' é tocado' : 'Toda vez que aparecer uma dessas notas, ela é tocada'} ${s ? 'na tecla logo à direita (sustenido)' : 'na tecla logo à esquerda (bemol)'}. É a armadura de ${E.TON[o.kc]} maior${o.ch ? ', o tom novo a partir daqui' : ''}.`, s ? ['Para descobrir o tom maior: olhe o último sustenido e suba meio tom.', `O último é ${l[l.length - 1]}♯, então o tom é ${E.TON[o.kc]}.`] : one ? ['Com 1 bemol só, o tom maior é Fá. Este é o caso para decorar.'] : ['Para descobrir o tom maior: olhe o penúltimo bemol. Ele é o nome do tom.', `O penúltimo é ${l[l.length - 2]}♭, então o tom é ${E.TON[o.kc]}.`]]; }],
+    key: ['Notas e claves', () => 'Armadura de clave', o => {
+      const l = E.keyL(o.kc), one = l.length === 1, s = o.kc > 0, mn = o.m.mn, tom = mn ? E.TONm[o.kc] + ' menor' : E.TON[o.kc] + ' maior', av = o.av ? ' Este sinal no fim da linha é um aviso: a mudança vale a partir da linha seguinte.' : '';
+      const w = 'Os sinais logo depois da clave valem para a pauta inteira, em todas as oitavas, até a armadura mudar. Assim não é preciso escrevê-los em cada nota.', rel = 'Cada armadura serve a dois tons, um maior e um menor. O menor fica um tom e meio abaixo do maior.';
+      if (!o.kc) return [w, `Os bequadros cancelam a armadura anterior: daqui em diante, nenhuma nota tem sustenido ou bemol fixo. É a armadura de Dó maior e de Lá menor; aqui, o tom é ${tom}.${av}`, [rel]];
+      return [w, `Aqui há ${E.keyTx(o.kc)}: ${E.list(l)}. ${one ? 'Todo ' + l[0] + ' é tocado' : 'Toda vez que aparecer uma dessas notas, ela é tocada'} ${s ? 'na tecla logo à direita (sustenido)' : 'na tecla logo à esquerda (bemol)'}. É a armadura de ${E.TON[o.kc]} maior e de ${E.TONm[o.kc]} menor; aqui, o tom ${o.ch ? 'novo ' : ''}é ${tom}.${av}`,
+        [s ? `Para achar o tom maior, olhe o último sustenido e suba meio tom: de ${l[l.length - 1]}♯ para ${E.TON[o.kc]}.` : one ? 'Com 1 bemol só, o tom maior é Fá. Este é o caso para decorar.' : `Para achar o tom maior, olhe o penúltimo bemol: ele é o nome do tom. Aqui, ${E.TON[o.kc]}.`, rel]];
+    }],
     note: ['Notas e claves', o => `${E.nm(o.h)} (${E.ci(o.h)})`, null],
     acc: ['Notas e claves', o => ({ nat: 'Bequadro', sharp: 'Sustenido', flat: 'Bemol', dsharp: 'Dobrado sustenido', dflat: 'Dobrado bemol' })[o.h.acc], o => [({ nat: 'O bequadro cancela o sustenido ou o bemol: a nota volta a ser a natural.', sharp: 'O sustenido sobe a nota meio tom: é a tecla logo à direita.', flat: 'O bemol desce a nota meio tom: é a tecla logo à esquerda.', dsharp: 'O dobrado sustenido sobe a nota um tom inteiro.', dflat: 'O dobrado bemol desce a nota um tom inteiro.' })[o.h.acc], `Está ao lado do ${E.PT[E.md(o.h.i)]}, que aqui é tocado como ${E.nm(o.h)}${o.h.a ? '' : ' natural'}. ${((o.m.kc && E.keyL(o.m.kc).includes(E.PT[E.md(o.h.i)]) ? Math.sign(o.m.kc) : 0) === o.h.a) ? 'Ele desfaz outro sinal que apareceu antes, neste mesmo compasso.' : 'Ele aparece porque a armadura pede outra coisa para essa nota.'}`, ['O acidente vale até o fim do compasso, para aquela nota naquela altura.', 'No compasso seguinte, volta a valer a armadura.']]],
-    meter: ['Ritmo', o => `Compasso ${o.m.f.mt}`, o => { const [a, b] = o.m.f.mt.split('/'); return ['A fórmula de compasso diz o tamanho de cada compasso, o trecho entre duas barras. O número de cima conta; o de baixo diz qual figura está sendo contada.', b === '8' ? `Aqui cabem ${a} colcheias em cada compasso.${o.m.f.comp ? ` Elas são sentidas em ${a / 3} grupos de 3: “um-dois-três, quatro-cinco-seis”. O pé bate só no começo de cada grupo.` : ''}` : `Aqui cabem ${a} semínimas em cada compasso, e cada uma é um tempo. Conte de 1 a ${a} e recomece na barra.`, []]; }],
-    rest: ['Ritmo', o => o.p.whole ? 'Pausa do compasso inteiro' : 'Pausa de ' + E.fig(o.p.v), o => ['Cada figura tem uma pausa que dura o mesmo que ela. Durante a pausa, a mão fica em silêncio, mas a contagem continua.', o.p.whole ? `Aqui a mão ${o.st ? 'esquerda' : 'direita'} fica em silêncio no compasso inteiro.` : `Aqui são ${E.len(o.p.v, o.m.f)} de silêncio na mão ${o.st ? 'esquerda' : 'direita'}, a partir ${E.when(o.p.s, o.m.f, 1)}.`.replace('são 1 tempo de', 'é 1 tempo de').replace('são meio', 'é meio'), []]],
+    meter: ['Ritmo', o => `Compasso ${o.m.f.mt}`, o => { const [a, b] = o.m.f.mt.split('/'); return ['A fórmula de compasso diz o tamanho de cada compasso, o trecho entre duas barras. O número de cima conta; o de baixo diz qual figura está sendo contada.', b === '8' ? `Aqui cabem ${a} colcheias em cada compasso.${o.m.f.comp ? ` Elas são sentidas em ${a / 3} grupos de 3: “um-dois-três, quatro-cinco-seis”. Cada grupo é um tempo e vale uma semínima pontuada.` : a === '7' ? ' Elas são agrupadas em 2 + 2 + 3: “um-dois, um-dois, um-dois-três”.' : ''}${o.av ? ' Este sinal no fim da linha é um aviso: a fórmula vale a partir da linha seguinte.' : ''}` : `Aqui cabem ${a} semínimas em cada compasso, e cada uma é um tempo. Conte de 1 a ${a} e recomece na barra.${o.av ? ' Este sinal no fim da linha é um aviso: a fórmula vale a partir da linha seguinte.' : ''}`, []]; }],
+    rest: ['Ritmo', o => o.p.whole ? 'Pausa do compasso inteiro' : 'Pausa de ' + E.fig(o.p.v), o => ['Cada figura tem uma pausa que dura o mesmo que ela. Durante a pausa, a mão fica em silêncio, mas a contagem continua.', o.p.whole ? `Aqui a mão ${o.st ? 'esquerda' : 'direita'} fica em silêncio no compasso inteiro.` : `Aqui são ${E.len(o.p.v, o.m.f)} de silêncio ${o.p.up ? 'na voz de cima' : 'na mão ' + (o.st ? 'esquerda' : 'direita')}, a partir ${E.when(o.p.s, o.m.f, 1)}.${o.p.up ? ' O acorde escrito embaixo, com as hastes para baixo, continua soando.' : ''}`.replace(/^Aqui são (1 (tempo|colcheia)\b|meio|meia|um )/, 'Aqui é $1'), []]],
     dot: ['Ritmo', () => 'Ponto de aumento', o => { const v = o.p.v / 3 * 2; return ['O ponto ao lado da nota aumenta a duração dela pela metade.', `Aqui: uma ${E.fig(v)} vale ${E.len(v, o.m.f)}. Com o ponto, passa a valer ${E.len(o.p.v, o.m.f)}.`, []]; }],
-    tie: ['Ritmo', () => 'Ligadura de valor', o => ['O arco que une duas notas iguais soma as durações: você toca a primeira e segura. A segunda não é tocada de novo.', `Aqui o som ${o.from ? `começa ${E.when(o.from.s, o.m.f)}` : 'vem da figura anterior'} e continua por mais ${E.len(o.p.v, o.m.f)}. Ela existe porque a duração atravessa ${o.p.s ? 'a divisão do tempo' : 'a barra de compasso'}, e nenhuma figura sozinha mostraria isso.`, ['Toque a nota do começo do arco.', 'Mantenha a tecla apertada e siga contando até o fim da nota ligada.']]],
-    beam: ['Ritmo', () => 'Notas unidas por barra', o => [`A barra grossa une notas curtas do mesmo tempo, no lugar das bandeirolas. Ela não muda a duração: só ajuda o olho a ver onde o tempo começa.`, `Este grupo tem ${o.b.l.length} notas e começa ${E.when(o.b.l[0].s, o.m.f)}. Uma barra é colcheia; duas barras, semicolcheia.`, []]],
+    tie: ['Ritmo', () => 'Ligadura de valor', o => ['O arco que une duas notas iguais soma as durações: você toca a primeira e segura. A segunda não é tocada de novo.', `Aqui o som ${o.from ? `começa ${E.when(o.from.s, o.m.f)}` : 'vem da figura anterior'} e continua por mais ${E.len(o.p.v, o.m.f)}. ${!o.p.s ? 'A ligadura é necessária porque o som atravessa a barra de compasso.' : o.from && !E.FIG[o.from.v + o.p.v] ? 'A ligadura é necessária porque nenhuma figura simples ou pontuada tem essa duração.' : 'Uma figura só esconderia a divisão dos tempos; com a ligadura, dá para ver onde cada um começa.'}`, ['Toque a nota do começo do arco.', 'Mantenha a tecla apertada e siga contando até o fim da nota ligada.']]],
+    beam: ['Ritmo', () => 'Notas unidas por barra', o => [`A barra grossa une notas curtas do mesmo tempo ou grupo, no lugar das bandeirolas de cada uma. Ela não muda a duração: só ajuda o olho a ver onde o grupo começa.`, `Este grupo tem ${o.b.l.length} notas e começa ${E.when(o.b.l[0].s, o.m.f)}. Uma barra é colcheia; duas, semicolcheia; três, fusa.`, []]],
     tup: ['Ritmo', o => E.cap(E.tupN(o.t)), o => [`O número diz quantas notas iguais dividem um espaço que não se dividiria assim: são ${o.t.t} notas no lugar de ${o.t.a}.`, `Aqui são ${o.t.t} notas tocadas no tempo de ${o.t.a} ${E.fig(o.p.v, true)}, a partir ${E.when(o.p.s, o.m.f, 1)}. Todas duram o mesmo.`, ['Sinta o começo do grupo e o começo do tempo seguinte.', 'Distribua as notas por igual entre os dois.']]],
     bar: ['Caminho', () => 'Barra de compasso', o => ['Separa um compasso do outro. Ela não tem som nem pausa: a música passa por ela sem parar.', `Esta fecha o compasso ${o.m.n}. A contagem recomeça do 1 logo depois.`, []]],
-    dbl: ['Caminho', () => 'Barra dupla', o => ['Avisa que um trecho terminou ou que algo muda em seguida, como o tom.', `Aqui ela fecha a seção ${o.m.sec.name || ''} no compasso ${o.m.n}.`, []]],
+    dbl: ['Caminho', () => 'Barra dupla', o => { const nx = Score.piano().all[o.m.idx + 1], sec = !nx || nx.sec !== o.m.sec, l = []; if (sec) l.push(`fecha a seção ${o.m.sec.name || 'atual'}`); if (nx && nx.kc !== o.m.kc) l.push('avisa que a armadura muda'); if (nx && nx.newMt) l.push('avisa que a fórmula de compasso muda'); return ['Separa partes da música: marca o fim de uma seção ou avisa que algo muda em seguida, como a armadura ou a fórmula de compasso.', `Aqui, no compasso ${o.m.n}, ela ${E.list(l) || 'separa duas partes'}.`, []]; }],
     fin: ['Caminho', () => 'Barra final', () => ['Uma linha fina e uma grossa: a música acaba aqui.', 'É o último compasso.', []]],
     rs: ['Caminho', () => 'Começo da repetição', o => ['A linha grossa com dois pontos à direita marca de onde o trecho repete.', `Na primeira vez, passe direto. Quando chegar à barra com os pontos à esquerda, volte para cá, ao compasso ${o.m.n}.`, []]],
-    re: ['Caminho', () => 'Fim da repetição', o => { let i = o.m.idx; while (i > 0 && !Score.piano().all[i].rs) i--; return ['Dois pontos à esquerda da linha grossa mandam voltar.', `Ao chegar aqui, volte ao compasso ${Score.piano().all[i].n} e toque de novo.${o.m.times ? ` O “${o.m.times}” diz que o trecho é tocado ${parseInt(o.m.times)} vezes no total.` : ''}`, []]; }],
-    volta: ['Caminho', o => `Casa de ${o.num}ª vez`, o => ['O colchete marca um final diferente para cada passada do trecho repetido.', o.num === 1 || o.num === '1' ? 'Toque estes compassos só na primeira vez e volte ao começo da repetição.' : 'Na segunda vez, pule a casa 1 e venha direto para cá.', []]],
+    re: ['Caminho', () => 'Fim da repetição', o => { let i = o.m.idx; while (i > 0 && !Score.piano().all[i].rs) i--; return ['Dois pontos à esquerda da linha grossa mandam voltar.', `Ao chegar aqui, volte ao compasso ${Score.piano().all[i].n} e toque de novo. Na última vez, siga em frente.${o.m.times ? ` O “${o.m.times}” diz que o trecho é tocado ${parseInt(o.m.times)} vezes no total.` : ''}`, []]; }],
+    volta: ['Caminho', o => 'Casa de ' + E.list(o.m.vz.map(v => v + 'ª')) + ' vez', o => ['O colchete marca um final diferente para cada passada do trecho repetido. O número diz em que passada tocar.', o.m.vz[0] === 1 ? `Toque estes compassos na ${E.list(o.m.vz.map(v => v + 'ª'))} vez e volte ao começo da repetição.` : `Na ${E.list(o.m.vz.map(v => v + 'ª'))} vez, pule a casa anterior e venha direto para cá.`, []]],
     pct: ['Caminho', () => 'Repetir o compasso', o => ['Este sinal manda tocar de novo o compasso anterior, igual.', `Aqui você repete o compasso ${(() => { let i = o.m.idx; while (i > 0 && Score.piano().all[i].pct) i--; return Score.piano().all[i].n; })()}.`, []]],
     dyn: ['Expressão', o => ({ pp: 'Pianissimo', p: 'Piano', mp: 'Mezzo piano', mf: 'Mezzo forte', f: 'Forte', ff: 'Fortissimo' })[o.tx] || 'Dinâmica', o => ['As letras embaixo ou entre as pautas dizem com que força tocar. Vêm do italiano: p é piano (suave), f é forte, m é mezzo (meio).', `Aqui, “${o.tx}” pede ${({ pp: 'um som muito suave', p: 'um som suave', mp: 'um som meio suave', mf: 'um som meio forte', f: 'um som forte', ff: 'um som muito forte' })[o.tx] || 'outra intensidade'}. Vale do compasso ${o.m.n} até aparecer outro sinal.`, ['Do mais suave ao mais forte: pp, p, mp, mf, f, ff.']]],
-    ferm: ['Expressão', () => 'Fermata', o => ['Segure a nota além do valor dela. A contagem para, e quem conduz decide quando seguir.', `Aqui ela está no compasso ${o.m.n}, sobre ${o.p.g.src.it.label}.`, []]],
-    marc: ['Expressão', () => 'Acento', o => ['Ataque a nota com mais força que as vizinhas e solte.', `No compasso ${o.m.n}.`, []]], hair: ['Expressão', () => 'Crescendo ou diminuendo', () => ['O sinal que se abre pede para tocar cada vez mais forte; o que se fecha, cada vez mais suave.', '', []]],
+    ferm: ['Expressão', () => 'Fermata', o => ['Segure a nota além do valor dela. A contagem para, e quem conduz decide quando seguir.', `Aqui ela está no compasso ${o.m.n}, no acorde ${o.p.g.src.it.label}. Aparece nas duas pautas, invertida na de baixo, porque vale para as duas mãos.`, []]],
+    marc: ['Expressão', () => 'Marcato', o => ['O sinal ^ é o marcato, um acento mais forte que o comum (>): ataque a nota com bastante força. Em geral, ela também fica um pouco mais curta.', `Aqui ele está no compasso ${o.m.n}, no acorde ${o.p.g.src.it.label}.${o.st ? ' Embaixo da pauta, o sinal fica de cabeça para baixo e quer dizer o mesmo.' : ''}`, []]], hair: ['Expressão', () => 'Crescendo ou diminuendo', o => ['O sinal que se abre pede para tocar cada vez mais forte (crescendo); o que se fecha, cada vez mais suave (diminuendo).', `Aqui ele está no compasso ${o.m.n}. A mudança é aos poucos, do começo ao fim do sinal.`, []]],
     lv: ['Expressão', () => 'l.v. (deixar vibrar)', o => ['Do francês “laissez vibrer”: toque uma vez e deixe o som se apagar sozinho.', `No compasso ${o.m.n}.`, []]],
     sost: ['Expressão', () => 'Pedal tonal', () => ['“Sost.” indica o pedal do meio do piano: ele segura só as notas que já estavam apertadas.', 'Aqui o baixo continua soando enquanto a mão direita troca o acorde.', ['Toque o baixo, abaixe o pedal do meio e troque só a mão direita.', 'A linha mostra até onde segurar.']]],
-    chord: ['Cifra', o => `Cifra ${o.it.label}`, o => ['O nome do acorde, que você já conhece. Na partitura, ele é um resumo: as notas exatas estão nas pautas embaixo.', o.v ? `Compare: ${o.it.label} aqui é escrito com ${o.v.length} notas, 1 na mão esquerda e ${o.v.length - 1} na direita. Clique em cada uma para ver qual é.` : '', []]]
+    chord: ['Cifra', o => `Cifra ${o.it.label}`, o => ['O nome do acorde, que você já conhece. Na partitura, ele é um resumo: as notas exatas estão nas pautas embaixo.', o.v ? `${o.it.label} aqui usa ${o.v.length} notas: a mais grave fica na mão esquerda e as outras, na direita.${o.it.ped ? ' Como há pedal tonal, o baixo que soa é o do acorde anterior.' : ''}${o.m.ps.some(p => p.pt && p.g.src && p.g.src.it === o.it) ? ' O acompanhamento escolhido distribui essas notas no tempo.' : ''} Clique em cada uma para ver qual é.` : '', []]]
   };
   return KD;
 })();
@@ -8267,9 +8289,9 @@ const Explorar = (() => {
   function noteBody(o) {
     const b = [], h = o.h, L = E.ladder(o), r = E.role(o.p, h), km = E.keyL(o.m.kc).includes(E.PT[E.md(h.i)]) && Math.sign(h.a) === Math.sign(o.m.kc);
     b.push(el('h5', null, 'Que nota é'), el('p', null, `Está ${E.place(o.y)} da pauta da mão ${o.st ? 'esquerda' : 'direita'}. ` + (L.N ? `Parta do ${L.a.t} e ${L.up ? 'suba' : 'desça'} ${L.N === 1 ? 'um passo' : L.N + ' passos'}. Cada linha e cada espaço é um passo.` : `É o próprio ${L.a.t}.`)), L.el);
-    if (km && !h.acc) b.push(el('p', null, `O ${h.a > 0 ? 'sustenido' : 'bemol'} não aparece ao lado dela: vem da armadura, no começo da linha.`)); else if (h.acc) b.push(el('p', null, `O sinal ao lado muda a nota só neste compasso.`)); else if (h.a) b.push(el('p', null, 'O sinal já apareceu antes, neste mesmo compasso, e continua valendo.'));
+    if (km && !h.acc) b.push(el('p', null, `O ${h.a > 0 ? 'sustenido' : 'bemol'} não aparece ao lado dela: vem da armadura, no começo da linha.`)); else if (h.acc) b.push(el('p', null, `O sinal ao lado muda a nota só neste compasso.`)); else if (o.p.tieIn && !o.p.s && h.a) b.push(el('p', null, `Ela vem ligada do compasso anterior e continua ${h.a > 0 ? 'sustenida' : 'bemol'}, sem repetir o sinal.`)); else if (h.a || E.keyL(o.m.kc).includes(E.PT[E.md(h.i)])) b.push(el('p', null, `O ${h.a ? 'sinal' : 'bequadro'} já apareceu antes, neste mesmo compasso, e continua valendo.`));
     if (r) b.push(el('p', null, `No acorde ${o.p.g.src.it.label}, ela é a ${r}.`));
-    b.push(el('h5', null, 'Quanto dura'), el('p', null, `É uma ${E.fig(o.p.v)}: ${o.p.tup ? 'sozinha, valeria' : 'vale'} ${E.len(o.p.v, o.m.f)}. ` + (o.p.tup ? `Aqui é a ${o.p.tup.l.indexOf(o.p) + 1}ª figura de uma ${E.tupN(o.p.tup)}: são ${o.p.tup.t} no tempo de ${o.p.tup.a}, então cada uma dura um pouco menos.` : o.p.tieIn ? 'Está ligada à anterior, então não é tocada de novo.' : `Entra ${E.when(o.p.s, o.m.f)}.`)), E.counter(o.m, o.p)); return b;
+    b.push(el('h5', null, 'Quanto dura'), el('p', null, `É uma ${E.fig(o.p.v)}: ${o.p.tup ? 'sozinha, valeria' : 'vale'} ${E.len(o.p.v, o.m.f)}. ` + (o.p.tup ? `Aqui é a ${o.p.tup.l.indexOf(o.p) + 1}ª figura de uma ${E.tupN(o.p.tup)}: são ${o.p.tup.t} no tempo de ${o.p.tup.a}, então cada uma dura um pouco ${o.p.tup.a < o.p.tup.t ? 'menos' : 'mais'}.` : o.p.tieIn ? 'Está ligada à anterior, então não é tocada de novo.' : `Entra ${E.when(o.p.s, o.m.f)}.`)), E.counter(o.m, o.p)); return b;
   }
   function index() {
     cur = null; E.clear(); P.textContent = ''; const hd = el('header', 'tu-hd'), t = el('div'), bd = el('div', 'tu-bd'); const G = new Map(); T.forEach(o => { const k = kind(o); if (!G.has(k)) G.set(k, []); G.get(k).push(o); });
