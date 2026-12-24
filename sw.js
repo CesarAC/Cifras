@@ -40,7 +40,7 @@ self.addEventListener('message', e => { if (e.data === 'sons') e.waitUntil(cache
 
 async function page(req) {
   const c = await caches.open(CACHE);
-  const net = fetch(req).then(async r => { if (r.ok) await c.put(ROOT, r.clone()); return r; });
+  const net = fetch(req, { cache: 'no-cache' }).then(async r => { if (r.ok) await c.put(ROOT, r.clone()); return r; });
   net.catch(() => {});
   const old = await c.match(ROOT);
   if (!old) return net;
