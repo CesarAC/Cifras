@@ -530,15 +530,11 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 .sc-cue{position:absolute;z-index:2;color:var(--mu);font-size:calc(1.4*var(--sp));font-weight:500;font-style:italic;line-height:calc(1.8*var(--sp))}
 .m.sc-m .pd-pz{left:0;right:0;bottom:0;display:block}.m.sc-m .pd-pz i{position:absolute;bottom:0;flex:none}
 .score .ann-m{top:calc(100% + 2px)}.sc-piano .ann-m,.sc-cont .ann-m{left:calc(3.2*var(--sp));top:100%}
-/* Piano: folha branca nos dois temas */
-.sc-sheet{--tx:#0B1014;--mu:#46555C;--fa:#5D6B72;--bg:#fff;--bd2:#D7E0E4;--chip:#EAF0F2;--ink:#0B1014;--stf:#5a6468;--limeT:#3A7A12;--hot:#3A7A12;--mintT:#1A7065;--hover:rgba(11,16,20,.05);--pd-peach:#D9733F;box-sizing:border-box;margin:0 auto;background:#fff;color:var(--tx);border-radius:6px;box-shadow:0 14px 44px rgba(0,0,0,.28)}
-:root[data-theme="light"] .sc-sheet{box-shadow:0 0 0 1px var(--bd2),0 10px 32px rgba(11,16,20,.1)}
-.sc-sheet>.c-sec{margin-top:calc(24px*var(--z))}
+/* Piano: na tela, a pauta usa as cores do tema; papel branco e cabeçalho ficam só na impressão */
+:root[data-theme="light"] .sc-sheet{--pd-peach:#D9733F}
+.sc-sheet>.c-sec{margin-top:calc(24px*var(--z))}.sc-sheet>.c-sec:first-child{margin-top:0}
 .sc-sheet .c-sec h3{width:fit-content;border:1.3px solid var(--ink);border-radius:3px;padding:2px 8px;font-size:calc(12.5px*var(--z))}
 .sc-sheet .sc-sys+.sc-sys{margin-top:calc(22px*var(--z))}
-.sc-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:20px;margin-bottom:22px;font-size:13px;font-weight:500}
-.sc-top h2{margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-align:center;text-wrap:balance}
-.sc-top span:last-child{text-align:right;color:var(--mu)}
 /* na partitura, o botão do repertório fica na margem e a navegação entre músicas tem fundo: nada por cima das notas */
 body:not(.stage):has(.chart.score) .app .rpt{right:19px}
 @media (max-width:1060px){body:not(.stage):has(.chart.score) .app .rpt{right:11px}}
@@ -571,9 +567,8 @@ body:has(.chart.score) .pager{background:var(--panel);border-radius:999px;box-sh
 body.playmode .sc-mp{display:none}
 /* partitura Piano: voicing, acompanhamento por trecho, intensidade e dedilhado */
 .sc-hp{fill:none;stroke:var(--ink)}
-.sc-sheet{--pop:#F4F7F8;--popBd:#D7E0E4;--field:#EAF0F2;--panel2:#fff;--lavT:#565EA2;--lime:#C8F04E;--limeTx:#151515;--shadow:0 14px 40px rgba(11,16,20,.2)}
-#stage .sc-sheet .sc-sys{user-select:none;-webkit-user-select:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1v22M1 12h22' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 12 12,crosshair}.sc-sheet .sc-c{cursor:pointer}
-body.playmode #stage .sc-sheet .sc-sys,.chart.annon .sc-sheet .sc-sys,#stage .sc-sheet.sc-ded .sc-sys{cursor:pointer}
+#stage .sc-sheet .sc-sys{user-select:none;-webkit-user-select:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1v22M1 12h22' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 12 12,crosshair}:root[data-theme="light"] #stage .sc-sheet .sc-sys{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1v22M1 12h22' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 12 12,crosshair}.sc-sheet .sc-c{cursor:pointer}
+body.playmode #stage .sc-sheet .sc-sys,#stage .chart.annon .sc-sheet .sc-sys,#stage .sc-sheet.sc-ded .sc-sys{cursor:pointer!important}
 .sc-sheet.sc-ded .sc-c{opacity:.4;pointer-events:none}
 .sc-c.own::after{content:"";position:absolute;left:calc(100% - .1*var(--sp));top:calc(.55*var(--sp));width:calc(.55*var(--sp));height:calc(.55*var(--sp));border-radius:50%;background:var(--limeT)}
 .chd.sc-c.now{color:var(--lavT)}
@@ -616,6 +611,24 @@ body.vd-split[data-hand] .pd-dock{gap:2px}body.vd-split[data-hand] .pd-dock .pd-
 @media(max-width:1270px){body.vd-split[data-hand] .pd-dock .pd-map,body.vd-split[data-hand] .pd-dock [data-act="phelp"]{display:none}}
 @media(max-width:760px){.sc-acc{padding:14px}.sc-acc-c{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-acc header{flex-wrap:wrap}}
 @media print{.sc-sel,.sc-dw,.sc-fg{display:none}}
+/* aprender com a música: painel ao lado da pauta */
+:root{--xpw:clamp(340px,30vw,430px)}.tu-panel{animation:fadeIn .18s ease-out}body.xp .sc-sheet .sc-c{pointer-events:none}
+@media(min-width:1001px){body.xp .app{padding-right:calc(var(--xpw) + 56px)!important;grid-template-columns:minmax(0,1fr)!important}body.xp #stageHead{margin-right:calc(40px - var(--xpw) - 56px)}body.xp .pager{right:calc(var(--xpw) + 48px)}}
+body.xp .app>aside.rep,body.xp #repToggle{display:none!important}body.xp .s-rep{display:none}
+.tu-panel{position:fixed;top:104px;right:24px;bottom:24px;width:var(--xpw);z-index:40;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bd2);border-radius:18px;overflow:hidden;color:var(--tx)}
+.tu-hd{display:flex;align-items:flex-start;gap:10px;padding:18px 14px 12px 22px}.tu-hd h2{margin:0;font-size:20px;line-height:1.2;font-weight:650}.tu-hd p{margin:4px 0 0;font-size:13.5px;color:var(--mu)}.tu-hd>div{flex:1;min-width:0}.tu-hd .vx-x{margin:-2px 0 0}
+.tu-bd{flex:1;min-height:0;overflow-y:auto;padding:0 22px 22px}.tu-ft{display:flex;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid var(--bd2)}
+.tu-bd h5{margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--mu)}.tu-bd h3{margin:16px 0 6px;font-size:22px;line-height:1.2;font-weight:650}.tu-bd p{margin:0 0 10px;font-size:15px;line-height:1.55}.tu-bd p.s{color:var(--mu);font-size:14px}
+.tu-box{position:absolute;z-index:9;border-radius:6px;pointer-events:none;background:color-mix(in srgb,var(--lavT) 18%,transparent);box-shadow:inset 0 0 0 1.5px var(--lavT)}.tu-box.hov{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lavT) 60%,transparent)}.tu-box.same{background:color-mix(in srgb,var(--lavT) 14%,transparent);box-shadow:none}
+.tu-crop{margin:0}.tu-paper{display:flex;justify-content:center;padding:0;border-radius:12px;background:var(--panel2);overflow:hidden;--pop:var(--panel2)}.tu-paper strong{margin:auto;font-size:22px;font-weight:650}
+.tu-lad{margin:8px 0;border-radius:12px;background:var(--panel2);padding:4px 8px}.tu-fig{display:block;max-width:100%;margin:auto}.tu-fig .ln{stroke:var(--mu);stroke-width:1}.tu-fig .an{stroke:var(--lavT);stroke-width:2.6}.tu-fig .st{fill:none;stroke:var(--mu);stroke-width:1.6}.tu-fig .fr{fill:var(--lavT)}.tu-fig .to{fill:var(--limeT)}.tu-fig text{font:600 13px 'Instrument Sans',sans-serif;text-anchor:middle;fill:var(--mu)}
+.tu-cnt{display:flex;gap:3px;margin:8px 0 12px}.tu-cnt i{flex:1;display:grid;place-items:center;height:34px;border-radius:5px;background:var(--panel2);font-style:normal;font-size:13px;color:var(--mu)}.tu-cnt .bt{font-weight:700;color:var(--tx)}.tu-cnt .on{background:color-mix(in srgb,var(--limeT) 32%,transparent);color:var(--tx)}.tu-cnt .at{box-shadow:inset 3px 0 0 var(--limeT)}
+@media(prefers-reduced-motion:reduce){.tu-panel *{transition:none!important;animation:none!important}}
+.x1-l{display:flex;flex-direction:column;gap:2px;margin:0 -10px}.x1-l button{display:flex;align-items:center;gap:14px;padding:5px 10px;border:0;border-radius:12px;background:none;color:var(--tx);font:inherit;font-size:15px;text-align:left;cursor:pointer}.x1-l button:hover{background:var(--hover)}.x1-l .tu-paper{flex:none;width:60px;border-radius:8px}.x1-l .n{flex:1;min-width:0}.x1-l .c{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}.x1-l .c.ok{color:var(--limeT);font-weight:650}
+.x1-hd{justify-content:space-between;padding-bottom:10px}.x1-bk{display:inline-flex;align-items:center;gap:8px;padding:6px 0;border:0;background:none;color:var(--mu);font:inherit;font-size:14px;cursor:pointer}.x1-bk:hover{color:var(--tx)}
+.x1-ol{margin:0;padding-left:18px;font-size:15px;line-height:1.55}.x1-ol li{margin-bottom:6px}.x1-ls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.x1-ft{justify-content:space-between;padding:10px 14px}.x1-ft span{font-size:13.5px;color:var(--mu)}
+.x1-l .tu-paper{--sz:1}.x1-l .tu-paper strong{font-size:15px}
+@media(max-width:1000px){.tu-panel{top:auto;left:12px;right:12px;bottom:12px;width:auto;height:min(46vh,420px)}body.xp #stage .scrollarea{padding-bottom:48vh}body.xp .pager{display:none}}
 #prt .score .sc-sys{break-inside:avoid}#prt .score .c-sec{break-inside:auto}#prt .score .c-sec h3{break-after:avoid}
 #prt .score{--ink:#000;--stf:#555;--hot:#000}
 
@@ -4939,7 +4952,7 @@ function renderAll() {
   // trocar de tela fecha o tom de exibição e o menu "⋯", que ficam presos ao corpo da página
   // (na primeira rota, durante a carga, esses painéis ainda não existem)
   try { closeTranspose(false); closeMenu(false); } catch (e) {}
-  if (pg !== 'rep' && pg !== 'song') { $('#pagerHost').textContent = ''; $('#stageHead').textContent = ''; document.querySelectorAll('.colnav, .spop').forEach(x => x.remove()); }
+  if (pg !== 'rep' && pg !== 'song') { Explorar.frame(false); $('#pagerHost').textContent = ''; $('#stageHead').textContent = ''; document.querySelectorAll('.colnav, .spop').forEach(x => x.remove()); }
   if (pg === 'song') { $('#pagerHost').textContent = ''; applyRepLayout(false); renderStage(); setStore(); return; }
   applyRepLayout(false);
   if (pg === 'home') { renderHome(); setStore(); return; }
@@ -5159,7 +5172,8 @@ const GD = {
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
               ['Acordes ou graus', 'No alto do painel “Tom de exibição” (ou com a tecla D), escolha ver a cifra em acordes ou em graus. Em graus, o G/B no tom de G aparece como 1/3, e o que vem depois do grau (7, sus4, 7M) sai menor, no alto. A escolha vale para todas as músicas, também no palco e no play, e o botão do tom fica aceso enquanto a tela está em graus.'],
               ['Partitura', 'No alto da música, “Cifra | Partitura” (tecla U) troca a forma de leitura. A partitura é a própria cifra na pauta: o nome do acorde em cima e, embaixo, as notas dele com a figura do ritmo escrito. As marcas da cifra viram a notação da partitura: a subdivisão vira figura e ligadura; “.” e “~” viram a duração; “_” vira pausa; “%”, repetições, casas, fermata, acento, dinâmica, pedal tonal, mudança de tom e de compasso têm o seu sinal. Notas com ritmo aparecem por cima do acorde; a sequência sem ritmo escrito divide o compasso em partes iguais, com quiálteras quando preciso. São as mesmas notas que o play toca. Na partitura, o painel do repertório fica oculto, como nas colunas: abra pelo botão da margem direita ou encostando o cursor na borda. Quando a clave de sol tem um “8” embaixo, tudo soa uma oitava abaixo do escrito.'],
-              ['Visualizações da partitura', 'Na partitura, o botão com o nome da visualização (ou Shift+U) escolhe entre três. Contínua: uma linha grande que corre com o play, com a clave sempre à vista e o mapa das seções; PgUp, PgDn e o pedal andam na horizontal. Guia: uma pauta, com até 4 compassos por linha. Piano: duas pautas, o acorde na mão direita e o baixo na esquerda, em folha branca. O modo palco guarda uma escolha própria e começa na Contínua. Os símbolos são da fonte Bravura, da Steinberg (licença SIL OFL 1.1).'],
+              ['Visualizações da partitura', 'Na partitura, o botão com o nome da visualização (ou Shift+U) escolhe entre três. Contínua: uma linha grande que corre com o play, com a clave sempre à vista e o mapa das seções; PgUp, PgDn e o pedal andam na horizontal. Guia: uma pauta, com até 4 compassos por linha. Piano: duas pautas, o acorde na mão direita e o baixo na esquerda. O modo palco guarda uma escolha própria e começa na Contínua. Os símbolos são da fonte Bravura, da Steinberg (licença SIL OFL 1.1).'],
+              ['Aprender com esta música', 'Na partitura Piano, o botão do chapéu de formatura abre um painel ao lado da pauta com todos os símbolos que aparecem nela: notas, claves, armadura, figuras, ligaduras, repetições, intensidade. Clique num símbolo da pauta, ou escolha na lista, para ver o que ele significa, como ler naquele ponto da música e ouvir. As setas do rodapé (ou ← →) levam às outras vezes em que ele aparece. Na lista, o número é a quantidade na música e fica verde quando você já abriu aquele símbolo. Enquanto o painel está aberto, o clique na pauta explica, em vez de abrir o voicing ou o acompanhamento. Esc volta à lista e depois fecha.'],
               ['Acompanhamento por trecho', 'Na partitura Piano, clique num compasso da mão direita ou da esquerda, ou arraste para selecionar do primeiro ao último tempo que quiser, em uma ou nas duas mãos. O painel abre embaixo da pauta: Arpejado, Baixo alternado, Em bloco ou Oitavas na esquerda; Acordes repetidos, Arpejado, Contratempos ou Em bloco na direita. O ritmo escrito no rascunho prevalece: o acompanhamento preenche só o que está livre. O rascunho não muda; se você trocar o acorde, o acompanhamento é refeito com o novo. “Ouvir trecho” toca só a seleção.'],
               ['Crescendo e diminuendo', 'No mesmo painel do trecho, em “Intensidade”. O sinal aparece entre as duas pautas e o som do play acompanha. “Sem sinal” remove.'],
               ['Dedilhado', 'Na partitura Piano, o botão da mão aberta (Shift+D) liga o dedilhado. Clique numa nota e digite de 1 a 5 (1 é o polegar): num acorde, os dedos entram da nota mais aguda para a mais grave, e depois a seleção passa para a próxima nota. ← → mudam de nota e Backspace apaga. Enquanto está ligado, clicar no nome do acorde não abre o voicing. “Concluir” ou Esc desliga, e os números ficam na partitura e na impressão. No menu ⋯, “Ocultar dedilhado” tira os números sem apagar. Trocar o acompanhamento ou o voicing esconde ou remove os dedos das notas que mudaram.'],
@@ -5351,7 +5365,7 @@ function guiaPages() {
     { grp: 'Usar o app', id: 'ler', t: 'Ler e apresentar', lead: 'Ajustes para ler a cifra, ensaiar e tocar ao vivo.',
       secs: [ft('tela', 'Na tela da música', null, ['Tom de exibição', 'Acordes ou graus', 'Timbre da música', 'Rolagem automática', 'Arranjo no repertório', 'Anotações pessoais', 'Barra da música', 'Barras alinhadas', 'Escrita da subdivisão', 'Menu do botão direito', 'Repertório e próxima música', 'Modo palco', 'Vídeo da música'])] },
     { grp: 'Usar o app', id: 'partitura', t: 'Partitura', lead: 'A mesma cifra na pauta, com a notação correta. Na visualização Piano, você ajusta as notas e o acompanhamento de cada mão sem mexer no rascunho.',
-      secs: [ft('part-ler', 'Ler a partitura', null, ['Partitura', 'Visualizações da partitura']),
+      secs: [ft('part-ler', 'Ler a partitura', null, ['Aprender com esta música', 'Partitura', 'Visualizações da partitura']),
              { id: 'part-passos', h: 'Preparar a parte do piano', p: 'Um caminho para sair da cifra e chegar à partitura pronta para estudar.', steps: [
                ['Abrir', 'Na tela da música, escolha “Partitura” (tecla U) e, na lista ao lado, “Piano” (Shift+U).'],
                ['Acertar os acordes', 'Clique no nome do acorde para ouvir e trocar o voicing.'],
@@ -5594,7 +5608,7 @@ function renderAtalhos() {
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['U', 'Ver como cifra ou como partitura'], ['Shift+U', 'Trocar a visualização da partitura (Contínua, Guia ou Piano)'], ['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['D', 'Mostrar a cifra em graus ou em acordes'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['Shift+D', 'Ligar ou desligar o dedilhado, na partitura Piano'], ['B', 'Alinhar as barras de compasso (até 4 compassos por linha), ou voltar'], ['S', 'Escrita da subdivisão: contagem (1 e & a), figuras ou sinais (quando a música tem subdivisão)'], ['C', 'Dividir em 2 ou 3 colunas (até 2 com as barras alinhadas), ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, imprimir, exportar a partitura Piano, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
-    g('Partitura Piano', 'Na tela da música, sem tocar', [['Clique no acorde', 'Abrir o voicing'], ['Clique na pauta', 'Selecionar o compasso daquela mão e abrir o acompanhamento'], ['Arrastar na pauta', 'Selecionar um trecho, em uma ou nas duas mãos'], ['Esc', 'Fechar a caixa, o painel ou o dedilhado']]),
+    g('Partitura Piano', 'Na tela da música, sem tocar', [['Clique no acorde', 'Abrir o voicing'], ['Clique na pauta', 'Selecionar o compasso daquela mão e abrir o acompanhamento'], ['Arrastar na pauta', 'Selecionar um trecho, em uma ou nas duas mãos'], ['← →', 'Em “Aprender com esta música”, ir às outras vezes em que o símbolo aparece'], ['Esc', 'Fechar a caixa, o painel ou o dedilhado']]),
     g('Dedilhado', 'Na partitura Piano, com o dedilhado ligado', [['1 a 5', 'Marcar o dedo da nota (1 é o polegar)'], ['← →', 'Nota anterior ou seguinte'], ['Backspace', 'Apagar os dedos da nota'], ['Esc', 'Concluir']]),
     g('Tocando', 'Durante o play', [['Espaço', 'Pausar ou continuar'], ['Esc', 'Parar'], ['← →', 'Seção anterior ou seguinte'], ['R', 'Repetir a seção mais uma vez'], ['H', 'Segurar a seção'], ['K', 'Pausar ou continuar'], ['Shift+J / Shift+L', 'Voltar ou avançar 10 segundos'], ['Shift+clique', 'Loop do compasso (o segundo estende)'], ['L', 'Desfazer o loop'], ['M', 'Ligar ou desligar o metrônomo'], ['S', 'Ligar ou desligar o som do piano'], ['?', 'Mostrar os atalhos da execução']]),
     g('Rolagem automática', 'Com a barra de rolagem aberta', [['Espaço', 'Pausar ou continuar a rolagem'], ['Shift+← / Shift+→', 'Mais devagar ou mais rápido'], ['Esc', 'Fechar a rolagem']]),
@@ -6195,7 +6209,7 @@ function renderStage() {
   const vxOn = PianoUI.grab(), vxAt = PianoUI.place(); w.textContent = ''; closePop();
   const s = state.sel && store.songs.get(state.sel);
   if (!s) {
-    $('#pagerHost').textContent = '';
+    Explorar.frame(false); $('#pagerHost').textContent = '';
     const e = el('div', 'empty');
     if (store.mode === 'loading') { e.classList.add('ldbox'); e.append(loadingEl('Carregando o repertório…')); }
     else {
@@ -6315,13 +6329,14 @@ function renderStage() {
     tools.append(...pk(vsG, sep(), grp('Preparar', trb), sep(), zg, ...(sco ? [] : [grp('Colunas', cl)]), sep(), grp('Música', edb), sep(), grp('Execução', sx)));
   } else tools.append(
     vsG, vsSep, plG, vdG, sep(),
-    grp('Preparar', ...[trb, arrBtn, ddb].filter(Boolean)), sep(),
+    grp('Preparar', ...[trb, arrBtn, ddb, ddb && Explorar.btn()].filter(Boolean)), sep(),
     zg, ...(sco ? [] : [grp('Colunas', cl)]), sep(),
     grp('Música', edb, more),
     stgG);
   head.append(tt);
   head.append(tools); $('#stageHead').append(head, el('div', 'rule'));
   Video.sync();
+  Explorar.frame(sco && scV === 'piano' && r.ok && !playing);
   const sa = el('div', 'scrollarea'); sa.dataset.song = state.sel; w.append(sa);
   if (!r.ok) {
     sa.append(issuesBanner(r.issues, i => openEditor(state.sel, i.line)));
@@ -6333,9 +6348,9 @@ function renderStage() {
   if (annMode && state.view !== 'text') { const hb = el('div', 'ann-hint'); hb.append(el('span', null, 'Anotando: clique no nome de uma seção ou num compasso para escrever. As anotações são suas e ficam na música.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => { annMode = false; renderStage(); }); hb.append(ok); sa.append(hb); }
   if (sco && scV === 'piano' && PianoUI.ded() && !playing && !annMode) { const h = el('div', 'ann-hint ded-h'); h.append(el('span', null, 'Dedilhado: clique na nota e digite de 1 a 5.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => PianoUI.setDed(false)); h.append(ok); sa.append(h); }
   sa.append(chart);
-  if (sco) { scWatch.draw = () => { Score.setHead(() => { const h = el('div', 'sc-top'); h.append(el('span', null, Cifra.tempoStr(s.meter, s.bpm)), el('h2', null, Cifra.titleCase(s.name) || 'Sem nome'), el('span', null, s.singer ? Cifra.titleCase(s.singer) : '')); return h; }); PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); }; scWatch.draw(); scWatch(sa); }
+  if (sco) { scWatch.draw = () => { PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); }; scWatch.draw(); scWatch(sa); }
   if (sco && keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; } // antes de reabrir a caixa: o lugar dela depende da rolagem
-  PianoUI.back(vxOn, false, vxAt);
+  PianoUI.back(vxOn, false, vxAt); Explorar.mount();
   if (state.align && state.view === 'grid') { alignChart(chart, chartInner(chart)); alWatch(sa); }
   if (state.view === 'grid' && state.cols > 1) layoutCols(chart, state.cols);
   if (keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; }
@@ -6643,7 +6658,7 @@ const scKey = sa => sa.clientWidth + '@' + window.devicePixelRatio + (Score.view
 function scDpr() { const m = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`); m.addEventListener('change', () => { scRedraw(); scDpr(); }, { once: true }); }
 scDpr();
 const scRO = new ResizeObserver(() => { const sa = scRO.sa; if (!sa || !sa.isConnected || state.view !== 'score') return; const k = scKey(sa); if (k === scRO.k) return; scRO.k = k; clearTimeout(scRO.t); scRO.t = setTimeout(scRedraw, 60); });
-function scRedraw() { if (!scRO.sa || !scRO.sa.isConnected || state.view !== 'score' || !scWatch.draw) return; const v = PianoUI.grab(); closePop(); hideTip(); const y = scRO.sa.scrollTop; scWatch.draw(); scRO.sa.scrollTop = y; popKeep = Date.now() + 150; PianoUI.back(v); if (Player.active() && !Player.inEditor()) Player.refresh(); }
+function scRedraw() { if (!scRO.sa || !scRO.sa.isConnected || state.view !== 'score' || !scWatch.draw) return; const v = PianoUI.grab(); closePop(); hideTip(); const y = scRO.sa.scrollTop; scWatch.draw(); scRO.sa.scrollTop = y; popKeep = Date.now() + 150; PianoUI.back(v); Explorar.mount(); if (Player.active() && !Player.inEditor()) Player.refresh(); }
 function scWatch(sa) {
   if (scRO.sa !== sa) { scRO.disconnect(); scRO.sa = sa; scRO.k = scKey(sa); scRO.observe(sa); }
   if (document.fonts && !scWatch.f) { scWatch.f = true; const n = document.fonts.status; document.fonts.ready.then(() => { if (n !== 'loaded') scRedraw(); }); }
@@ -7776,14 +7791,13 @@ const Score = (() => {
     const kp = K && K.w === chart ? K.left() : 0; K = null; LM = null; chart.textContent = ''; chart.classList.remove('sc-guia', 'sc-piano', 'sc-cont'); chart.classList.add('score', 'sc-' + v); chart.style.minHeight = '';
     const q = window.devicePixelRatio || 1, base = { deg, oct: 0, q }, fs = sp => chart.style.setProperty('--sp', sp.toFixed(3) + 'px');
     if (v === 'cont') { const H = sa.clientHeight; chart.style.minHeight = Math.max(0, H - 8) + 'px'; const sp = Math.max(10, Math.min(17, H / 34)), room = H - 8 - 14 - 58 - 26 - 20 * z - (document.body.classList.contains('playmode') ? 20 : 20 * z + 48 + 64); fs(sp); const M = cont(chart, r, r0, key0, Object.assign(base, { sp, z, room, staves: 1 })); if (kp && K) K.go(kp); if (!M) chart.append(el('p', 'cue', 'Esta cifra ainda não tem compassos.')); }
-    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), pd = W < 760 ? 22 : 52, wd = Math.min(W, 1080 * Math.max(1, z)); chart.append(sh); sh.style.width = wd + 'px'; sh.style.padding = `${Math.min(pd, 44)}px ${pd}px`; const iw = wd - 2 * pd, sp = fitSp(Math.max(6, Math.min(7.6, iw / 122)), z, q); fs(sp); if (o_head) sh.append(o_head()); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
+    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), iw = Math.min(W - 2, 1180 * Math.max(1, z)); chart.append(sh); sh.style.width = iw + 'px'; const sp = fitSp(Math.max(6, Math.min(7.6, iw / 122)), z, q); fs(sp); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
     else { const sp = fitSp(Math.max(8, Math.min(9.6, W / 122)), z, q); fs(sp); pages(chart, r, r0, key0, Object.assign(base, { sp, staves: 1, W: W - 2 })); }
   }
   let LM = null; // o que está desenhado na visualização Piano
-  let o_head = null; const setHead = f => { o_head = f; };
   function print(ch, r, r0, key0, o) { const sp = o.view === 'piano' ? 5.1 : 5.7; ch.classList.add('score', 'sc-' + o.view); ch.style.setProperty('--sp', sp + 'px'); ch.style.setProperty('--z', .72); pages(ch, r, r0, key0, { deg: o.deg, oct: 0, sp, staves: o.view === 'piano' ? 2 : 1, W: o.W, P: o.view === 'piano' ? r.pno || null : null, fing: !!(r.pno && r.pno.fing) }); }
   const isPiano = () => on() && view() === 'piano';
-  return { VIEWS, view, setView, on, isPiano, piano: () => isPiano() ? LM : null, notes, mini, xAt, midiOf, draw, print, voices, model, setHead, live: () => K && K.w.isConnected && on() ? K : null };
+  return { VIEWS, view, setView, on, isPiano, piano: () => isPiano() ? LM : null, notes, mini, xAt, midiOf, draw, print, voices, model, live: () => K && K.w.isConnected && on() ? K : null };
 })();
 /* tooltip de tempo e popup do acorde */
 const tip = $('#tip');
@@ -8124,6 +8138,179 @@ async function exportXML(id) {
   else if (await saveFile(nm, x)) toast('Partitura exportada em MusicXML.');
 }
 
+ICONS.cap = [512, 512, 'M256 72L8 184l248 112 200-90.300V340h32V191.300l16-7.300L256 72zM104 262v88c0 40 68 74 152 74s152-34 152-74v-88l-152 69-152-69z'];
+/* ---------------- aprender com a música: cada símbolo da partitura Piano explicado onde ele está ----------------
+   Edu lê o que a pauta desenhou (lugar, nota, duração) e explica; Explorar é o painel. */
+const Edu = (() => {
+  const PT = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'], LT = 'CDEFGAB', SH = ['Fá', 'Dó', 'Sol', 'Ré', 'Lá', 'Mi', 'Si'], FL = [...SH].reverse(), ORD = ['', '1ª', '2ª', '3ª', '4ª', '5ª', '6ª', '7ª'];
+  const ACN = { 1: 'sustenido', '-1': 'bemol', 2: 'dobrado sustenido', '-2': 'dobrado bemol' }, AC = { 0: '', 1: '♯', '-1': '♭', 2: '𝄪', '-2': '𝄫' }, md = i => ((i % 7) + 7) % 7;
+  const nm = h => PT[md(h.i)] + (h.a ? ' ' + ACN[h.a] : ''), sn = h => PT[md(h.i)] + AC[h.a], ci = h => LT[md(h.i)] + AC[h.a];
+  const FIG = { 48: ['semibreve', 1], 32: ['semibreve'], 24: ['mínima', 1], 16: ['mínima'], 12: ['semínima', 1], 8: ['semínima'], 6: ['colcheia', 1], 4: ['colcheia'], 3: ['semicolcheia', 1], 2: ['semicolcheia'], 1: ['fusa'] };
+  const fig = (v, pl) => { const [n, d] = FIG[v] || ['figura']; return n + (pl ? 's' : '') + (d ? ' pontuada' + (pl ? 's' : '') : ''); }, cap = s => s[0].toUpperCase() + s.slice(1);
+  const len = (v, f) => { if (f.d8) { const n = v / 4, t = v / 12; return (({ .25: 'um quarto de colcheia', .5: 'meia colcheia', .75: 'três quartos de colcheia', 1: '1 colcheia', 1.5: '1 colcheia e meia' })[n] || n + ' colcheias') + (f.comp && Number.isInteger(t) ? t === 1 ? ', que é 1 tempo' : `, que são ${t} tempos` : ''); } const n = v / 8; return ({ .125: 'um oitavo de tempo', .25: 'um quarto de tempo', .375: 'três oitavos de tempo', .5: 'meio tempo', .75: 'três quartos de tempo', 1: '1 tempo', 1.5: '1 tempo e meio' })[n] || (n % 1 === .5 ? Math.floor(n) + ' tempos e meio' : n + ' tempos'); };
+  const at = (s, f) => { const b = f.d8 ? 4 : 8, i = Math.floor(s / b + 1e-6); return i + 1 + ['', ' e', ' &', ' a'][Math.floor((s - i * b) / (b / 4) + 1e-6)]; };
+  // "no 2 &"; entre uma sílaba e outra da contagem, "logo depois do 2 &"
+  const when = (s, f, de) => { const q = s / (f.d8 ? 1 : 2), ex = Math.abs(q - Math.round(q)) < .01, x = at(s, f); return ex ? (de ? 'do ' : 'no ') + x : (de ? 'de ' : '') + 'logo depois do ' + x; };
+  // lugar na pauta: y = 0 na linha de cima, 4 na de baixo
+  const place = y => { if (y < 0 || y > 4) { const up = y < 0, d = up ? -y : y - 4, n = Math.floor(d + .01); return !n ? up ? 'logo acima da 5ª linha' : 'logo abaixo da 1ª linha' : Number.isInteger(y) ? `na ${ORD[n]} linha suplementar ${up ? 'de cima' : 'de baixo'}` : `${up ? 'acima' : 'abaixo'} da ${ORD[n]} linha suplementar ${up ? 'de cima' : 'de baixo'}`; } return Number.isInteger(y) ? `na ${5 - y}ª linha` : `no ${Math.floor(4 - y) + 1}º espaço`; };
+  const ROLE = { 1: 'fundamental', b3: 'terça menor', 3: 'terça maior', 5: 'quinta', b5: 'quinta diminuta', '#5': 'quinta aumentada', b7: 'sétima menor', 7: 'sétima maior', bb7: 'sétima diminuta', 6: 'sexta', 9: 'nona', b9: 'nona menor', 4: 'quarta', 2: 'segunda', 11: 'décima primeira', '#11': 'décima primeira aumentada', 13: 'décima terceira', b13: 'décima terceira menor' };
+  const role = (p, h) => { const it = p.g && p.g.src && !p.nt && p.sq == null && p.g.src.it; if (!it) return ''; const n = Cifra.chordInfo(it.root, it.q, it.suf, it.bass).notes, pc = ((Score.midiOf(h) % 12) + 12) % 12, x = n.find(q => !q.bass && notePc(q.n) === pc) || n.find(q => notePc(q.n) === pc); return x ? ROLE[x.deg] || '' : ''; };
+  // quiáltera: quantas notas no lugar de quantas
+  const TUP = { 3: 'tercina', 5: 'quintina', 6: 'sextina', 7: 'septina' }, tupN = t => TUP[t.t] || 'quiáltera de ' + t.t, durOf = p => p.tup ? p.v * p.tup.a / p.tup.t : p.v;
+  const TON = { 0: 'Dó', 1: 'Sol', 2: 'Ré', 3: 'Lá', 4: 'Mi', 5: 'Si', 6: 'Fá♯', 7: 'Dó♯', '-1': 'Fá', '-2': 'Si♭', '-3': 'Mi♭', '-4': 'Lá♭', '-5': 'Ré♭', '-6': 'Sol♭', '-7': 'Dó♭' };
+  const list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1], keyL = kc => (kc > 0 ? SH : FL).slice(0, Math.abs(kc));
+  const keyTx = kc => !kc ? 'nenhum sinal' : Math.abs(kc) === 1 ? kc > 0 ? '1 sustenido' : '1 bemol' : Math.abs(kc) + (kc > 0 ? ' sustenidos' : ' bemóis');
+
+  // tudo o que está escrito, com o lugar de cada coisa (em espaços da pauta, dentro da sua linha)
+  function scan(M) {
+    const out = []; if (!M) return out; const W = kc => kc > 0 ? 1 : .92, kw = kc => kc ? Math.abs(kc) * W(kc) + .5 : 0;
+    M.sys.forEach((S, si) => {
+      const g = S.gap, add = (k, x0, x1, y0, y1, d) => { const o = Object.assign({ k, S, si, x0, x1, y0, y1 }, d); out.push(o); return o; }, m0 = S.ms[0], box = S.el.getBoundingClientRect();
+      const dom = q => [...S.el.querySelectorAll(q)].map(e => { const r = e.getBoundingClientRect(), x = (r.left - box.left) / S.sp; return { x0: x - .2, x1: (r.right - box.left) / S.sp + .2, y0: (r.top - box.top) / S.sp + S.top - .25, y1: (r.bottom - box.top) / S.sp + S.top + .25, m: S.ms.filter(m => m.x0 <= x + .8).pop() || m0, el: e }; });
+      add('clefG', .35, 3.2, -1.7, M.oct ? 7.2 : 5.9, { m: m0, oct: M.oct }); add('clefF', .35, 3.3, g - .25, g + 3.5, { m: m0 });
+      const key = (x, m, ch) => [0, 1].forEach(st => add('key', x - .15, x + Math.abs(m.kc) * W(m.kc) + .15, (st ? g : 0) - 1.4, (st ? g : 0) + 4.6, { m, kc: m.kc, st, ch: !!ch })), mt = (x, m) => [0, 1].forEach(st => add('meter', x - .15, x + 1.85, (st ? g : 0) - .15, (st ? g : 0) + 4.15, { m, st }));
+      if (m0.kc) key(3.5, m0, m0.idx && m0.kc !== m0.pk); if (!m0.idx) mt(3.5 + kw(m0.kc), m0);
+      S.ms.forEach((m, i) => {
+        let x = m.x0; const e = m.x0 + m.w; if (i) { if (m.kc !== m.pk) { if (m.kc) key(x + .5, m, true); x += (kw(m.kc) || Math.abs(m.pk) * .72 + .5) + .5; } if (m.newMt) mt(x + .5, m); }
+        if (m.rs) add('rs', x - .1, x + 1.6, -.2, g + 4.2, { m }); if (m.bar === 'rep') add('re', e - 1.6, e + .1, -.2, g + 4.2, { m }); else if (m.bar === 'fin') add('fin', e - 1, e + .1, -.2, g + 4.2, { m }); else if (m.bar === 'dbl') add('dbl', e - .9, e + .2, -.2, g + 4.2, { m }); else if (!(S.ms[i + 1] && S.ms[i + 1].rs)) add('bar', e - .45, e + .35, -.2, g + 4.2, { m });
+        if (m.L.ending && m.a0 && m.L.endFirst) { const yV = S.yLab - 4.05; add('volta', (i ? m.x0 : m.px - .5), e - .1, yV - .3, yV + 1.75, { m, num: m.L.ending }); }
+        if (m.pct) { [0, 1].forEach(st => add('pct', m.px + m.cw / 2 - 1.5, m.px + m.cw / 2 + 1.5, (st ? g : 0) + .5, (st ? g : 0) + 3.5, { m, st })); return; }
+        const last = {};
+        m.ps.forEach(p => {
+          const o = p.st ? g : 0, d = { m, p, st: p.st };
+          if (p.rest) { if (p.whole) add('rest', m.px + m.cw / 2 - .8, m.px + m.cw / 2 + .8, o + .6, o + 2, d); else if (p.x != null) { const w = p.v >= 16 ? 1.3 : 1.1; add('rest', p.x - .25, p.x + w + (FIG[p.v] && FIG[p.v][1] ? .7 : 0), o + (p.v >= 16 ? .8 : .3), o + (p.v >= 16 ? 2.3 : 3.6), d); } return; }
+          if (p.x == null) return; const hw = p.v >= 32 ? 1.69 : 1.18;
+          p.hs.forEach((h, j) => { if (h.sl) return; add('note', p.hx[j] - .1, p.hx[j] + hw + .1, o + p.ys[j] - .52, o + p.ys[j] + .52, Object.assign({ h, j, y: p.ys[j] }, d)); if (h.acc) { const ax = p.x - (p.sh || 0) + h.ax; add('acc', ax - .1, ax + 1.05, o + p.ys[j] - 1.5, o + p.ys[j] + 1.4, Object.assign({ h, j, y: p.ys[j] }, d)); } });
+          const lo = Math.min(...p.ys), hi = Math.max(...p.ys), xr = Math.max(...p.hx) + hw; if (FIG[p.v] && FIG[p.v][1]) add('dot', xr + .2, xr + .95, o + lo - .8, o + hi + .3, d);
+          const q = last[p.st + '' + p.vc]; if (p.tieIn) add('tie', q ? Math.max(...q.hx) + (q.v >= 32 ? 1.69 : 1.18) : Math.max(p.x - 2.3, m.px - .8), p.x - .05, o + lo - 1, o + hi + 1, Object.assign({ from: q || null }, d));
+          if (!p.st && !p.vc && p.att && p.g.src) { const it = p.g.src.it, cx = p.x + hw / 2; let y = Math.min(-.3, lo - .8, p.v < 32 && p.dir > 0 ? (p.bt != null ? p.bt : p.tip) - .7 : 9, p.fy != null ? p.fy - 1.7 : 9); if (it.hit) { add('marc', cx - .7, cx + .7, y - 1.3, y + .2, d); y -= 1.35; } if (it.ferm) add('ferm', cx - 1.4, cx + 1.4, y - 1.6, y + .2, d); }
+          last[p.st + '' + p.vc] = p;
+        });
+        S.ms[i + 1] && Object.assign(last, {});
+        m.tups.forEach(t => { const l = t.l, A = l[0], Z = l[l.length - 1], up = A.dir > 0, bm = A.bm && A.bm.l.length === l.length, tips = l.flatMap(p => [p.tip, ...p.ys.map(y => y + (up ? -.6 : .6))]), e = up ? Math.min(-.2, ...tips) : Math.max(4.2, ...tips), a = Math.min(A.x, A.sx), z = Math.max(Z.x + 1.2, Z.sx), c = bm ? (A.sx + Z.sx) / 2 : (a + z) / 2; add('tup', bm ? c - .8 : a, bm ? c + .8 : z, up ? e - 1.9 : e + .15, up ? e - .1 : e + 1.95, { m, t, p: A, st: A.st }); });
+        m.beams.forEach(b => { const A = b.l[0], Z = b.l[b.l.length - 1], o = A.st ? g : 0, ys = b.l.map(p => p.bt); add('beam', A.sx - .15, Z.sx + .15, o + Math.min(...ys) - .3, o + Math.max(...ys) + .3 + (b.dir < 0 ? 0 : .3), { m, b, st: A.st, p: A }); });
+      });
+      dom('.sc-dy').forEach(d => add('dyn', d.x0, d.x1, d.y0, d.y1, { m: d.m, tx: d.m.pre && d.m.pre.dyn ? d.m.pre.dyn.text : '' })); dom('.sc-lv').forEach(d => add('lv', d.x0, d.x1, d.y0, d.y1, { m: d.m })); dom('.sc-hp').forEach(d => add('hair', d.x0, d.x1, d.y0, d.y1, { m: d.m }));
+      const pd = dom('.sc-pd'); if (pd.length) add('sost', Math.min(...pd.map(d => d.x0)), Math.max(...pd.map(d => d.x1)), Math.min(...pd.map(d => d.y0)), Math.max(...pd.map(d => d.y1)), { m: pd[0].m });
+      dom('.chd.sc-c').forEach(d => add('chord', d.x0, d.x1, d.y0, d.y1, { el: d.el, m: d.el._m || d.m, it: d.el._chord, v: d.el._v }));
+    });
+    out.forEach((o, i) => { o.id = i; }); return out;
+  }
+  // recorte ampliado da própria partitura
+  function crop(o, w, h, pad) {
+    const S = o.S, px = pad == null ? 2 : pad, bw = o.x1 - o.x0 + 2 * px, bh = o.y1 - o.y0 + 2 * px, s = Math.min(w / bw, h / bh), vw = w / s, vh = h / s, sv = S.el.querySelector('.sc-svg').cloneNode(true), b = el('span', 'sc-mini tu-crop');
+    if (o.k === 'chord') { b.append(el('strong', null, o.it.label.replace(/#/g, '♯').replace(/b(?=\d|$|\/|m|\()/g, '♭'))); b.style.minHeight = h + 'px'; b.style.width = w + 'px'; return b; }
+    sv.removeAttribute('style'); sv.setAttribute('width', w); sv.setAttribute('height', h); sv.setAttribute('viewBox', [(o.x0 + o.x1 - vw) / 2 * S.sp, (o.y0 + o.y1 - vh) / 2 * S.sp, vw * S.sp, vh * S.sp].join(' ')); sv.style.overflow = 'hidden'; b.append(sv); return b;
+  }
+  const boxDiv = (o, cls, pad) => { const p = pad == null ? .18 : pad, d = el('i', 'tu-box ' + (cls || '')), S = o.S; d.style.cssText = `left:${(o.x0 - p) * S.sp}px;top:${(o.y0 - p - S.top) * S.sp}px;width:${(o.x1 - o.x0 + 2 * p) * S.sp}px;height:${(o.y1 - o.y0 + 2 * p) * S.sp}px`; S.el.append(d); return d; };
+  const clear = () => document.querySelectorAll('.tu-box').forEach(x => x.remove());
+  const show = (o, top) => { const sa = scRO.sa, r = o.S.el.getBoundingClientRect(), z = sa.getBoundingClientRect(); if (top || r.top < z.top + 10 || r.bottom > Math.min(z.bottom, innerHeight) - 60) sa.scrollBy({ top: r.top - z.top - Math.max(16, (z.height - r.height) / 4), behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+  /* figuras de apoio */
+  // o caminho da nota: da linha da clave até ela, um grau por vez
+  function ladder(o, w) {
+    const bass = o.st, y = o.y, ref = bass ? { y: 1, n: 3, t: 'Fá da clave' } : { y: 3, n: 4, t: 'Sol da clave' }, anch = [ref, bass ? { y: 4, n: 4, t: 'Sol da 1ª linha' } : { y: 4, n: 2, t: 'Mi da 1ª linha' }, bass ? { y: 0, n: 5, t: 'Lá da 5ª linha' } : { y: 0, n: 3, t: 'Fá da 5ª linha' }].sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y) || (a === ref ? -1 : 1));
+    const a = Math.abs(ref.y - y) <= 2 ? ref : anch[0], n = Math.round((a.y - y) * 2), up = n > 0, N = Math.abs(n), P = []; for (let k = 0; k <= N; k++) P.push({ y: a.y - (up ? k : -k) / 2, n: PT[md(a.n + (up ? k : -k))] });
+    const sp = 13, W = w || 330, y0 = Math.min(0, ...P.map(p => p.y)), y1 = Math.max(4, ...P.map(p => p.y)), H = (y1 - y0) * sp + 54, Y = v => (v - y0) * sp + 16, x = k => N ? 30 + (W - 66) * k / N * Math.min(1, N / 5 + .25) : 40;
+    let s = `<svg class="tu-fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Caminho de ${a.t} até ${P[N].n}">`; for (let k = 0; k < 5; k++) s += `<path d="M4 ${Y(k)}H${W - 4}" class="${k === a.y ? 'an' : 'ln'}"/>`;
+    P.forEach((p, k) => { for (let l = -1; l >= p.y - .01; l--) s += `<path d="M${x(k) - 13} ${Y(l)}h26" class="ln"/>`; for (let l = 5; l <= p.y + .01; l++) s += `<path d="M${x(k) - 13} ${Y(l)}h26" class="ln"/>`; s += `<ellipse cx="${x(k)}" cy="${Y(p.y)}" rx="8" ry="6" transform="rotate(-20 ${x(k)} ${Y(p.y)})" class="${k === N ? 'to' : k ? 'st' : 'fr'}"/><text x="${x(k)}" y="${H - 8}" class="${k === N ? 'to' : k ? '' : 'fr'}">${p.n}</text>`; });
+    const d = el('div', 'tu-lad'); d.innerHTML = s + '</svg>'; return { el: d, a, n, N, up, names: P.map(p => p.n) };
+  }
+  // contagem do compasso, com a figura pintada
+  function counter(m, p) { const f = m.f, st = !f.d8 && m.ps.some(q => !q.tup && (q.s % 4 || q.v < 4 || q.v % 4)) ? 2 : 4, d = el('div', 'tu-cnt'); for (let t = 0; t < m.M; t += st) { const c = el('i', (p && t + st > p.s + .01 && t < p.s + durOf(p) - .01 ? 'on' : '') + (p && p.s >= t && p.s < t + st ? ' at' : '') + (t % f.beat ? '' : ' bt'), at(t, f).replace(/^\d+ /, '')); d.append(c); } return d; }
+  /* som */
+  let run = null, tm = [];
+  function hush() { tm.forEach(clearTimeout); tm = []; if (run) { const r = run; run = null; Piano.hush(); r(); } }
+  async function play(l, end) { hush(); if (Player.active()) return; const a = Piano.ctx(); if (!a || !l.length) return; const me = () => end && end(); run = me; if (a.state === 'suspended') a.resume(); if (!Piano.isReady()) await Promise.race([Piano.load(), new Promise(r => setTimeout(r, 2500))]); if (run !== me) return; const t0 = a.currentTime + .08; let e = 0; l.forEach(x => { if (x.n) Piano.at(x.n, t0 + x.t, x.d, x.v == null ? .85 : x.v); if (x.click != null) tick(a, t0 + x.t, x.click); if (x.f) tm.push(setTimeout(x.f, x.t * 1000 + 80)); e = Math.max(e, x.t + (x.d || 0)); }); tm.push(setTimeout(hush, e * 1000 + 250)); }
+  function tick(a, t, hi) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = hi ? 1500 : 1000; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .06); }
+  const unit = m => 60 / (Number(String((store.songs.get(state.sel) || {}).bpm || 80).replace(',', '.')) || 80) / m.f.u;
+  function measures(i, j, o) { o = o || {}; const M = Score.piano(), N = Score.notes(stageV, stageV.pno), out = []; let t = 0, pv = null; const last = {}, k = o.slow || 1; for (let z = 0; z <= j; z++) { const m = M.all[z], c = N.by.get(m.pid); if (!m.pct) pv = c; if (z < i || !pv) continue; const u = unit(m) * k; if (o.click) for (let b = 0; b < m.M; b += m.f.d8 ? 4 : 8) out.push({ t: t + b * u, d: .05, click: b ? 0 : 1 }); if (o.on) out.push({ t, d: 0, f: () => o.on(m) }); pv.l.forEach(x => { if (o.st != null && x.st !== o.st) return; const T = t + x.s * u, l = last[x.st]; if (x.tie && l && Math.abs(l.t + l.d - T) < 1e-6 && l.n.join() === x.n.join()) { l.d += (x.e - x.s) * u; return; } const y = { t: T, d: (x.e - x.s) * u, n: x.n }; last[x.st] = y; out.push(y); }); t += m.M * u; } return out; }
+  const pbtn = (label, get, end) => { const b = el('button', 'vx-play'); b.type = 'button'; b.innerHTML = ic('play'); b.append(el('span', null, label)); b.addEventListener('click', () => { const w = b.classList.contains('playing'); hush(); if (w) return; play(get(), () => { b.classList.remove('playing'); end && end(); }); b.classList.add('playing'); }); return b; };
+  return { PT, LT, FIG, SH, FL, nm, sn, ci, md, fig, cap, len, at, when, place, role, TON, tupN, durOf, list, keyL, keyTx, scan, crop, boxDiv, clear, show, ladder, counter, play, hush, measures, unit, pbtn, tick };
+})();
+/* textos de cada símbolo: [grupo, nome, o => [o que é, nesta música, como ler]] */
+Edu.KD = (() => {
+  const E = Edu;
+  const KD = {
+    clefG: ['Notas e claves', () => 'Clave de sol', o => ['A clave diz que nota mora em cada linha. A voltinha da clave de sol abraça a 2ª linha: quem está ali é o Sol. As outras notas se contam a partir dela.', 'Aqui ela marca a pauta de cima, a da mão direita.' + (o.oct ? ' O 8 embaixo avisa que tudo soa uma oitava abaixo do que está escrito. Assim a pauta fica com menos linhas extras.' : ''), ['As linhas, de baixo para cima: Mi, Sol, Si, Ré, Fá.', 'Os espaços, de baixo para cima: Fá, Lá, Dó, Mi.']]],
+    clefF: ['Notas e claves', () => 'Clave de fá', () => ['Os dois pontos da clave de fá ficam um de cada lado da 4ª linha: quem está ali é o Fá.', 'Aqui ela marca a pauta de baixo, a da mão esquerda, onde fica o baixo de cada acorde.', ['As linhas, de baixo para cima: Sol, Si, Ré, Fá, Lá.', 'Os espaços, de baixo para cima: Lá, Dó, Mi, Sol.']]],
+    key: ['Notas e claves', () => 'Armadura de clave', o => { const l = E.keyL(o.kc), one = l.length === 1, s = o.kc > 0; return ['Os sinais logo depois da clave valem para a pauta inteira, em todas as oitavas, até a armadura mudar. Assim não é preciso escrevê-los em cada nota.', `Aqui há ${E.keyTx(o.kc)}: ${E.list(l)}. ${one ? 'Todo ' + l[0] + ' é tocado' : 'Toda vez que aparecer uma dessas notas, ela é tocada'} ${s ? 'na tecla logo à direita (sustenido)' : 'na tecla logo à esquerda (bemol)'}. É a armadura de ${E.TON[o.kc]} maior${o.ch ? ', o tom novo a partir daqui' : ''}.`, s ? ['Para descobrir o tom maior: olhe o último sustenido e suba meio tom.', `O último é ${l[l.length - 1]}♯, então o tom é ${E.TON[o.kc]}.`] : one ? ['Com 1 bemol só, o tom maior é Fá. Este é o caso para decorar.'] : ['Para descobrir o tom maior: olhe o penúltimo bemol. Ele é o nome do tom.', `O penúltimo é ${l[l.length - 2]}♭, então o tom é ${E.TON[o.kc]}.`]]; }],
+    note: ['Notas e claves', o => `${E.nm(o.h)} (${E.ci(o.h)})`, null],
+    acc: ['Notas e claves', o => ({ nat: 'Bequadro', sharp: 'Sustenido', flat: 'Bemol', dsharp: 'Dobrado sustenido', dflat: 'Dobrado bemol' })[o.h.acc], o => [({ nat: 'O bequadro cancela o sustenido ou o bemol: a nota volta a ser a natural.', sharp: 'O sustenido sobe a nota meio tom: é a tecla logo à direita.', flat: 'O bemol desce a nota meio tom: é a tecla logo à esquerda.', dsharp: 'O dobrado sustenido sobe a nota um tom inteiro.', dflat: 'O dobrado bemol desce a nota um tom inteiro.' })[o.h.acc], `Está ao lado do ${E.PT[E.md(o.h.i)]}, que aqui é tocado como ${E.nm(o.h)}${o.h.a ? '' : ' natural'}. ${((o.m.kc && E.keyL(o.m.kc).includes(E.PT[E.md(o.h.i)]) ? Math.sign(o.m.kc) : 0) === o.h.a) ? 'Ele desfaz outro sinal que apareceu antes, neste mesmo compasso.' : 'Ele aparece porque a armadura pede outra coisa para essa nota.'}`, ['O acidente vale até o fim do compasso, para aquela nota naquela altura.', 'No compasso seguinte, volta a valer a armadura.']]],
+    meter: ['Ritmo', o => `Compasso ${o.m.f.mt}`, o => { const [a, b] = o.m.f.mt.split('/'); return ['A fórmula de compasso diz o tamanho de cada compasso, o trecho entre duas barras. O número de cima conta; o de baixo diz qual figura está sendo contada.', b === '8' ? `Aqui cabem ${a} colcheias em cada compasso.${o.m.f.comp ? ` Elas são sentidas em ${a / 3} grupos de 3: “um-dois-três, quatro-cinco-seis”. O pé bate só no começo de cada grupo.` : ''}` : `Aqui cabem ${a} semínimas em cada compasso, e cada uma é um tempo. Conte de 1 a ${a} e recomece na barra.`, []]; }],
+    rest: ['Ritmo', o => o.p.whole ? 'Pausa do compasso inteiro' : 'Pausa de ' + E.fig(o.p.v), o => ['Cada figura tem uma pausa que dura o mesmo que ela. Durante a pausa, a mão fica em silêncio, mas a contagem continua.', o.p.whole ? `Aqui a mão ${o.st ? 'esquerda' : 'direita'} fica em silêncio no compasso inteiro.` : `Aqui são ${E.len(o.p.v, o.m.f)} de silêncio na mão ${o.st ? 'esquerda' : 'direita'}, a partir ${E.when(o.p.s, o.m.f, 1)}.`.replace('são 1 tempo de', 'é 1 tempo de').replace('são meio', 'é meio'), []]],
+    dot: ['Ritmo', () => 'Ponto de aumento', o => { const v = o.p.v / 3 * 2; return ['O ponto ao lado da nota aumenta a duração dela pela metade.', `Aqui: uma ${E.fig(v)} vale ${E.len(v, o.m.f)}. Com o ponto, passa a valer ${E.len(o.p.v, o.m.f)}.`, []]; }],
+    tie: ['Ritmo', () => 'Ligadura de valor', o => ['O arco que une duas notas iguais soma as durações: você toca a primeira e segura. A segunda não é tocada de novo.', `Aqui o som ${o.from ? `começa ${E.when(o.from.s, o.m.f)}` : 'vem da figura anterior'} e continua por mais ${E.len(o.p.v, o.m.f)}. Ela existe porque a duração atravessa ${o.p.s ? 'a divisão do tempo' : 'a barra de compasso'}, e nenhuma figura sozinha mostraria isso.`, ['Toque a nota do começo do arco.', 'Mantenha a tecla apertada e siga contando até o fim da nota ligada.']]],
+    beam: ['Ritmo', () => 'Notas unidas por barra', o => [`A barra grossa une notas curtas do mesmo tempo, no lugar das bandeirolas. Ela não muda a duração: só ajuda o olho a ver onde o tempo começa.`, `Este grupo tem ${o.b.l.length} notas e começa ${E.when(o.b.l[0].s, o.m.f)}. Uma barra é colcheia; duas barras, semicolcheia.`, []]],
+    tup: ['Ritmo', o => E.cap(E.tupN(o.t)), o => [`O número diz quantas notas iguais dividem um espaço que não se dividiria assim: são ${o.t.t} notas no lugar de ${o.t.a}.`, `Aqui são ${o.t.t} notas tocadas no tempo de ${o.t.a} ${E.fig(o.p.v, true)}, a partir ${E.when(o.p.s, o.m.f, 1)}. Todas duram o mesmo.`, ['Sinta o começo do grupo e o começo do tempo seguinte.', 'Distribua as notas por igual entre os dois.']]],
+    bar: ['Caminho', () => 'Barra de compasso', o => ['Separa um compasso do outro. Ela não tem som nem pausa: a música passa por ela sem parar.', `Esta fecha o compasso ${o.m.n}. A contagem recomeça do 1 logo depois.`, []]],
+    dbl: ['Caminho', () => 'Barra dupla', o => ['Avisa que um trecho terminou ou que algo muda em seguida, como o tom.', `Aqui ela fecha a seção ${o.m.sec.name || ''} no compasso ${o.m.n}.`, []]],
+    fin: ['Caminho', () => 'Barra final', () => ['Uma linha fina e uma grossa: a música acaba aqui.', 'É o último compasso.', []]],
+    rs: ['Caminho', () => 'Começo da repetição', o => ['A linha grossa com dois pontos à direita marca de onde o trecho repete.', `Na primeira vez, passe direto. Quando chegar à barra com os pontos à esquerda, volte para cá, ao compasso ${o.m.n}.`, []]],
+    re: ['Caminho', () => 'Fim da repetição', o => { let i = o.m.idx; while (i > 0 && !Score.piano().all[i].rs) i--; return ['Dois pontos à esquerda da linha grossa mandam voltar.', `Ao chegar aqui, volte ao compasso ${Score.piano().all[i].n} e toque de novo.${o.m.times ? ` O “${o.m.times}” diz que o trecho é tocado ${parseInt(o.m.times)} vezes no total.` : ''}`, []]; }],
+    volta: ['Caminho', o => `Casa de ${o.num}ª vez`, o => ['O colchete marca um final diferente para cada passada do trecho repetido.', o.num === 1 || o.num === '1' ? 'Toque estes compassos só na primeira vez e volte ao começo da repetição.' : 'Na segunda vez, pule a casa 1 e venha direto para cá.', []]],
+    pct: ['Caminho', () => 'Repetir o compasso', o => ['Este sinal manda tocar de novo o compasso anterior, igual.', `Aqui você repete o compasso ${(() => { let i = o.m.idx; while (i > 0 && Score.piano().all[i].pct) i--; return Score.piano().all[i].n; })()}.`, []]],
+    dyn: ['Expressão', o => ({ pp: 'Pianissimo', p: 'Piano', mp: 'Mezzo piano', mf: 'Mezzo forte', f: 'Forte', ff: 'Fortissimo' })[o.tx] || 'Dinâmica', o => ['As letras embaixo ou entre as pautas dizem com que força tocar. Vêm do italiano: p é piano (suave), f é forte, m é mezzo (meio).', `Aqui, “${o.tx}” pede ${({ pp: 'um som muito suave', p: 'um som suave', mp: 'um som meio suave', mf: 'um som meio forte', f: 'um som forte', ff: 'um som muito forte' })[o.tx] || 'outra intensidade'}. Vale do compasso ${o.m.n} até aparecer outro sinal.`, ['Do mais suave ao mais forte: pp, p, mp, mf, f, ff.']]],
+    ferm: ['Expressão', () => 'Fermata', o => ['Segure a nota além do valor dela. A contagem para, e quem conduz decide quando seguir.', `Aqui ela está no compasso ${o.m.n}, sobre ${o.p.g.src.it.label}.`, []]],
+    marc: ['Expressão', () => 'Acento', o => ['Ataque a nota com mais força que as vizinhas e solte.', `No compasso ${o.m.n}.`, []]], hair: ['Expressão', () => 'Crescendo ou diminuendo', () => ['O sinal que se abre pede para tocar cada vez mais forte; o que se fecha, cada vez mais suave.', '', []]],
+    lv: ['Expressão', () => 'l.v. (deixar vibrar)', o => ['Do francês “laissez vibrer”: toque uma vez e deixe o som se apagar sozinho.', `No compasso ${o.m.n}.`, []]],
+    sost: ['Expressão', () => 'Pedal tonal', () => ['“Sost.” indica o pedal do meio do piano: ele segura só as notas que já estavam apertadas.', 'Aqui o baixo continua soando enquanto a mão direita troca o acorde.', ['Toque o baixo, abaixe o pedal do meio e troque só a mão direita.', 'A linha mostra até onde segurar.']]],
+    chord: ['Cifra', o => `Cifra ${o.it.label}`, o => ['O nome do acorde, que você já conhece. Na partitura, ele é um resumo: as notas exatas estão nas pautas embaixo.', o.v ? `Compare: ${o.it.label} aqui é escrito com ${o.v.length} notas, 1 na mão esquerda e ${o.v.length - 1} na direita. Clique em cada uma para ver qual é.` : '', []]]
+  };
+  return KD;
+})();
+const Explorar = (() => {
+  const E = Edu; let M, T = [], P, cur = null, hov = null, song;
+  const KD = E.KD;
+  const LSX = 'cifras_expl_v1', seen = new Set(lsGet(LSX) || []), learn = k => { if (!seen.has(k)) { seen.add(k); lsSet(LSX, [...seen]); } }, GRP = ['Notas e claves', 'Ritmo', 'Caminho', 'Expressão', 'Cifra'];
+  const kind = o => o.k === 'note' ? 'fig' + o.p.v : o.k === 'rest' ? 'rest' + (o.p.whole ? 'w' : o.p.v) : o.k === 'acc' ? 'acc' + o.h.acc : o.k === 'dyn' ? 'dyn' + o.tx : o.k === 'key' ? 'key' + o.kc : o.k === 'volta' ? 'volta' + o.num : o.k;
+  const same = o => T.filter(x => kind(x) === kind(o)), title = o => KD[o.k][1](o), kname = o => o.k === 'note' ? E.cap(E.fig(o.p.v)) : o.k === 'chord' ? 'Cifras dos acordes' : o.k === 'key' ? 'Armadura: ' + E.keyTx(o.kc) : title(o);
+  function noteBody(o) {
+    const b = [], h = o.h, L = E.ladder(o), r = E.role(o.p, h), km = E.keyL(o.m.kc).includes(E.PT[E.md(h.i)]) && Math.sign(h.a) === Math.sign(o.m.kc);
+    b.push(el('h5', null, 'Que nota é'), el('p', null, `Está ${E.place(o.y)} da pauta da mão ${o.st ? 'esquerda' : 'direita'}. ` + (L.N ? `Parta do ${L.a.t} e ${L.up ? 'suba' : 'desça'} ${L.N === 1 ? 'um passo' : L.N + ' passos'}. Cada linha e cada espaço é um passo.` : `É o próprio ${L.a.t}.`)), L.el);
+    if (km && !h.acc) b.push(el('p', null, `O ${h.a > 0 ? 'sustenido' : 'bemol'} não aparece ao lado dela: vem da armadura, no começo da linha.`)); else if (h.acc) b.push(el('p', null, `O sinal ao lado muda a nota só neste compasso.`)); else if (h.a) b.push(el('p', null, 'O sinal já apareceu antes, neste mesmo compasso, e continua valendo.'));
+    if (r) b.push(el('p', null, `No acorde ${o.p.g.src.it.label}, ela é a ${r}.`));
+    b.push(el('h5', null, 'Quanto dura'), el('p', null, `É uma ${E.fig(o.p.v)}: ${o.p.tup ? 'sozinha, valeria' : 'vale'} ${E.len(o.p.v, o.m.f)}. ` + (o.p.tup ? `Aqui é a ${o.p.tup.l.indexOf(o.p) + 1}ª figura de uma ${E.tupN(o.p.tup)}: são ${o.p.tup.t} no tempo de ${o.p.tup.a}, então cada uma dura um pouco menos.` : o.p.tieIn ? 'Está ligada à anterior, então não é tocada de novo.' : `Entra ${E.when(o.p.s, o.m.f)}.`)), E.counter(o.m, o.p)); return b;
+  }
+  function index() {
+    cur = null; E.clear(); P.textContent = ''; const hd = el('header', 'tu-hd'), t = el('div'), bd = el('div', 'tu-bd'); const G = new Map(); T.forEach(o => { const k = kind(o); if (!G.has(k)) G.set(k, []); G.get(k).push(o); });
+    const vs = [...G.keys()].filter(k => seen.has(k)).length; t.append(el('h2', null, 'O que há nesta partitura'), el('p', null, `Clique num símbolo da pauta ou escolha na lista. ${vs ? `Você já viu ${vs} de ${G.size}.` : `São ${G.size} para conhecer.`}`)); hd.append(t, close()); P.append(hd, bd);
+    GRP.forEach(g => { const l = [...G].filter(([, v]) => KD[v[0].k][0] === g || (g === 'Ritmo' && v[0].k === 'note')).filter(([, v]) => !(g !== 'Ritmo' && v[0].k === 'note')); if (!l.length) return; bd.append(el('h5', null, g)); const u = el('div', 'x1-l'); l.sort((a, b) => a[1][0].k === 'note' && b[1][0].k === 'note' ? b[1][0].p.v - a[1][0].p.v : 0).forEach(([k, v]) => { const b = el('button'); b.type = 'button'; const pp = el('span', 'tu-paper'); pp.append(E.crop(v[0], 60, 46, v[0].k === 'chord' ? .3 : v[0].k === 'note' ? 2.6 : .7)); const c = el('span', 'n', kname(v[0])); b.append(pp, c, el('span', 'c' + (seen.has(k) ? ' ok' : ''), String(new Set(v.map(o => o.p ? o.m.pid + o.p.s + o.st : o.m.pid + (o.st || 0))).size))); b.addEventListener('mouseenter', () => { E.clear(); v.forEach(o => E.boxDiv(o, 'same')); }); b.addEventListener('mouseleave', () => { if (!cur) E.clear(); }); b.addEventListener('click', () => card(v[0])); u.append(b); }); bd.append(u); });
+  }
+  const close = () => { const b = el('button', 'vx-x'); b.type = 'button'; b.setAttribute('aria-label', 'Fechar'); b.innerHTML = ic('x'); b.addEventListener('click', () => set(false)); return b; };
+  function card(o, still) {
+    cur = o; learn(kind(o)); E.clear(); const l = same(o), i = l.indexOf(o); l.forEach(x => { if (x !== o) E.boxDiv(x, 'same'); }); E.boxDiv(o); if (!still) E.show(o); P.textContent = '';
+    const hd = el('header', 'tu-hd x1-hd'), bk = el('button', 'x1-bk'); bk.type = 'button'; bk.innerHTML = ic('back'); bk.append('Todos os símbolos'); bk.addEventListener('click', index); hd.append(bk, close()); const bd = el('div', 'tu-bd'), pp = el('div', 'tu-paper'); pp.append(E.crop(o, 360, 150, 2.4)); bd.append(pp, el('h3', null, title(o))); P.append(hd, bd);
+    if (o.k === 'note') bd.append(...noteBody(o)); else { const [w, h, r] = KD[o.k][2](o); bd.append(el('p', null, w), el('h5', null, 'Aqui nesta música'), el('p', null, h)); if (o.k === 'rest' && !o.p.whole) bd.append(E.counter(o.m, o.p)); if (o.k === 'tie') bd.append(E.counter(o.m, { s: o.from ? o.from.s : 0, v: o.p.s + o.p.v - (o.from ? o.from.s : 0) })); if (o.k === 'meter') bd.append(E.counter(o.m, null)); if (r && r.length) { bd.append(el('h5', null, 'Como ler')); const ol = el('ul', 'x1-ol'); r.forEach(x => ol.append(el('li', null, x))); bd.append(ol); } }
+    const ls = el('div', 'x1-ls'); if (o.k === 'note') ls.append(E.pbtn('Ouvir a nota', () => [{ t: 0, d: 1.6, n: [Score.midiOf(o.h)] }])); if (o.k === 'chord' && o.v) ls.append(E.pbtn('Ouvir o acorde', () => [{ t: 0, d: 2, n: o.v }])); ls.append(E.pbtn('Ouvir o compasso', () => E.measures(o.m.idx, o.m.idx, { click: 1 }))); bd.append(ls);
+    const ft = el('div', 'tu-ft x1-ft'), nb = (ico, tx, d) => { const b = iconBtn(ico, tx, 'sm'); b.disabled = !l[i + d]; b.addEventListener('click', () => card(l[i + d])); return b; }; ft.append(nb('chevL', 'Anterior', -1), el('span', null, `${kname(o)}: ${i + 1} de ${l.length}`), nb('chevR', 'Seguinte', 1)); if (l.length > 1) P.append(ft);
+  }
+  /* ---- moldura: botão na barra, painel ao lado ---- */
+  let on = false, panel = null, key = '', live = false;
+  const isOpen = () => !!panel, busy = () => popEl || mnuEl || ddEl || trEl || tbEl || document.querySelector('.scrim');
+  function btn() { const b = iconBtn('cap', 'Aprender com esta música', 'sm keeptip'); b.dataset.act = 'learn'; b.setAttribute('aria-pressed', String(on)); if (on) b.classList.add('on'); b.addEventListener('click', () => set(!on)); return b; }
+  function set(x) { if (on === x) return; on = x; E.hush(); if (on) { cur = null; key = ''; if (document.body.classList.contains('vd-split')) Video.setMode('pop'); if (PianoUI.ded() || PianoUI._sel()) { PianoUI.setDed(false); return; } } renderStage(); if (!on) { const b = document.querySelector('#stageHead [data-act="learn"]'); b && b.focus({ preventScroll: true }); } }
+  // antes de desenhar a pauta: reserva (ou devolve) o lugar do painel
+  function frame(ok) {
+    if (on && (PianoUI.ded() || document.body.classList.contains('vd-split'))) on = false; live = !!ok && on && !annMode && !state.stage; document.body.classList.toggle('xp', live);
+    if (!live && panel) { E.hush(); panel.remove(); panel = null; } E.clear(); hov = null;
+  }
+  function mount() {
+    if (!live) return; if (document.body.classList.contains('vd-split')) { on = false; renderStage(); return; } M = Score.piano(); if (!M) { frame(false); return; } T = E.scan(M); song = store.songs.get(state.sel); const id = state.sel, fresh = !panel || id !== key; key = id;
+    if (!panel) { panel = P = el('aside', 'tu-panel'); P.setAttribute('aria-label', 'Aprender com esta música'); document.body.append(P); }
+    const y = P.querySelector('.tu-bd'), top = y ? y.scrollTop : 0; if (fresh) { E.hush(); cur = null; } const o = cur && T.find(x => x.k === cur.k && x.m.pid === cur.m.pid && (x.st || 0) === (cur.st || 0) && Math.abs((x.p ? x.p.s : 0) - (cur.p ? cur.p.s : 0)) < .01 && (x.j || 0) === (cur.j || 0) && (x.it ? x.it === cur.it || x.el.dataset.pid === cur.el.dataset.pid : true)); if (o) card(o, true); else index(); const z = P.querySelector('.tu-bd'); if (z && !fresh) z.scrollTop = top;
+  }
+  const at = e => { let b = null, bd = .9; for (const o of T) { const r = o.S.el.getBoundingClientRect(); if (e.clientY < r.top - 4 || e.clientY > r.bottom + 4) continue; const x = (e.clientX - r.left) / o.S.sp, y = (e.clientY - r.top) / o.S.sp + o.S.top, d = Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.y0 - y, 0, y - o.y1)) + (o.k === 'tie' ? .25 : 0) + (o.x1 - o.x0) * (o.y1 - o.y0) * .004; if (d < bd) { bd = d; b = o; } } return b; };
+  const inSys = e => panel && e.target.closest && e.target.closest('#stage .sc-sheet .sc-sys');
+  // com o painel aberto, o clique na pauta explica o símbolo em vez de selecionar o compasso ou abrir o voicing
+  ['pointerdown', 'click'].forEach(t => document.addEventListener(t, e => { if (!inSys(e) || (e.button || 0) !== 0) return; e.stopImmediatePropagation(); if (t === 'pointerdown') { closePop(); return; } e.preventDefault(); const c = e.target.closest('.chd'), o = (c && !e.detail && T.find(x => x.el === c)) || at(e); if (o) card(o); }, true));
+  document.addEventListener('pointermove', e => { if (!panel || e.pointerType === 'touch') return; const o = inSys(e) ? at(e) : null; if (o === hov) return; hov = o; document.querySelectorAll('.tu-box.hov').forEach(x => x.remove()); if (o && o !== cur) E.boxDiv(o, 'hov'); });
+  document.addEventListener('keydown', e => {
+    if (!panel || busy() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]'))) return; const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (e.key === 'Escape') { stop(); cur ? index() : set(false); return; }
+    if (cur && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { stop(); const l = same(cur), n = l[l.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1)]; if (n) card(n); }
+  }, true);
+  return { btn, frame, mount, set, isOpen, _T: () => T, _card: card, _kind: kind, _index: index };
+})();
 /* copiar / baixar */
 async function copyText(t, msg) {
   try { await navigator.clipboard.writeText(t); toast(msg || 'Cifra copiada.'); return; } catch (e) {}
