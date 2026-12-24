@@ -572,7 +572,7 @@ body.playmode .sc-mp{display:none}
 /* partitura Piano: voicing, acompanhamento por trecho, intensidade e dedilhado */
 .sc-hp{fill:none;stroke:var(--ink)}
 .sc-sheet{--pop:#F4F7F8;--popBd:#D7E0E4;--field:#EAF0F2;--panel2:#fff;--lavT:#565EA2;--lime:#C8F04E;--limeTx:#151515;--shadow:0 14px 40px rgba(11,16,20,.2)}
-#stage .sc-sheet .sc-sys{user-select:none;-webkit-user-select:none;cursor:crosshair}.sc-sheet .sc-c{cursor:pointer}
+#stage .sc-sheet .sc-sys{user-select:none;-webkit-user-select:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1v22M1 12h22' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 12 12,crosshair}.sc-sheet .sc-c{cursor:pointer}
 body.playmode #stage .sc-sheet .sc-sys,.chart.annon .sc-sheet .sc-sys,#stage .sc-sheet.sc-ded .sc-sys{cursor:pointer}
 .sc-sheet.sc-ded .sc-c{opacity:.4;pointer-events:none}
 .sc-c.own::after{content:"";position:absolute;left:calc(100% - .1*var(--sp));top:calc(.55*var(--sp));width:calc(.55*var(--sp));height:calc(.55*var(--sp));border-radius:50%;background:var(--limeT)}
@@ -598,7 +598,7 @@ body[data-hand="l"] .sc-piano .sc-rh,body[data-hand="r"] .sc-piano .sc-lh{opacit
 .vx-k .kn{position:relative;height:20px;margin-top:5px}.vx-k .kn b{position:absolute;transform:translateX(-50%);font-size:12.5px;font-weight:650}.vx-k b.r,.vx-k .kl .r::before{color:var(--limeT)}.vx-k b.l,.vx-k .kl .l::before{color:var(--lavT)}
 .vx-k .kl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:550;color:var(--mu)}.vx-k .kl span::before{content:"●";margin-right:6px;font-size:9px;vertical-align:1px}
 .vx-ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.vx-ls .vx-play:first-child{background:var(--lime);color:var(--limeTx)}
-.vx-c{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.vx-c button{padding:4px 2px 8px}.vx-c b{font-size:14px;font-weight:650}.vx-c i{font-style:normal;font-size:11.5px;font-weight:500;color:var(--mu)}
+.vx-c{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.vx-c button{padding:4px 2px 8px}.vx-c .sc-mini{min-height:58px}.vx-c b{font-size:14px;font-weight:650}.vx-c i{font-style:normal;font-size:11.5px;font-weight:500;color:var(--mu)}
 .vx-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:13.5px;font-weight:550}.vx-c+.vx-r{margin-top:8px}.vx-r+.vx-r{border-top:1px solid var(--popBd)}
 .seg.vx-s{height:34px;padding:3px;border-radius:999px}.seg.vx-s button{padding:0 14px;border-radius:999px;font-size:13px;white-space:nowrap}.seg.vx-s button:disabled{opacity:.4;cursor:default}
 .vx footer{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--popBd);font-size:12.5px;color:var(--mu)}.vx-l{padding:0;border:0;background:none;color:var(--tx);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -4019,6 +4019,9 @@ function ingest(entries) {
   store.songs = new Map(); store.reps = new Map(); store.timbres = null;
   for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, Object.assign({}, v, { name: Cifra.titleCase(v.name) })); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else store.songs.set(id, migSong(id, v)); }
 }
+// retrato do que está guardado: serve para saber se a resposta do banco traz algo que a tela ainda não mostra
+const canon = v => Array.isArray(v) ? '[' + v.map(canon).join() + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join() + '}' : JSON.stringify(v === undefined ? null : v);
+const storeSig = () => canon([[...store.songs].sort((a, b) => a[0] < b[0] ? -1 : 1), [...store.reps].sort((a, b) => a[0] < b[0] ? -1 : 1), store.timbres]);
 const LS_SEED = 'cifras_seed_v1';
 function readSeed() { try { const s = document.getElementById('seed'); return s ? JSON.parse(s.textContent) : null; } catch (e) { return null; } }
 function useLocal() {
@@ -4031,13 +4034,13 @@ function useLocal() {
 const persistLocal = () => lsSet(LS_SONGS, Object.assign(Object.fromEntries(store.songs), Object.fromEntries(store.reps), store.timbres ? { [TB_DOC]: { kind: 'timbres', names: store.timbres } } : {}));
 // ouve a coleção (claude.ai ou Firebase: as duas têm a mesma forma) e devolve a função de parar
 function listenCol() {
-  let timer = 0;
+  let timer = 0; store.drawn = null; // conta nova ou nova entrada: a primeira resposta sempre desenha a tela
   const off = () => { clearTimeout(timer); timer = 0; }, arm = () => { if (!timer) timer = setTimeout(() => { store.stale = true; setStore(); }, 10000); };
   arm();
   const stop = store.col.onSnapshot(snap => {
-    ingest(snap.docs.map(d => [d.id, d.data()]));
+    const was = storeSig(); ingest(snap.docs.map(d => [d.id, d.data()])); const now = storeSig(), same = was === now && now === store.drawn;
     if (!snap.metadata.fromCache) { off(); store.stale = false; } else arm();
-    setStore(); if (!state.dragging) route();
+    setStore(); if (!state.dragging && !same) { route(); store.drawn = now; }
   }, err => { off(); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
   return () => { off(); stop && stop(); };
 }
@@ -6189,7 +6192,7 @@ function renderStage() {
   document.querySelectorAll('.colnav, .spop').forEach(x => x.remove());
   $('#stageHead').textContent = '';
   const w = $('#stage'); const oldSa = w.querySelector('.scrollarea'); const keep = oldSa && oldSa.dataset.song === state.sel ? oldSa.scrollTop : 0;
-  const vxOn = PianoUI.grab(); w.textContent = ''; closePop();
+  const vxOn = PianoUI.grab(), vxAt = PianoUI.place(); w.textContent = ''; closePop();
   const s = state.sel && store.songs.get(state.sel);
   if (!s) {
     $('#pagerHost').textContent = '';
@@ -6331,7 +6334,8 @@ function renderStage() {
   if (sco && scV === 'piano' && PianoUI.ded() && !playing && !annMode) { const h = el('div', 'ann-hint ded-h'); h.append(el('span', null, 'Dedilhado: clique na nota e digite de 1 a 5.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => PianoUI.setDed(false)); h.append(ok); sa.append(h); }
   sa.append(chart);
   if (sco) { scWatch.draw = () => { Score.setHead(() => { const h = el('div', 'sc-top'); h.append(el('span', null, Cifra.tempoStr(s.meter, s.bpm)), el('h2', null, Cifra.titleCase(s.name) || 'Sem nome'), el('span', null, s.singer ? Cifra.titleCase(s.singer) : '')); return h; }); PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); }; scWatch.draw(); scWatch(sa); }
-  PianoUI.back(vxOn);
+  if (sco && keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; } // antes de reabrir a caixa: o lugar dela depende da rolagem
+  PianoUI.back(vxOn, false, vxAt);
   if (state.align && state.view === 'grid') { alignChart(chart, chartInner(chart)); alWatch(sa); }
   if (state.view === 'grid' && state.cols > 1) layoutCols(chart, state.cols);
   if (keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; }
@@ -7861,20 +7865,22 @@ const PianoUI = (() => {
   function bind(id, r, rv) { const s = store.songs.get(id); rv.pno = Pno.bind(s, r, rv); rv.pno.fing = show() || ded; }
   async function save(fn) {
     const id = state.sel, s = store.songs.get(id); if (!s) return;
-    const p = Pno.clone(s.piano); fn(p); const patch = { piano: Pno.count(p) ? p : null, updatedAt: new Date().toISOString() }, ns = Object.assign({}, s, patch);
-    store.songs.set(id, ns); redraw();
+    const p = Pno.clone(s.piano); fn(p); const patch = { piano: Pno.count(p) ? p : null, updatedAt: new Date().toISOString() }, ns = Object.assign({}, s, patch), upd = store.drawn && hasF(ns) === hasF(s) && storeSig() === store.drawn;
+    store.songs.set(id, ns); redraw(); if (upd) store.drawn = storeSig(); // já desenhado: a confirmação do banco não refaz a tela
     try { if (store.mode === 'db') await store.col.doc(id).update(patch); else persistLocal(); }
     catch (e) { if (store.songs.get(id) === ns) { store.songs.set(id, s); redraw(); } toast('Não foi possível salvar (' + errText(e) + ').'); }
   }
-  function redraw() { const sa = scRO.sa; if (!sa || !sa.isConnected || !scWatch.draw) return; const y = sa.scrollTop, v = grab(); popKeep = Date.now() + 250; scWatch.draw(); sa.scrollTop = y; back(v, true); if (Player.active()) { renderStage(); } }
+  function redraw() { const sa = scRO.sa; if (!sa || !sa.isConnected || !scWatch.draw) return; const y = sa.scrollTop, v = grab(), at = () => { const b = v && chordEl(v); return b ? b.getBoundingClientRect().top : null; }, a = at(); popKeep = Date.now() + 250; scWatch.draw(); sa.scrollTop = y; const z = at(); if (a != null && z != null) sa.scrollTop = y + z - a; back(v, true); if (Player.active()) { renderStage(); } }
+  const chordEl = v => document.querySelector(`#stage .chd.sc-c[data-pid="${v}"]`);
   // o que estava aberto antes de a tela ser refeita
-  const grab = () => popEl && popEl.classList.contains('vx') ? vx : null;
-  function back(v, soft) {
+  const hasF = s => !!(s && s.piano && Object.keys(s.piano.f || {}).length);
+  const grab = () => popEl && popEl.classList.contains('vx') ? vx : null, place = () => grab() ? { x: popEl.style.left, y: popEl.style.top, s: popEl.scrollTop } : null;
+  function back(v, soft, at) {
     const m = LM(); if (sid !== state.sel) { sid = state.sel; hush(); sel = null; ded = false; onK = null; all = false; }
     if (sel && (!m || sel.n !== m.all.length || !idle())) { sel = null; hush(); } if (ded && (!m || !idle())) ded = false;
     draw = null; if (!m) return; const root = m.sys[0] && m.sys[0].el.closest('.sc-sheet'); if (!root) return; wire(root);
     paint(); drawer(true); if (ded) finger();
-    if (v) { const b = document.querySelector(`#stage .chd.sc-c[data-pid="${v}"]`); if (b && b._m) { if (popEl && soft) { popSrc = b; b.classList.add('on'); fill(b); } else openVx(b, true); } else closePop(); }
+    if (v) { const b = document.querySelector(`#stage .chd.sc-c[data-pid="${v}"]`); if (b && b._m) { if (popEl && soft) { popSrc = b; b.classList.add('on'); fill(b); } else openVx(b, true, at); } else closePop(); }
   }
   /* ---- seleção na pauta ---- */
   const sysOf = (m, i) => m.sys.find(S => S.ms.some(q => q.idx === i)), beats = m => m.M / m.f.beat;
@@ -7974,8 +7980,8 @@ const PianoUI = (() => {
   /* ---- voicing: caixa ao lado do acorde ---- */
   const pid = b => b.dataset.pid, vKey = b => b._m.key + ':' + pid(b).split('.')[2], same = (a, b) => a.root === b.root && Pno.qual(a) === Pno.qual(b) && (a.bass || '') === (b.bass || '');
   const chords = () => [...sheet.querySelectorAll('.chd.sc-c')].filter(x => x._m);
-  function openVx(b, still) {
-    hideTip(); const p = el('div', 'pop vx' + (still ? ' still' : '')); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Voicing de ' + b._chord.label); document.body.append(p); popEl = p; popSrc = b; b.classList.add('on'); Piano.load(); fill(b); if (!still) all = false;
+  function openVx(b, still, at) {
+    hideTip(); const p = el('div', 'pop vx' + (still ? ' still' : '')); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Voicing de ' + b._chord.label); document.body.append(p); popEl = p; popSrc = b; b.classList.add('on'); if (at) { p.style.left = at.x; p.style.top = at.y; } Piano.load(); fill(b); if (at) p.scrollTop = at.s; if (!still) all = false;
   }
   function keys(p, v, it) {
     const lo = Math.min(36, 12 * Math.floor(v[0] / 12)), hi = Math.max(83, 12 * Math.ceil((v[v.length - 1] + 1) / 12) - 1), W = [0, 2, 4, 5, 7, 9, 11], w = [], k = el('div', 'vx-k'), ks = el('div', 'ks'), kn = el('div', 'kn'), nm = n => sh(nameOf(n, it, n === v[0])); for (let n = lo; n <= hi; n++) if (W.includes(n % 12)) w.push(n);
@@ -7998,7 +8004,7 @@ const PianoUI = (() => {
     const rp = row('Posição', [['Aberta', true], ['Fechada', false]], () => !!cur.open, o => pick({ d: cur.d, o })); if (T.all.length < 3 || !cur.d) rp.querySelectorAll('button').forEach(x => { x.disabled = true; });
     row('Estilo do piano', [['Jazz', 'jazz'], ['Pop', 'pop']], () => st, k => { if (k === st) return; Voicing.setStyle(k); redraw(); const n = document.querySelector(`#stage .chd.sc-c[data-pid="${vx}"]`); if (n && n._v) Piano.play(n._v, true); });
     if (L.some(q => q !== b && same(q._chord, it))) row('Vale para', [['Só este', false], ['Todos os ' + sh(it.label), true]], () => all, x => { if (all === x) return; all = x; if (all && own) setV({ d: own.d, o: own.o }); });
-    const ft = el('footer'); ft.append(el('span', null, own ? 'Escolhido por você' : 'Escolha automática do app')); if (own) { const a = el('button', 'vx-l', 'Voltar ao automático'); a.type = 'button'; a.addEventListener('click', () => { setV(null); }); ft.append(a); } p.append(ft); p.scrollTop = y; spot(b);
+    const ft = el('footer'); ft.append(el('span', null, own ? 'Escolhido por você' : 'Escolha automática do app')); if (own) { const a = el('button', 'vx-l', 'Voltar ao automático'); a.type = 'button'; a.addEventListener('click', () => { setV(null); }); ft.append(a); } p.append(ft); p.scrollTop = y; if (p.style.left) p.style.top = Math.max(12, Math.min(parseFloat(p.style.top), innerHeight - p.offsetHeight - 12)) + 'px'; else spot(b);
   }
   const popRef = b => { const n = document.querySelector(`#stage .chd.sc-c[data-pid="${pid(b)}"]`); n && n.focus({ preventScroll: true }); };
   // à direita do acorde; perto da margem, à esquerda; sempre inteira na tela
@@ -8039,7 +8045,7 @@ const PianoUI = (() => {
   }, true);
   addEventListener('hashchange', () => { hush(); });
   const toggleShow = () => { lsSet(LSF, !show()); renderStage(); };
-  return { bind, grab, back, openVx, hush, setDed, ded: () => ded, show, toggleShow, hasF: s => !!(s && s.piano && Object.keys(s.piano.f || {}).length), _sel: () => sel };
+  return { bind, grab, place, back, openVx, hush, setDed, ded: () => ded, show, toggleShow, hasF, _sel: () => sel };
 })();
 
 /* exportar em MusicXML 4.0 (Dorico, MuseScore, Sibelius): as duas pautas da partitura Piano como estão, no tom e no arranjo da tela.
