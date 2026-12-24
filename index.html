@@ -10,7 +10,7 @@
 <style data-app>
 :root{
   --frame:#131313;--bg:#1E1E1E;--panel:#252525;--panel2:#2D2D2D;--chip:#2B2B2B;--field:#191919;
-  --bd:#343434;--bd2:#2C2C2C;--tx:#F4F4F4;--mu:#A8A8A8;--fa:#7C7C7C;
+  --bd:#343434;--bd2:#2C2C2C;--tx:#F4F4F4;--mu:#A8A8A8;--fa:#989898;--ln:#7C7C7C;
   --lime:#C8F04E;--limeTx:#151515;--lav:#CFC0F7;--mint:#BDEFDB;--dan:#F47272;
   --grad:linear-gradient(90deg,#D6C7FA 0%,#C7F1E2 45%,#EEDAC8 74%,#F6A994 100%);--gradTx:#141414;
   --hover:color-mix(in srgb,var(--tx) 5%,transparent);--ring:#E2E2E2;--info:#6CA6E8;--infoT:#8DBBF0;--pop:#2A2A2A;--popBd:#363636;--btn:#333;--btnH:#3A3A3A;--tipBg:#2F2F2F;--tipTx:#F4F4F4;--bdF:#4A4A4A;--navOn:#FFFFFF;--railBg:rgba(24,24,24,.72);--glass:rgba(56,56,56,.86);--glassH:rgba(66,66,66,.9);--glassG:rgba(56,56,56,.6);--chipBg:#FFFFFF;--chipTx:#141414;--yl:#F2C94C;--limeT:var(--lime);--lavT:var(--lav);--mintT:var(--mint);--shadow:0 18px 48px rgba(0,0,0,.55);
@@ -19,7 +19,7 @@
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{
   --frame:#E6ECEE;--bg:#F6F8F9;--panel:#FFFFFF;--panel2:#EEF2F4;--chip:#EAF0F2;--field:#EEF2F4;
-  --bd:#D7E0E4;--bd2:#E2E8EB;--tx:#0B1014;--mu:#46555C;--fa:#5D6B72;
+  --bd:#D7E0E4;--bd2:#E2E8EB;--tx:#0B1014;--mu:#46555C;--fa:#5D6B72;--ln:#5D6B72;
   --lime:#C8F04E;--limeTx:#151515;--limeT:#3A7A12;--lav:#565EA2;--lavT:#565EA2;--mint:#1A7065;--mintT:#1A7065;--dan:#BD1C1C;--yl:#805D08;
   --info:#2F6FBF;--infoT:#2F6FBF;--pop:#FFFFFF;--popBd:#D7E0E4;--btn:#EEF2F4;--btnH:#E2E8EB;--tipBg:#0B1014;--tipTx:#FFFFFF;--bdF:#9AA8AF;--navOn:#0B1014;
   --railBg:rgba(246,248,249,.86);--glass:rgba(255,255,255,.88);--glassH:#FFFFFF;--glassG:rgba(255,255,255,.6);--chipBg:#0B1014;--chipTx:#FFFFFF;
@@ -134,7 +134,7 @@ html,body{overscroll-behavior-x:none}
 .s-rep{position:absolute;left:40%;bottom:0;transform:translateX(-50%);max-width:min(30%,320px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 14px;border-radius:999px;background:var(--panel);font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;letter-spacing:-.02em;font-size:16px;font-weight:600;color:var(--mu)}
 .mvit.chk{flex-direction:row;align-items:center;gap:12px}
 .mvit .mvt{display:flex;flex-direction:column;gap:2px}
-.cbx{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid var(--fa);display:flex;align-items:center;justify-content:center}
+.cbx{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center}
 .mvit.on .cbx{background:var(--lime);border-color:var(--limeT)}
 .mvit.on .cbx::after{content:"";width:9px;height:5px;border-left:2px solid var(--limeTx);border-bottom:2px solid var(--limeTx);transform:rotate(-45deg) translate(1px,-1px)}
 .kbs{display:inline-flex;gap:4px;flex:none}
@@ -326,7 +326,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .c-line.al.al-off > .alm{display:inline-flex;justify-content:flex-start}
 .c-line.al.volta::before{right:auto;width:var(--vw,100%)}
 .chart.al-free .c-line.al > .alm{display:inline-flex;justify-content:flex-start}
-.bar{display:inline-flex;align-items:center;justify-content:center;min-width:calc(16px*var(--z));color:var(--fa);font-size:calc(15px*var(--z));font-weight:400;user-select:none;padding:0 2px}
+.bar{display:inline-flex;align-items:center;justify-content:center;min-width:calc(16px*var(--z));color:var(--ln);font-size:calc(15px*var(--z));font-weight:400;user-select:none;padding:0 2px}
 .bar.dbl{color:var(--limeT);font-weight:650;letter-spacing:.04em;padding:0 4px}
 .msig{display:inline-flex;align-items:center;padding:calc(2px*var(--z)) calc(8px*var(--z));border-radius:999px;background:var(--chipBg);color:var(--chipTx);font-size:calc(12px*var(--z));font-weight:700;letter-spacing:.02em;line-height:1.3}
 .bar.rp{color:var(--limeT);font-weight:650;letter-spacing:.04em;padding:0 4px}
@@ -335,7 +335,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .chd:hover,.chd:focus-visible{background:var(--chip)}
 .chd.on{background:color-mix(in srgb,var(--lime) 22%,var(--chip));box-shadow:none}
 @media (prefers-reduced-motion:reduce){.chd{transition:none}}
-.mk{color:var(--lime);font-size:.82em;font-weight:700;padding-right:3px}
+.mk{color:var(--limeT);font-size:.82em;font-weight:700;padding-right:3px}
 .tie{position:relative;display:inline-block;align-self:stretch;width:calc(var(--n)*16px*var(--z))}
 .tie svg{position:absolute;left:calc(-12px*var(--z));width:calc(100% + 12px*var(--z));top:calc(50% + 12px*var(--z));height:calc(8px*var(--z));fill:var(--mu);overflow:visible;pointer-events:none}
 /* a ligadura fica abaixo dos acordes, como na partitura: a linha ganha altura para não encostar na de baixo */
@@ -359,12 +359,12 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .lrep{display:inline-flex;align-items:center;margin-left:8px;padding:1px 6px;border-radius:999px;background:var(--grad);color:var(--gradTx);font-size:12.5px;font-weight:650}
 /* notação convencional: barra dupla e barra final desenhadas, N.C. e fermata */
 .bar.ln{gap:calc(3px*var(--z));padding:0 calc(10px*var(--z));min-width:0}
-.bar.ln i{display:block;width:1.5px;height:calc(26px*var(--z));background:color-mix(in srgb,var(--fa) 80%,var(--bg));border-radius:1px}
+.bar.ln i{display:block;width:1.5px;height:calc(26px*var(--z));background:color-mix(in srgb,var(--ln) 80%,var(--bg));border-radius:1px}
 .bar.fin i:last-child{width:calc(4px*var(--z));background:var(--mu)}
 .c-line.volta{position:relative;width:fit-content;max-width:100%;padding-top:calc(20px*var(--z));margin-top:calc(12px*var(--z))}
-.c-line.volta::before{content:'';position:absolute;left:0;right:0;top:calc(4px*var(--z));border-top:1.5px solid var(--fa)}
-.c-line.volta.vfirst::before{border-left:1.5px solid var(--fa);height:calc(12px*var(--z))}
-.c-line.volta.vclose::before{border-right:1.5px solid var(--fa);height:calc(12px*var(--z))}
+.c-line.volta::before{content:'';position:absolute;left:0;right:0;top:calc(4px*var(--z));border-top:1.5px solid var(--ln)}
+.c-line.volta.vfirst::before{border-left:1.5px solid var(--ln);height:calc(12px*var(--z))}
+.c-line.volta.vclose::before{border-right:1.5px solid var(--ln);height:calc(12px*var(--z))}
 .vlbl{position:absolute;top:calc(7px*var(--z));left:calc(7px*var(--z));font-size:calc(12px*var(--z));font-weight:700;color:var(--mu);line-height:1}
 .m .nc{padding:0 calc(6px*var(--z));color:var(--mu);font-weight:650;letter-spacing:.02em;cursor:default}
 .chd.ferm{position:relative}
@@ -500,7 +500,7 @@ body.stage .tb-b.no,body.playmode .tb-b.no{display:none}
 @media (prefers-reduced-motion:reduce){.trp{animation:none}}
 .it .k.tr{background:color-mix(in srgb,var(--lime) 18%,transparent);color:var(--limeT)}
 .it .k{font-size:12px;font-weight:650;color:var(--mu);padding:2px 8px;border-radius:999px;background:var(--field)}
-.it .g{color:var(--fa);font-size:12px;opacity:0;display:flex;justify-content:center;cursor:grab;touch-action:none}
+.it .g{color:var(--ln);font-size:12px;opacity:0;display:flex;justify-content:center;cursor:grab;touch-action:none}
 .it:hover .g,.it:focus-visible .g,.it.drag .g{opacity:1}
 @media (hover:none){.it .g{opacity:.8}}
 .it.drag{background:var(--btnH);box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:grabbing;position:relative;z-index:2}
@@ -694,7 +694,7 @@ body:not(.pg-home)>.deco,body:not(.pg-home)>.glow{display:none}
 .pager{gap:6px;padding:4px}
 .pager .ib{width:38px;height:38px;box-shadow:none}
 .pg-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;max-width:260px;padding:0 8px;line-height:1.5;text-align:center;text-shadow:0 1px 8px var(--bg),0 0 2px var(--bg)}
-.pg-mid .rn{max-width:100%;font-size:11.5px;font-weight:550;color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-mid .rn{max-width:100%;font-size:11.5px;font-weight:550;color:var(--limeT);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-mid .ps{max-width:100%;font-size:12.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-mid .ps b{font-weight:650;font-variant-numeric:tabular-nums}
 .pg-mid .nx{color:var(--mu)}
@@ -754,7 +754,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .chart.cols-enter{animation:fadeIn .22s ease-out}
 @keyframes fadeIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.rep.rep-out,.rep.rep-in,.chart.cols-enter{animation:none}}
-.navi{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--fa);text-decoration:none;font-size:18px}
+.navi{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ln);text-decoration:none;font-size:18px}
 .navi .f{display:none}.navi .o,.navi .f{display:flex}.navi .f{display:none}
 .navi:hover,.navi.on{color:var(--navOn)}
 .navi:hover .o,.navi.on .o{display:none}.navi:hover .f,.navi.on .f{display:flex}
@@ -844,7 +844,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .gcard .gact{display:flex;gap:8px;margin:14px 0 8px}
 .tempty{padding:36px 12px;text-align:center;color:var(--mu);font-size:13px}
 .rep-f{display:flex;align-items:center;gap:8px;padding:12px 8px 2px;margin-top:8px;border-top:1px solid var(--bd2);font-size:11.5px;color:var(--fa)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);flex:none}.dot.off{background:var(--fa)}.dot.warn{background:var(--yl)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);flex:none}.dot.off{background:var(--ln)}.dot.warn{background:var(--yl)}
 
 /* modais */
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
@@ -907,7 +907,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .arr-step b{min-width:28px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
 .arr-pm{width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--tx);font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .arr-pm:hover:not(:disabled){background:var(--hover)}
-.arr-pm:disabled{color:var(--fa);cursor:default}
+.arr-pm:disabled{color:var(--ln);cursor:default}
 .arr-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:16px 0 10px}
 .arr-sub span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
 .arr-sub small{font-size:11.5px;color:var(--fa)}
@@ -1073,7 +1073,8 @@ body.vd-open #stage .scrollarea{padding-bottom:110px}
 .editor:focus-within{border-color:var(--bdF)}
 .gut{flex:0 0 auto;margin:0;padding:12px 6px 12px 12px;min-width:38px;text-align:right;color:#5C5C5C;font-size:12px;line-height:22px;font-variant-numeric:tabular-nums;overflow:hidden;user-select:none;white-space:pre}
 .gut b{color:var(--dan);font-weight:650}
-.editor textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);padding:12px 14px 12px 6px;font-size:14px;line-height:22px;resize:none;outline:0;white-space:pre;overflow:auto}
+/* o espaço separa os compassos: mais largo que o da fonte, para "1 4 1 5" não parecer "1415" */
+.editor textarea{word-spacing:7px;flex:1;min-width:0;border:0;background:transparent;color:var(--tx);padding:12px 14px 12px 6px;font-size:14px;line-height:22px;resize:none;outline:0;white-space:pre;overflow:auto}
 .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .gc{background:var(--panel);border:1px solid var(--bd2);border-radius:20px;padding:20px 22px}
 .gc h3{font-size:15px;font-weight:650;margin-bottom:14px}
@@ -1091,15 +1092,15 @@ body.vd-open #stage .scrollarea{padding-bottom:110px}
 .toast .tu:hover{background:var(--hover)}
 @media (prefers-reduced-motion:reduce){.toast,.pop{animation:none}.ib .ntip{transition:none}.list.dragging .it{transition:none}}
 
-@media (max-width:1060px){
-  .app{grid-template-columns:1fr;gap:40px;padding:14px 28px 120px}
-  .rep{position:relative;top:0}
-  .list{max-height:none}
-}
+/* janela estreita: o painel continua ao lado, um pouco mais fino */
+@media (max-width:1279px){.app:not(.home):not(.cols-mode){grid-template-columns:minmax(0,1fr) 280px;gap:0 24px;padding-left:28px;padding-right:28px}
+  .s-head{column-gap:14px!important}.s-head .tools{gap:3px!important}.s-head .tools kbd{display:none}.s-row{overflow:hidden}
+  body.playmode .pager{bottom:112px}}
 
 /* ===================== melhorias de UX (desktop) ===================== */
-/* app só para notebook: sem regras de celular */
-body{min-width:1280px}
+/* app só para notebook: sem regras de celular. Com zoom ou meia tela, a página encolhe até 1000px e, abaixo disso, rola para o lado */
+body{min-width:1000px}
+@media (max-width:999px){html{overflow-x:auto}}
 .btn.ghost.danger{color:var(--dan)}
 .btn.ghost.danger:hover{background:color-mix(in srgb,var(--dan) 12%,transparent);color:var(--dan)}
 /* cabeçalho único em todas as telas: selo + título 34px + subtítulo; ação principal à direita */
@@ -1219,7 +1220,7 @@ body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
 .pd-pp:disabled{opacity:.55;cursor:default}
 .pd-pp .ntip{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);background:var(--tipBg);color:var(--tipTx);font-size:12.5px;font-weight:550;padding:6px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
 .pd-pp:hover .ntip,.pd-pp:focus-visible .ntip{opacity:1}
-.pd-beat{font-size:38px;font-weight:700;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;width:30px;text-align:center;flex:none}
+.pd-beat{font-size:38px;font-weight:700;line-height:1;color:var(--limeT);font-variant-numeric:tabular-nums;width:30px;text-align:center;flex:none}
 .pd-beat.cin{color:var(--lav)}
 .pd-now,.pd-tot{font-variant-numeric:tabular-nums;line-height:1;flex:none}
 .pd-now{font-size:16px;font-weight:700;color:var(--tx);min-width:40px;text-align:right;margin-left:4px}
@@ -1249,6 +1250,7 @@ body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
 .pd-sc{--c:var(--lav);position:relative;width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:inherit;font-size:12.5px;font-weight:750;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s,box-shadow .15s}
 .pd-sc:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}
 .pd-sc.done,.pd-sc.cur{background:var(--c);color:color-mix(in srgb,var(--c) 22%,#000)}
+:root[data-theme="light"] .pd-sc.done,:root[data-theme="light"] .pd-sc.cur{color:#fff}
 .pd-sc.cur{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c)}
 .pd-sc:disabled{opacity:.5;cursor:default}
 .pd-sc .rp{position:absolute;top:-8px;left:calc(100% - 12px);display:flex;align-items:center;gap:3px;pointer-events:none}
@@ -1270,7 +1272,7 @@ body.vd-split .pd-map{width:clamp(100px,9vw,150px)}
 /* atalhos da execução (botão ? do dock ou tecla ?) */
 .pd-help{position:fixed;left:50%;bottom:160px;transform:translate(-50%,8px);z-index:63;width:680px;padding:18px 20px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s}
 .pd-help.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.pd-dock .ib.off{color:var(--fa)}
+.pd-dock .ib.off{color:var(--ln)}
 .as-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:6px;height:64px;padding:0 10px 0 8px;border-radius:999px;background:var(--panel);border:1px solid var(--bd2);box-shadow:0 18px 48px rgba(0,0,0,.4);animation:asIn .18s ease-out}
 @keyframes asIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .as-bar .as-pp{position:relative;flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--lime);color:var(--limeTx);cursor:pointer;transition:transform .12s,filter .12s}
@@ -2135,9 +2137,17 @@ const Cifra = (() => {
     const words = line.replace(/sus|add|dim|aug|maj/gi, '').replace(/pt(?=[!*^]*(?:[\s)-]|$))/g, '').match(/[a-zA-Zà-úÀ-Ú]{3,}/g);
     return !words;
   }
+  // artigos, preposições e conjunções ficam em minúscula no meio do título ("Manhã de Luz"); a primeira e a última palavra, não.
+  // "Parte A" continua com a letra maiúscula, e título em inglês mantém todas as iniciais maiúsculas
+  const LOW = new Set('a o as os e de da do das dos em no na nos nas ao aos à às com por para pra pelo pela pelos pelas um uma que'.split(' '));
+  const EN = /(^|\s)(the|of|and|is|are|you|your|my|we|it|to|in|on|will|god|lord|this|there|what)(?=\s|$)/;
   function titleCase(s) {
-    return String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
-      .replace(/(^|[\s(\[{"“])(\p{L})/gu, (a, p, c) => p + c.toLocaleUpperCase('pt-BR'));
+    const low = String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR'), en = EN.test(low);
+    return low.replace(/(^|[\s(\[{"“])(\p{L}[\p{L}\p{M}]*)/gu, (a, p, w, at) => {
+      const before = low.slice(0, at), mid = p === ' ' && /[\p{L}\d,]$/u.test(before) && /^ \p{L}/u.test(low.slice(at + a.length));
+      if (!en && mid && LOW.has(w) && !(w.length === 1 && /(^|\s)(parte|seção|tema)$/.test(before))) return a;
+      return p + w[0].toLocaleUpperCase('pt-BR') + w.slice(1);
+    });
   }
   function cueText(s) {
     let t = s.trim();
@@ -3174,7 +3184,7 @@ const Player = (() => {
   // ---- dock da execução: montado uma vez; a cada quadro só mudam textos, classes e posições (o hover não pisca) ----
   let D = null;
   // cor de cada seção pelo tipo: intro e final menta, verso lilás, pré-refrão pêssego, refrão lima, ponte coral
-  const toneOf = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--lime)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
+  const toneOf = nm => secTone(nm);
   const ini = nm => { const w = String(nm || '').trim(); return ((w.match(/\p{L}/u) || ['?'])[0]).toLocaleUpperCase('pt-BR') + ((w.match(/\d+$/) || [''])[0]); };
   // círculo de uma seção (o mesmo da faixa de seções do play)
   function secPill(name, n) {
@@ -3774,7 +3784,7 @@ function migSong(id, v) {
 }
 function ingest(entries) {
   store.songs = new Map(); store.reps = new Map(); store.timbres = null;
-  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, v); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else store.songs.set(id, migSong(id, v)); }
+  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, Object.assign({}, v, { name: Cifra.titleCase(v.name) })); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else store.songs.set(id, migSong(id, v)); }
 }
 const LS_SEED = 'cifras_seed_v1';
 function readSeed() { try { const s = document.getElementById('seed'); return s ? JSON.parse(s.textContent) : null; } catch (e) { return null; } }
@@ -4328,7 +4338,8 @@ async function setRepArr(repId, songId, val) {
   store.reps.set(repId, Object.assign({}, r, patch));
   if (store.mode !== 'db') persistLocal();
 }
-const secTone = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--lime)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
+// cor da seção pelo tipo: a mesma no play, no arranjo e no mapa
+const secTone = nm => /^pr[eé]/i.test(nm) ? 'var(--pd-peach)' : /^refr/i.test(nm) ? 'var(--limeT)' : /^(ponte|bridge)/i.test(nm) ? 'var(--pd-coral)' : /^(intro|final|outro|fim|tag|interl)/i.test(nm) ? 'var(--mint)' : 'var(--lav)';
 // sigla da seção nos blocos do arranjo: "Parte A" → A, "Verso 2" → V2, "Interlúdio" → It, "Pré-refrão" → PR
 const arrIni = nm => {
   const w = String(nm || '').trim(), up = x => x.toLocaleUpperCase('pt-BR');
@@ -6813,8 +6824,7 @@ $('#bNew').addEventListener('click', () => openEditor(null));
 const Mapa = (() => {
   const clone = o => JSON.parse(JSON.stringify(o));
   const strip = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const COLORS = ['#CFC0F7', '#BDEFDB', '#C8F04E', '#F6A994', '#EEDAC8', '#8DBBF0', '#F2C94C', '#E9A8D8', '#9FD8E0'];
-  const famColor = f => COLORS[(f.color || 0) % COLORS.length];
+  const famColor = f => secTone(f.name);
   const famById = (map, id) => map.families.find(f => f.id === id);
   const norm = s => strip(String(s).toLowerCase()).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   function lev(a, b) {
@@ -7842,7 +7852,7 @@ function autoSearch(X) {
 }
 function openEditor(id, gotoLine, presetDraft) {
   const s = id ? store.songs.get(id) : null;
-  const b = s ? { name: s.name || '', singer: s.singer || '', key: s.key || '', meter: s.meter || '', bpm: s.bpm || '', draft: s.draft || '' } : { name: '', singer: '', key: '', meter: '4/4', bpm: '', draft: presetDraft || '' };
+  const b = s ? { name: Cifra.titleCase(s.name), singer: Cifra.titleCase(s.singer), key: s.key || '', meter: s.meter || '', bpm: s.bpm || '', draft: s.draft || '' } : { name: '', singer: '', key: '', meter: '4/4', bpm: '', draft: presetDraft || '' };
   b.map = s && s.map ? Mapa.refreshCues(JSON.parse(JSON.stringify(s.map))) : null;
   b.video = s && s.video ? String(s.video) : '';
   const orig = JSON.stringify(b);
