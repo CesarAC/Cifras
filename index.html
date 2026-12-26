@@ -366,7 +366,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:650;min-width:24px;text-align
 .c-line.volta::before{content:'';position:absolute;left:0;right:0;top:calc(4px*var(--z));border-top:1.5px solid var(--ln)}
 .c-line.volta.vfirst::before{border-left:1.5px solid var(--ln);height:calc(12px*var(--z))}
 .c-line.volta.vclose::before{border-right:1.5px solid var(--ln);height:calc(12px*var(--z))}
-.vlbl{position:absolute;top:calc(7px*var(--z));left:calc(7px*var(--z));font-size:calc(12px*var(--z));font-weight:700;color:var(--mu);line-height:1}
+.vlbl{position:absolute;top:calc(7px*var(--z));left:calc(7px*var(--z));font-size:calc(12px*var(--z));font-weight:700;color:var(--mu);line-height:1;white-space:nowrap}
 .m .nc{padding:0 calc(6px*var(--z));color:var(--mu);font-weight:650;letter-spacing:.02em;cursor:default}
 .chd.ferm{position:relative}
 .chd .fm{position:absolute;left:50%;bottom:66%;transform:translateX(-50%);font-size:1.35em;font-weight:400;line-height:1;color:var(--mu);pointer-events:none}
@@ -2514,7 +2514,8 @@ const Cifra = (() => {
           blines[0].bStart = true; blines[blines.length - 1].blockEnd = n; blines[0].openLn = block.line; blines[blines.length - 1].closeLn = ln;
           if (!nEnd) blines[blines.length - 1].bEnd = n;
           // casas de 1ª e 2ª vez: as casas que voltam terminam em :||; a última segue adiante
-          for (let k = 1; k <= nEnd; k++) { const e = endOf(k); e[0].endFirst = true; e[0].endLn = block.endLns[k]; e[e.length - 1].endLast = true; if (k < nEnd) { e[e.length - 1].bEnd = n; e[e.length - 1].hideX = n === nEnd; } }
+          // vz = passadas em que a casa toca; vl = número escrito nela (num bloco 3x: “1. 2.” e “3.”)
+          for (let k = 1; k <= nEnd; k++) { const e = endOf(k), vz = k === nEnd ? [n] : k === nEnd - 1 ? Array.from({ length: n - k }, (_, i) => k + i) : [k], vl = vz.length > 3 ? vz[0] + '.–' + vz[vz.length - 1] + '.' : vz.map(v => v + '.').join(' '); e.forEach(l => { l.vz = vz; l.vl = vl; }); e[0].endFirst = true; e[0].endLn = block.endLns[k]; e[e.length - 1].endLast = true; if (k < nEnd) { e[e.length - 1].bEnd = n; e[e.length - 1].hideX = n === nEnd; } }
         }
         block = null;
         continue;
@@ -2833,7 +2834,7 @@ const Cifra = (() => {
           const chg = nm !== curMeter; curMeter = nm;
           return { mt: nm, chg };
         });
-        seq.push({ k: 'grid', bStart: !!l.bStart, bEnd: l.bEnd || 0, rep: l.rep, ln: l.ln, ending: l.ending || 0, endFirst: !!l.endFirst, endLast: !!l.endLast, hideX: !!l.hideX, openLn: l.openLn || 0, closeLn: l.closeLn || 0, endLn: l.endLn || 0, ms, meta,
+        seq.push({ k: 'grid', bStart: !!l.bStart, bEnd: l.bEnd || 0, rep: l.rep, ln: l.ln, ending: l.ending || 0, vz: l.vz, vl: l.vl, endFirst: !!l.endFirst, endLast: !!l.endLast, hideX: !!l.hideX, openLn: l.openLn || 0, closeLn: l.closeLn || 0, endLn: l.endLn || 0, ms, meta,
           blockEnd: l.blockEnd || 0,
           cells: l.measures.map((m, i) => Object.assign(cellOf(m, ms[i], meta[i].mt), { dbl: meta[i].chg, sig: meta[i].chg ? meta[i].mt : '', mt: meta[i].mt, units: (METERS[meta[i].mt] || METERS['4/4'])[0] })) });
         // compassos tocados: o corpo do bloco repete N vezes; cada casa toca uma vez
@@ -2847,13 +2848,13 @@ const Cifra = (() => {
       for (const x of seq) {
         if (x.k !== 'grid') { out.push(x.text); htmlLines.push(x); continue; }
         // a linha começa sem barra, como na partitura; só o início de bloco (||:) aparece
-        let str = (x.ending && x.endFirst ? `[${x.ending}.] ` : '') + (x.bStart ? '||: ' : '');
+        let str = (x.ending && x.endFirst ? `[${x.vl}] ` : '') + (x.bStart ? '||: ' : '');
         x.ms.forEach((m, i) => { if (i) str += ' ' + (x.meta[i].chg ? '||' : '|') + ' '; str += (x.meta[i].chg ? x.meta[i].mt + ' ' : '') + m; });
         str += ' ' + BAR_T[x.endBar];
         if (x.bEnd >= 3 && !x.hideX) str += ` (${x.bEnd}x)`;
         else if (x.rep) str += ` (${x.rep}x)`;
         out.push(str);
-        htmlLines.push({ k: 'grid', blockEnd: x.blockEnd, bStart: x.bStart, bEnd: x.bEnd, rep: x.rep, ln: x.ln, ending: x.ending, endFirst: x.endFirst, endLast: x.endLast, hideX: x.hideX, openLn: x.openLn, closeLn: x.closeLn, endLn: x.endLn, endBar: x.endBar, text: str, cells: x.cells });
+        htmlLines.push({ k: 'grid', blockEnd: x.blockEnd, bStart: x.bStart, bEnd: x.bEnd, rep: x.rep, ln: x.ln, ending: x.ending, vz: x.vz, vl: x.vl, endFirst: x.endFirst, endLast: x.endLast, hideX: x.hideX, openLn: x.openLn, closeLn: x.closeLn, endLn: x.endLn, endBar: x.endBar, text: str, cells: x.cells });
       }
       if (!s.copied && s.lines.length && total >= 5 && total % 2 === 1) odd.push(`${s.name} (${total})`);
     });
@@ -5242,7 +5243,7 @@ const GD = {
       ['coro 2x', 'Repetir a seção', '“2x” ao lado do nome repete a seção inteira.', ''],
       ['1 5 6m 4 2x', 'Repetir a linha', '“2x” no fim da linha de cifra repete só aquela linha.', inC('1 5 6m 4 2x')],
       ['{ … } 2x', 'Repetir um bloco', '“{” e “} 2x”, cada um em linha própria, repetem as linhas entre eles. Na cifra aparecem como ||: … :||; com 3x ou mais, o número fica ao lado do :||.', ''],
-      ['1ª vez · 2ª vez', 'Casas de 1ª e 2ª vez', 'Para um bloco que repete com finais diferentes. Dentro do bloco, cada uma em linha própria: as linhas depois de “1ª vez” tocam em todas as passadas menos a última e voltam ao ||:; as de “2ª vez” tocam na última e seguem adiante. Na partitura, o número da casa diz as passadas: num bloco 3x, “1. 2.” e “3.”. Na cifra, cada casa ganha um colchete numerado (1., 2.) em cima.', ''],
+      ['1ª vez · 2ª vez', 'Casas de 1ª e 2ª vez', 'Para um bloco que repete com finais diferentes. Dentro do bloco, cada uma em linha própria: as linhas depois de “1ª vez” tocam em todas as passadas menos a última e voltam ao ||:; as de “2ª vez” tocam na última e seguem adiante. Cada casa ganha um colchete em cima, com o número das passadas em que ela toca: “1.” e “2.” num bloco 2x; “1. 2.” e “3.” num bloco 3x.', ''],
       ['verso ...', 'Reaproveitar uma seção', 'Reescreve uma seção que já apareceu, com deixa e repetições. As intensidades da original não são copiadas; para marcar uma, escreva-a em linha própria logo abaixo (ex.: “f”), e ela vale desde o começo da cópia.', ''],
       ['passagem pro refrão:', 'Garantir o nome da seção', 'Dois-pontos no fim fazem a linha ser lida como nome de seção, e não como letra.', '']] },
     { id: 'dinamica', h: 'Dinâmica', p: 'Sempre em linha própria, entre as linhas de cifra. Vale a partir da linha seguinte até a próxima indicação. Na cifra aparece como na partitura; ao tocar a música, o som não muda de intensidade.', items: [
@@ -6998,7 +6999,7 @@ function renderChart(w, r, al, deg) {
     // casa de 1ª/2ª vez: colchete numerado sobre os compassos da casa
     if (L.ending) {
       line.classList.add('volta'); if (L.endFirst) line.classList.add('vfirst'); if (L.endLast && L.endBar === 'rep') line.classList.add('vclose');
-      if (L.endFirst) { const v = bl(el('span', 'vlbl', L.ending + '.'), L.endLn); v.title = `Casa de ${L.ending}ª vez`; line.append(v); }
+      if (L.endFirst) { const v = bl(el('span', 'vlbl', L.vl), L.endLn); v.title = L.vz.length > 3 ? `Casa da ${L.vz[0]}ª à ${L.vz[L.vz.length - 1]}ª vez` : `Casa de ${L.vz.map(x => x + 'ª').join(', ').replace(/, ([^,]*)$/, ' e $1')} vez`; line.append(v); }
     }
     // a linha começa sem barra, como na partitura; só o início de bloco (‖:) aparece
     if (al) { const ld = el('span', 'alead'); if (L.bStart) ld.append(bl(bar('start'), L.openLn)); line.append(ld); }
@@ -7369,7 +7370,7 @@ const Score = (() => {
       if (s.rep > 1 && s.ms.length) { if (nest) s.badge = s.rep + 'x'; else { s.ms[0].rs = true; const z = s.ms[s.ms.length - 1]; z.bar = 'rep'; z.times = s.rep + 'x'; } } else if (s.rep > 1) s.badge = s.rep + 'x';
     });
     // casas: cada uma mostra as passadas em que é tocada (num bloco 3x, "1. 2." e "3.")
-    secs.forEach(s => { let g = []; const end = () => { if (!g.length) return; const nE = Math.max(...g.map(m => m.L.ending)), n = Math.max(nE, ...g.map(m => m.L.bEnd || 0)); g.forEach(m => { const k = m.L.ending; m.vz = k === nE ? [n] : k === nE - 1 ? Array.from({ length: n - k }, (_, i) => k + i) : [k]; m.vl = m.vz.length > 3 ? m.vz[0] + '.–' + m.vz[m.vz.length - 1] + '.' : m.vz.map(v => v + '.').join(' '); }); g = []; }; s.ms.forEach(m => { if (!m.L.ending || (g.length && m.L.ending < g[g.length - 1].L.ending)) end(); if (m.L.ending) g.push(m); }); end(); });
+    secs.forEach(s => s.ms.forEach(m => { if (m.L.ending) { m.vz = m.L.vz; m.vl = m.L.vl; } }));
     all.forEach((m, i) => { m.idx = i; const nx = all[i + 1]; if (nx && m.bar === '|' && (nx.newMt || nx.kc !== m.kc)) m.bar = 'dbl'; figures(m, P); });
     accidentals(all);
     return { secs, all, oct: octave(all), P, hair: P ? hairs(all, P) : [] };
