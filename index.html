@@ -546,8 +546,8 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 .score .ann-m{top:calc(100% + 2px)}.sc-piano .ann-m,.sc-cont .ann-m{left:calc(3.2*var(--sp));top:100%}
 /* Piano: na tela, a pauta usa as cores do tema; papel branco e cabeçalho ficam só na impressão */
 :root[data-theme="light"] .sc-sheet{--pd-peach:#D9733F}
-.sc-sheet>.c-sec{margin-top:calc(24px*var(--z))}.sc-sheet>.c-sec:first-child{margin-top:0}
-.sc-sheet .c-sec h3{width:fit-content;border:1.3px solid var(--ink);border-radius:3px;padding:2px 8px;font-size:calc(12.5px*var(--z))}
+.sc-sheet>.c-sec,#stage .sc-guia>.c-sec{margin-top:calc(24px*var(--z))}.sc-sheet>.c-sec:first-child,#stage .sc-guia>.c-sec:first-child{margin-top:0}
+.sc-sheet .c-sec h3,#stage .sc-guia .c-sec h3{width:fit-content;border:1.3px solid var(--ink);border-radius:3px;padding:2px 8px;font-size:calc(12.5px*var(--z))}
 .sc-sheet .sc-sys+.sc-sys{margin-top:calc(22px*var(--z))}
 /* na partitura, o botão do repertório fica na margem e a navegação entre músicas tem fundo: nada por cima das notas */
 body:not(.stage):has(.chart.score) .app .rpt{right:19px}
