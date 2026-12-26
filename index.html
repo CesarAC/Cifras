@@ -528,6 +528,8 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 .sc-svg{position:absolute;top:0;overflow:visible;fill:var(--ink);stroke:var(--ink);stroke-width:0;stroke-linejoin:round;pointer-events:none;shape-rendering:geometricPrecision}
 .sc-st{fill:var(--stf)}
 .sc-svg text{font-family:var(--ft)}
+/* linhas retas (pauta, hastes e barras) sem suavização na tela: a pauta pode começar em fração de pixel e, suavizada, a linha sai em dois tons */
+#stage .sc-svg rect{shape-rendering:crispEdges}
 .sc-n{fill:var(--mu);font-weight:550}.sc-x{font-weight:650}.sc-lv{font-style:italic;font-weight:500}
 .sc-pd{fill:var(--hot);stroke:var(--hot)}
 .ev.pnow{fill:var(--hot)}
@@ -7700,8 +7702,8 @@ const Score = (() => {
     const V = (x, a, b, w) => { const t = tk(w); return R(sn(x - t / 2), Math.min(a, b), t, Math.abs(b - a)); }, VR = (e, a, b, w) => { const t = tk(w); return R(sn(e) - t, a, t, b - a); }, Hz = (a, b, y, w) => { const t = tk(w), l = sn(a); return R(l, sn(y - t / 2), sn(b) - l, t); }, C = (x, y, r) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/>`;
     const T = (t, x, y, z, c, at) => `<text class="${c}" x="${n(x)}" y="${n(y)}" font-size="${n(z)}"${at || ''}>${t}</text>`;
     // ligadura: espessuras da fonte (.1 na ponta, .22 no meio), pontas arredondadas e ombros proporcionais ao comprimento.
-    // Na tela, a ponta tem ao menos 1 pixel e o meio tem pixels inteiros e encaixados: sem isso a curva longa fica borrada e tracejada
-    const TE = Math.max(.1, q ? 1.15 / (o.sp * q) : 0), TM = Math.max(tk(.22), q ? 2 / (o.sp * q) : 0);
+    // Na tela, a ponta tem ao menos 1,5 pixel e o meio cerca de 3: com menos, a curva longa fica fraca e tracejada (não arredondar: em 125% ela afinava)
+    const TE = Math.max(.1, q ? Math.min(.18, 1.5 / (o.sp * q)) : 0), TM = q ? Math.max(.24, Math.min(.33, 3.1 / (o.sp * q))) : .22;
     const arc = (x1, x2, y, up, h) => {
       const s = up ? -1 : 1, L = x2 - x1; y += sn(y + h * s) - (y + h * s); const i = Math.min(L * .3, .4 + L * .17), c = h / .75, d = (TM - TE * .25) / .75, r = n(TE / 2), w = up ? 1 : 0;
       return `<path d="M${n(x1)} ${n(y)}C${n(x1 + i)} ${n(y + c * s)} ${n(x2 - i)} ${n(y + c * s)} ${n(x2)} ${n(y)}A${r} ${r} 0 0 ${1 - w} ${n(x2)} ${n(y + TE * s)}C${n(x2 - i)} ${n(y + (c + d) * s)} ${n(x1 + i)} ${n(y + (c + d) * s)} ${n(x1)} ${n(y + TE * s)}A${r} ${r} 0 0 ${1 - w} ${n(x1)} ${n(y)}Z"/>`;
