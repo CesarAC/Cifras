@@ -10559,14 +10559,14 @@ const Cfg = (() => {
   /* ---- salvar, cancelar e sair ---- */
   async function save() {
     if (!dirty()) return; const o = Object.assign({}, draft), was = synced(); hush();
-    write(o); draft = base = null; redraw(true); toast('Configurações salvas.');
+    write(o); draft = base = null; tell('Configurações salvas e aplicadas'); redraw(true);
     if (!canSync() || (!o.sync && !was)) return;
     // a conta guarda tudo o que está na tela; os outros computadores aplicam quando recebem
     const v = read(); delete v.sync; const d = { kind: 'config', on: !!o.sync, at: new Date().toISOString(), v }; store.cfg = d; lsSet(LSA, d.at); draft = base = null; redraw();
     try { await store.col.doc(DOC).set(d); } catch (e) { toast('As configurações valem neste computador, mas não chegaram à sua conta (' + errText(e) + ').'); }
   }
   function discard() { hush(); draft = base = null; theme(read().tema); remote(); }
-  function cancel() { if (!dirty()) return; discard(); redraw(true); toast('Alterações descartadas.'); }
+  function cancel() { if (!dirty()) return; discard(); tell('Alterações descartadas'); redraw(true); }
   const redraw = foc => { if (state.page !== 'config' || state.rep != null) return; draw(); if (foc) { const b = document.querySelector('.cfg .gd-ni.on'); b && b.focus({ preventScroll: true }); } };
   // chegou da conta uma configuração salva em outro computador: aplica uma vez, e nunca por cima do que está sendo mudado
   function remote() { const c = store.cfg; if (!c || !c.on || !c.at || !c.v || c.at === lsGet(LSA) || dirty()) return; lsSet(LSA, c.at); write(c.v); draft = base = null; }
@@ -10575,7 +10575,7 @@ const Cfg = (() => {
     const d = modal('narrow dlg', 'Salvar as alterações?'), cl = d.close; d.close = () => { asking = false; cl(); };
     d.mb.append(el('p', null, 'Você mudou as configurações e ainda não salvou.'));
     const f = el('div', 'mf'), mk = (t, c, fn) => { const b = el('button', 'btn sm ' + c, t); b.type = 'button'; b.addEventListener('click', fn); f.append(b); return b; };
-    mk('Cancelar', 'ghost', () => d.close()); mk('Descartar', '', () => { d.close(); discard(); go(); }); const s = mk('Salvar', 'pri', () => { d.close(); save(); go(); });
+    mk('Cancelar', 'ghost', () => d.close()); mk('Descartar', '', () => { d.close(); discard(); go(); }); const s = mk('Salvar', 'pri', () => { d.close(); save(); go(); toast('Configurações salvas e aplicadas.'); });
     d.m.append(f); s.focus();
   }
   const hix = () => window.navigation && navigation.currentEntry ? navigation.currentEntry.index : 0; let at = 0;
@@ -10589,6 +10589,9 @@ const Cfg = (() => {
   function leave() { if (!draft) return; hush(); listening = null; if (offSpy) { offSpy(); offSpy = null; } draft = base = null; theme(read().tema); }
   window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && draft && !topScrim()) { e.preventDefault(); save(); } });
+  // o resultado de Salvar e Cancelar aparece ao lado dos botões, onde a pessoa está olhando; some sozinho ou na próxima mudança
+  let said = null, saidTm = 0;
+  const tell = t => { clearTimeout(saidTm); said = t; saidTm = setTimeout(() => { said = null; if ($('.topbar .cfg-bar')) bar(); }, 6000); };
   // Cancelar e Salvar, no alto da tela
   function bar() {
     let b = $('.topbar .cfg-bar');
@@ -10596,7 +10599,8 @@ const Cfg = (() => {
       b = el('div', 'cfg-bar'); const st = el('span', 'st'), c = el('button', 'btn sm', 'Cancelar'), s = el('button', 'btn sm pri', 'Salvar'); st.setAttribute('role', 'status'); c.type = s.type = 'button'; s.setAttribute('aria-keyshortcuts', 'Control+S'); s.title = 'Salvar (Ctrl+S)';
       c.addEventListener('click', cancel); s.addEventListener('click', save); b.append(st, c, s); $('.topbar').append(b);
     }
-    const on = dirty(), t = on ? 'Alterações não salvas' : '', [st, c, s] = b.children; if (st.textContent !== t) st.textContent = t; c.disabled = s.disabled = !on;
+    const on = dirty(); if (on) said = null; const t = on ? 'Alterações não salvas' : said || '', [st, c, s] = b.children;
+    if (st.textContent !== t) st.textContent = t; c.disabled = s.disabled = !on;
   }
 
   /* ---- controles ---- */
