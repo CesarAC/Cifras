@@ -511,21 +511,21 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 .chart.score{--ink:var(--tx);--stf:color-mix(in srgb,var(--tx) 50%,var(--bg));--hot:var(--limeT);padding-top:18px}
 .score .c-sec{margin-top:calc(26px*var(--z))}.score .c-sec h3{margin-bottom:calc(6px*var(--z))}.score .c-sec>.cue:has(+.sc-sys){margin-bottom:calc(6px*var(--z))}
 .sc-sys{position:relative}.sc-sys+.sc-sys{margin-top:calc(18px*var(--z))}.sc-sys:has(.ann-m){margin-bottom:calc(20px*var(--z))}
-.sc-svg{position:absolute;top:0;overflow:visible;fill:var(--ink);pointer-events:none;shape-rendering:geometricPrecision}
+.sc-svg{position:absolute;top:0;overflow:visible;fill:var(--ink);stroke:var(--ink);stroke-width:0;stroke-linejoin:round;pointer-events:none;shape-rendering:geometricPrecision}
 .sc-st{fill:var(--stf)}
 .sc-svg text{font-family:'Instrument Sans',system-ui,sans-serif}
 .sc-n{fill:var(--mu);font-weight:550}.sc-x{font-weight:650}.sc-lv{font-style:italic;font-weight:500}
-.sc-pd{fill:var(--hot)}
+.sc-pd{fill:var(--hot);stroke:var(--hot)}
 .ev.pnow{fill:var(--hot)}
 .m.sc-m,body.playmode #stage .m.sc-m{position:absolute;display:block;min-height:0;min-width:0;padding:0;border-radius:calc(8px*var(--z));font-size:calc(2.05*var(--sp))}
 .m.sc-m.pnow{background:color-mix(in srgb,var(--lime) 9%,transparent)}
-.sc-c{position:absolute;top:0;margin-left:calc(-.28*var(--sp));height:calc(2.7*var(--sp));padding:0 calc(.28*var(--sp));font-size:calc(2.05*var(--sp));font-weight:650;line-height:calc(2.7*var(--sp));letter-spacing:0;border-radius:calc(.7*var(--sp));color:var(--ink);white-space:nowrap;z-index:2}
+.sc-c{position:absolute;top:0;margin-left:calc(-.28*var(--sp));height:calc(2.7*var(--sp));padding:0 calc(.28*var(--sp));font-size:calc(2.05*var(--sp));font-weight:450;line-height:calc(2.7*var(--sp));letter-spacing:0;border-radius:calc(.7*var(--sp));color:var(--ink);white-space:nowrap;z-index:2}
 .chd.sc-c{display:block;padding-top:0;padding-bottom:0;line-height:calc(2.7*var(--sp))}
 .chd.sc-c.pnow{background:transparent;box-shadow:none;color:var(--hot)}
 .nc.sc-c{font-size:calc(1.76*var(--sp));color:var(--mu)}
-.sc-sf{font-size:.7em;position:relative;top:-.32em}
-.sc-ac{height:.82em;width:auto;margin:0 .02em 0 .03em;fill:currentColor;vertical-align:-.02em}
-.sc-pr{font-weight:800}
+.sc-sf{font-size:.76em;font-weight:500;position:relative;top:-.23em}
+.sc-ac{height:.76em;width:auto;margin:0 .03em 0 .045em;fill:currentColor;vertical-align:-.02em}
+.sc-pr{font-weight:450}
 .sc-nt{position:absolute;z-index:1}
 .sc-cue{position:absolute;z-index:2;color:var(--mu);font-size:calc(1.4*var(--sp));font-weight:500;font-style:italic;line-height:calc(1.8*var(--sp))}
 .m.sc-m .pd-pz{left:0;right:0;bottom:0;display:block}.m.sc-m .pd-pz i{position:absolute;bottom:0;flex:none}
@@ -7438,12 +7438,14 @@ const Score = (() => {
   const headG = v => v >= 32 ? 'whole' : v >= 16 ? 'half' : 'black', headW = v => v >= 32 ? 1.69 : 1.18, nb = v => v >= 8 ? 0 : v >= 4 ? 1 : v >= 2 ? 2 : 3;
   const restG = v => v >= 16 ? 'r2' : v >= 8 ? 'r4' : v >= 4 ? 'r8' : v >= 2 ? 'r16' : 'r32';
   let cv = null; const textW = (t, wt, px) => { cv = cv || document.createElement('canvas').getContext('2d'); cv.font = `${wt} ${px}px 'Instrument Sans',system-ui,sans-serif`; return cv.measureText(t).width; };
-  const LAB = 2.05, SUF = .7; // corpo do nome do acorde e do que vem depois dele
+  const LAB = 2.05, SUF = .76; // corpo do nome do acorde e do que vem depois dele
+  // ♭ e ♯ das cifras: desenhados com o traço da letra (os da fonte musical são três vezes mais finos)
+  const CAC = { b: [430, 860, 'M0 0H104V352C140 322 186 308 236 308C334 308 412 366 412 466C412 606 254 704 0 860ZM104 712C206 644 304 574 304 480C304 428 272 396 220 396C172 396 130 416 104 448Z'], '#': [560, 832, 'M130 60H210V832H130ZM350 0H430V772H350ZM0 272L560 160V254L0 366ZM0 578L560 466V560L0 672Z'] };
   const labParts = (it, deg) => { const r = deg ? it.droot : it.root, b = deg ? it.dbass : it.bass; return { r, q: it.q === 'm' ? 'm' : '', s: it.suf || '', b: b && (deg || it.label.endsWith('/' + b)) ? b : '' }; };
   // linhas que um texto ocupa numa largura (em espaços da pauta)
   function wrapN(t, size, w) { let n = 1, x = 0; const sp = textW(' ', 500, 100) / 100 * size; for (const q of t.split(/\s+/)) { const a = textW(q, 500, 100) / 100 * size * 1.06; if (x && x + sp + a > w) { n++; x = a; } else x += (x ? sp : 0) + a; } return n; }
   const cueTx = m => m.pre.cues.map(c => c.text).join('  ');
-  function labW(it, deg) { const p = labParts(it, deg); return (textW(p.r + p.q + (p.b ? '/' + p.b : ''), 650, 100) + textW(p.s, 650, 100 * SUF)) / 100 * LAB + (/[#b]/.test(p.r + p.b) ? .3 : 0); }
+  function labW(it, deg) { const p = labParts(it, deg); return (textW(p.r + p.q + (p.b ? '/' + p.b : ''), 450, 100) + textW(p.s, 500, 100 * SUF)) / 100 * LAB + (/[#b]/.test(p.r + p.b) ? .3 : 0); }
   const sigW = mt => Math.max(...mt.split('/').map(s => [...s].reduce((a, c) => a + GL['t' + c][0], 0))) + .5;
   const keyW = (n, old) => n ? Math.abs(n) * (n > 0 ? 1 : .92) + .5 : old ? Math.abs(old) * .72 + .5 : 0;
   // colunas: um lugar por instante em que algo começa, com o espaço que as cabeças, os acidentes e os pontos pedem
@@ -7474,7 +7476,7 @@ const Score = (() => {
       }
       const p0 = c.ps.find(p => !p.st && !p.vc && p.att), g = p0 && p0.g;
       if (g && g.src && g.att) { c.lab = g.src.it; c.id = g.src.id; c.v = g.src.v; c.lw = labW(g.src.it, o.deg); }
-      else if (g && g.nc) { c.nc = g.nc; c.lw = textW('N.C.', 600, 100) / 100 * LAB * .86; }
+      else if (g && g.nc) { c.nc = g.nc; c.lw = textW('N.C.', 450, 100) / 100 * LAB * .86; }
     });
   }
   const PADL = .95, PADR = .75;
@@ -7555,7 +7557,9 @@ const Score = (() => {
       // (o 1e-6 faz o meio pixel cair sempre para o mesmo lado: pauta e linhas suplementares ficam na mesma distância)
       sn = v => q ? Math.round(v * o.sp * q + 1e-6) / (o.sp * q) : v, tk = w => q ? Math.max(1, Math.round(w * o.sp * q)) / (o.sp * q) : w,
       STF = tk(q ? ENG.stem : ENG.staff), STM = tk(ENG.stem), two = o.staves === 2, B = S.ms.map(() => [[], []]);
-    const G = (k, x, y, c, z) => { const s = Math.round(o.sp * (z || 1) / 250 * 1e6) / 1e6; return `<path${c ? ` class="${c}"` : ''} transform="translate(${n(x)} ${n(y)}) scale(${s})" d="${GL[k][1]}"/>`; };
+    // peso por tamanho: na pauta pequena da tela, os símbolos ganham um contorno fino para não parecerem leves
+    const GW = q ? 250 * Math.min(.05, Math.max(0, (9 - o.sp) * .018)) : 0;
+    const G = (k, x, y, c, z) => { const s = Math.round(o.sp * (z || 1) / 250 * 1e6) / 1e6; return `<path${c ? ` class="${c}"` : ''}${GW ? ` stroke-width="${+(GW / (z || 1)).toFixed(2)}"` : ''} transform="translate(${n(x)} ${n(y)}) scale(${s})" d="${GL[k][1]}"/>`; };
     const R = (x, y, w, h) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`;
     const V = (x, a, b, w) => { const t = tk(w); return R(sn(x - t / 2), Math.min(a, b), t, Math.abs(b - a)); }, VR = (e, a, b, w) => { const t = tk(w); return R(sn(e) - t, a, t, b - a); }, Hz = (a, b, y, w) => { const t = tk(w), l = sn(a); return R(l, sn(y - t / 2), sn(b) - l, t); }, C = (x, y, r) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/>`;
     const T = (t, x, y, z, c, at) => `<text class="${c}" x="${n(x)}" y="${n(y)}" font-size="${n(z)}"${at || ''}>${t}</text>`;
@@ -7715,7 +7719,7 @@ const Score = (() => {
   }
 
   /* ---- na tela: o desenho fica embaixo; compassos e acordes são os mesmos elementos da cifra, por cima dele ---- */
-  const accTx = (h, t) => { t.split(/([#b])/).forEach((x, i) => { if (!x) return; if (i % 2) { const g = GL[x === '#' ? 'cs' : 'cf']; h.insertAdjacentHTML('beforeend', `<svg class="sc-ac" viewBox="0 -775 ${Math.round(g[0] * 250)} 800" aria-hidden="true"><path d="${g[1]}"/></svg>`); } else h.append(x); }); };
+  const accTx = (h, t) => { t.split(/([#b])/).forEach((x, i) => { if (!x) return; if (i % 2) { const g = CAC[x]; h.insertAdjacentHTML('beforeend', `<svg class="sc-ac" viewBox="0 0 ${g[0]} ${g[1]}" aria-hidden="true"><path d="${g[2]}"/></svg>`); } else h.append(x); }); };
   function chordBtn(it, deg) {
     const b = el('button', 'chd sc-c'), p = labParts(it, deg); b.type = 'button'; b.dataset.tip = it.tip; b._chord = it; b.setAttribute('aria-label', deg ? p.r + p.q + p.s + (p.b ? '/' + p.b : '') : it.label);
     accTx(b, p.r); if (p.q) b.append(p.q); if (p.s) { const s = el('span', 'sc-sf'); accTx(s, p.s.replace(/b(?=\d)/g, 'b')); b.append(s); } if (p.b) { b.append('/'); accTx(b, p.b); }
@@ -7825,7 +7829,7 @@ const Score = (() => {
     const kp = K && K.w === chart ? K.left() : 0; K = null; LM = null; chart.textContent = ''; chart.classList.remove('sc-guia', 'sc-piano', 'sc-cont'); chart.classList.add('score', 'sc-' + v); chart.style.minHeight = '';
     const q = window.devicePixelRatio || 1, base = { deg, oct: 0, q }, fs = sp => chart.style.setProperty('--sp', sp.toFixed(3) + 'px');
     if (v === 'cont') { const H = sa.clientHeight; chart.style.minHeight = Math.max(0, H - 8) + 'px'; const sp = Math.max(10, Math.min(17, H / 34)), room = H - 8 - 14 - 58 - 26 - 20 * z - (document.body.classList.contains('playmode') ? 20 : 20 * z + 48 + 64); fs(sp); const M = cont(chart, r, r0, key0, Object.assign(base, { sp, z, room, staves: 1 })); if (kp && K) K.go(kp); if (!M) chart.append(el('p', 'cue', 'Esta cifra ainda não tem compassos.')); }
-    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), iw = Math.min(W - 2, 1180 * Math.max(1, z)); chart.append(sh); sh.style.width = iw + 'px'; const sp = fitSp(Math.max(6, Math.min(7.6, iw / 122)), z, q); fs(sp); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, long: true, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
+    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), iw = Math.min(W - 2, 1180 * Math.max(1, z)); chart.append(sh); sh.style.width = iw + 'px'; const sp = fitSp(Math.max(6, Math.min(8.8, iw / 122)), z, q); fs(sp); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, long: true, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
     else { const sp = fitSp(Math.max(8, Math.min(9.6, W / 122)), z, q); fs(sp); pages(chart, r, r0, key0, Object.assign(base, { sp, long: true, staves: 1, W: W - 2 })); }
   }
   let LM = null; // o que está desenhado na visualização Piano
