@@ -70,7 +70,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .k-rng{display:flex;align-items:center;gap:14px}.k-rng input{width:220px}.k-rng output,.k-stp output{min-width:44px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .k-stp{display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2)}.k-stp output{text-align:center;min-width:52px}.k-stp button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:18px;line-height:1;cursor:pointer}.k-stp button:hover:not(:disabled){background:var(--btn)}.k-stp button:disabled{opacity:.35;cursor:default}
 .k-key{min-width:52px;padding:6px 12px;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2);font-size:13px;font-weight:600;text-align:center}.k-key.no{color:var(--fa);font-weight:500}.k-key.on{color:var(--limeT);box-shadow:inset 0 0 0 1.5px var(--limeT)}
-.k-note{margin:16px 4px 0;max-width:70ch;color:var(--mu);font-size:13px;line-height:1.55}.k-ft{display:flex;gap:8px;margin:28px 0 0 -10px}
+.k-note{margin:0 4px 16px;max-width:70ch;color:var(--mu);font-size:13px;line-height:1.55}.k-ft{display:flex;gap:8px;margin:28px 0 0 -10px}
 @media (max-width:760px){.gd-list>.k-row{flex-wrap:wrap;gap:10px}.k-ct,.k-seg{flex-wrap:wrap}}
 @media (max-height:560px){.k-stick{position:static}}
 @media (prefers-reduced-motion:reduce){.k-sw,.k-sw i{transition:none}}
@@ -5272,7 +5272,7 @@ const GD = {
               ['Ordenar músicas', 'Para um ajuste rápido, arraste a música na própria lista; Esc durante o arraste devolve ao lugar. Num repertório longo, use o botão “Ordenar músicas”, no alto do painel: as músicas aparecem em colunas, e você arrasta de uma para outra ou clica no número e digita a nova posição. No teclado, Alt com as setas move a música. A ordem só muda ao clicar em “Salvar ordem”.'],
               ['Duplicar repertório', 'Passe o mouse no cartão do repertório, na tela inicial, e use o botão de copiar (ou o botão direito). A cópia leva a ordem e os arranjos. As músicas são as mesmas: editar uma muda nos dois repertórios.'],
               ['Sem internet', 'Na versão publicada, depois do primeiro acesso com internet o app abre também sem rede, com as cifras da sua conta. O que você mudar sobe quando a conexão voltar. Os vídeos do YouTube precisam de internet. No palco, no play e na rolagem automática, a tela não apaga sozinha.'],
-              ['Configurações', 'No menu, a engrenagem abre as opções em seis grupos: Aparência (tema, letra, como a música abre e zoom), Cifra (nomes e escrita dos acordes, subdivisão, barras, colunas e anotações), Dados (exportar, importar e usar as mesmas configurações em todos os computadores), Partitura (figuras, nome das notas, largura da pauta e piano), Pedal (a tecla de cada ação) e Play (contagem e sons). A prévia mostra cada mudança na hora, mas ela só vale depois de “Salvar” (Ctrl+S). “Cancelar” volta ao que estava salvo, e sair com mudanças pendentes pede confirmação. Os botões da tela da música que mudam a mesma opção, como o zoom ou as colunas, valem na hora e aparecem aqui.'],
+              ['Configurações', 'No menu, a engrenagem abre as opções em sete grupos: Geral (tema, fonte dos textos e como a música abre), Acordes (letras, números ou Dó Ré Mi, menor, bemol e sustenido e o estilo no piano), Cifra (zoom, barras, colunas, subdivisão e anotações), Partitura (figuras, nome das notas, dedilhado, zoom e largura da pauta), Som (contagem, metrônomo e volumes), Teclas e pedal (a tecla de cada ação, para usar um pedal de virar página) e Dados (exportar, importar e usar as mesmas configurações em todos os computadores). A prévia mostra cada mudança na hora, mas ela só vale depois de “Salvar” (Ctrl+S). “Cancelar” volta ao que estava salvo, e sair com mudanças pendentes pede confirmação. Os botões da tela da música que mudam a mesma opção, como o zoom ou as colunas, valem na hora e aparecem aqui.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'Em Configurações, na página Dados, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos, timbres, anotações, arranjos, os ajustes da partitura Piano e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe o voicing de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
@@ -5619,7 +5619,7 @@ function renderGuia() {
     }
     if (s.rel) {
       const gr = el('div', 'ga-grid g3');
-      [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.'], ['#configuracoes', 'gear', 'Configurações', 'Tema, letra, escrita dos acordes, partitura, pedal, sons, exportar e importar.']].forEach(([href, i, t, d]) => {
+      [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.'], ['#configuracoes', 'gear', 'Configurações', 'Tema, acordes, cifra, partitura, som, teclas e pedal, exportar e importar.']].forEach(([href, i, t, d]) => {
         const a = el('a', 'ga-card ga-link'); a.href = href; const tt = el('b'); tt.innerHTML = ic(i); tt.append(document.createTextNode(t)); const ar = el('span', 'ga-ar'); ar.innerHTML = ic('arrR'); tt.append(ar); a.append(tt, el('p', null, d)); gr.append(a);
       });
       x.append(gr);
@@ -10547,12 +10547,13 @@ const Cfg = (() => {
   const theme = t => setTheme(t === 'sistema' ? (mq.matches ? 'light' : 'dark') : t === 'claro' ? 'light' : 'dark');
   mq.addEventListener('change', () => { const t = (draft || read()).tema; if (t === 'sistema') { theme(t); if (draft) preview(); } });
 
-  let base = null, draft = null, cat = 'aparencia', pv = 'guia', listening = null, box = null, stopSnd = null, asking = false, offSpy = null;
+  let base = null, draft = null, cat = 'geral', pv = 'guia', pa = 'cifra', listening = null, box = null, stopSnd = null, asking = false, offSpy = null;
   const dirty = () => !!draft && Object.keys(base).some(k => base[k] !== draft[k]);
-  const CATS = [['aparencia', 'Aparência', ['tema', 'txt', 'abrir', 'vis', 'palco', 'zc', 'zp']], ['cifra', 'Cifra', ['nomes', 'menor', 'acid', 'sub', 'align', 'cols', 'ann']], ['dados', 'Dados', []], ['partitura', 'Partitura', ['fig', 'nn', 'fit', 'larg', 'voic', 'fing']], ['pedal', 'Pedal', ['pAv', 'pMa', 'pMp', 'pTo', 'pVo']], ['play', 'Play', ['cont', 'tom', 'som', 'vm', 'vp']]];
+  // cada item do menu responde "o que eu quero mudar?", do geral ao específico
+  const CATS = [['geral', 'Geral', ['tema', 'txt', 'abrir', 'vis', 'palco']], ['acordes', 'Acordes', ['nomes', 'menor', 'acid', 'voic']], ['cifra', 'Cifra', ['zc', 'align', 'cols', 'sub', 'ann']], ['partitura', 'Partitura', ['fig', 'nn', 'fing', 'zp', 'fit', 'larg']], ['som', 'Som', ['cont', 'tom', 'som', 'vm', 'vp']], ['teclas', 'Teclas e pedal', ['pAv', 'pMa', 'pMp', 'pTo', 'pVo']], ['dados', 'Dados', []]];
   const set = (k, v, quiet) => {
     draft[k] = v; if (k === 'align' && v && draft.cols > 2) draft.cols = 2;
-    if (k === 'tema') theme(v); if (k === 'txt') Fontes.load(v).then(preview); if (k === 'voic' || k === 'fing') pv = 'piano'; if (k === 'nn') pv = 'guia'; if (k === 'vis') pv = v === 'piano' ? 'piano' : 'guia';
+    if (k === 'tema') theme(v); if (k === 'txt') Fontes.load(v).then(preview); if (k === 'fing') pv = 'piano'; if (k === 'voic') pa = 'piano'; if (k === 'acid') pa = 'cifra'; if (k === 'nn') pv = 'guia'; if (k === 'vis') pv = v === 'piano' ? 'piano' : 'guia';
     if (quiet) { preview(); bar(); } else draw();
   };
 
@@ -10617,21 +10618,21 @@ const Cfg = (() => {
   /* ---- prévia: uma linha de música. Só "Alinhar as barras" precisa de uma segunda, para haver o que alinhar ---- */
   const LN = '1-.-4-. 6m7-<4-.. 2m7-.-5-. 1', TX = 'refrão\n', CUE = '(Canta a noite, nasce o dia)\n';
   const draftOf = score => {
-    if (score) return TX + LN; if (cat === 'aparencia') return TX + CUE + LN;
+    if (score) return TX + LN; if (cat === 'geral') return TX + CUE + LN; if (cat === 'acordes') return TX + LN;
     if (draft.cols > 1) return ['verso\n1-.-4-. 6m7' + (draft.align ? '\n4 1' : ''), 'refrão\n6m7-<4-.. 1' + (draft.align ? '\n2m7-.-5-. 1' : ''), 'ponte\n2m7 5'].slice(0, draft.cols).join('\n');
     return TX + LN + (draft.align ? '\n4 57 6m7 1' : '');
   };
   function preview() {
     const p = box; if (!p || !p.isConnected || !draft) return; const o = Object.assign({}, draft, { lat: draft.nomes === 'latina' }), deg = o.nomes === 'numeros', sub = state.sub;
-    const score = cat === 'partitura' || (cat === 'aparencia' && o.abrir === 'score'), r = Cifra.convert({ name: 'x', key: 'Eb', meter: '4/4', bpm: '', draft: draftOf(score) }), ch = el('div', 'chart');
+    const score = cat === 'partitura' || (cat === 'geral' && o.abrir === 'score') || (cat === 'acordes' && pa === 'piano'), r = Cifra.convert({ name: 'x', key: 'Eb', meter: '4/4', bpm: '', draft: draftOf(score) }), ch = el('div', 'chart');
     p.textContent = ''; p.style.setProperty('--ft', Fontes.fam(o.txt)); p.append(ch); const W = p.clientWidth, q = window.devicePixelRatio || 1; if (!W) return;
     try { Pref.with(o, () => {
       if (score) {
-        const pno = pv === 'piano', z = o.zp / 100, w = Math.floor(o.fit || cat === 'aparencia' ? W : W * o.larg / 100); ch.style.width = w + 'px'; ch.style.margin = '0 auto';
+        const vw = cat === 'acordes' ? 'piano' : pv, pno = vw === 'piano', z = o.zp / 100, w = Math.floor(o.fit || cat !== 'partitura' ? W : W * o.larg / 100); ch.style.width = w + 'px'; ch.style.margin = '0 auto';
         if (pno) { r.pno = Pno.bind({}, r, r); r.pno.demo = r.pno.fing = o.fing && cat === 'partitura'; }
-        Score.withFont(o.fig, () => Score.print(ch, r, r, viewKey({ key: 'Eb' }, null), { view: pv, deg, W: w - 2, q, sp: Score.fitSp(pno ? 7.4 : 8.8, z, q) })); ch.style.setProperty('--z', z); return;
+        Score.withFont(o.fig, () => Score.print(ch, r, r, viewKey({ key: 'Eb' }, null), { view: vw, deg, W: w - 2, q, sp: Score.fitSp(pno ? 7.4 : 8.8, z, q) })); ch.style.setProperty('--z', z); return;
       }
-      state.sub = o.sub; const al = o.align && cat === 'cifra', cols = cat === 'cifra' ? o.cols : 1; ch.style.setProperty('--z', cat === 'aparencia' ? o.zc / 100 : .9); renderChart(ch, r, al, deg);
+      state.sub = o.sub; const al = o.align && cat === 'cifra', cols = cat === 'cifra' ? o.cols : 1; ch.style.setProperty('--z', o.zc / 100); renderChart(ch, r, al, deg);
       if (cat === 'cifra' && o.ann) { const h = ch.querySelector('.c-sec > h3'); if (h) h.after(el('p', 'ann-s', 'Entra só o piano')); }
       if (cols > 1) { ch.classList.add('k-cols'); ch.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; } if (al) alignChart(ch, cols > 1 ? (W - 32 * (cols - 1)) / cols : W);
     }); } finally { state.sub = sub; }
@@ -10665,31 +10666,34 @@ const Cfg = (() => {
 
   /* ---- páginas ---- */
   const PAGES = {
-    aparencia: () => [sec('Tema e letra', row('Tema', '', seg('tema', 'Tema', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Igual ao computador']])), row('Letra das cifras', 'Acordes, seções e trechos da música, na tela e na impressão.', sel('txt', 'Letra das cifras', Fontes.TXT))),
-      sec('Ao abrir uma música', row('Forma de leitura', '', seg('abrir', 'Forma de leitura', [['grid', 'Cifra'], ['score', 'Partitura']])), row('Visualização da partitura', '', seg('vis', 'Visualização da partitura', VIS)), row('Partitura no modo palco', '', seg('palco', 'Partitura no modo palco', VIS)), row('Zoom da cifra', '', stp('zc', 'Zoom da cifra')), row('Zoom da partitura', '', stp('zp', 'Zoom da partitura')))],
-    cifra: () => [sec('Acordes', row('Nomes dos acordes', 'Na cifra, na partitura e na impressão.', seg('nomes', 'Nomes dos acordes', [['letras', 'Letras'], ['numeros', 'Números'], ['latina', 'Dó, Ré, Mi']])), row('Acorde menor', '', seg('menor', 'Acorde menor', [['m', 'Cm'], ['-', 'C–']])), row('Bemol e sustenido', 'Na partitura, o símbolo é sempre ♭ e ♯.', seg('acid', 'Bemol e sustenido', [['b', 'b  #'], ['s', '♭  ♯']]))),
-      sec('Ritmo e disposição', row('Escrita da subdivisão', 'Onde o acorde entra dentro do tempo.', seg('sub', 'Escrita da subdivisão', [['count', 'Contagem'], ['figs', 'Figuras'], ['signs', 'Sinais']])), row('Alinhar as barras', 'Compassos um embaixo do outro, até 4 por linha.', sw('align', 'Alinhar as barras')), row('Colunas', '', seg('cols', 'Colunas', draft.align ? [[1, '1'], [2, '2']] : [[1, '1'], [2, '2'], [3, '3']])), row('Mostrar anotações', '', sw('ann', 'Mostrar anotações')))],
+    geral: () => [sec('Tema e fonte', row('Tema', '', seg('tema', 'Tema', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Igual ao computador']])), row('Fonte dos textos', 'Acordes, seções e trechos da música, na tela e na impressão.', sel('txt', 'Fonte dos textos', Fontes.TXT))),
+      sec('Ao abrir uma música', row('Forma de leitura', '', seg('abrir', 'Forma de leitura', [['grid', 'Cifra'], ['score', 'Partitura']])), row('Visualização da partitura', '', seg('vis', 'Visualização da partitura', VIS)), row('Partitura no modo palco', '', seg('palco', 'Partitura no modo palco', VIS)))],
+    acordes: () => [sec('Escrita dos acordes', row('Nomes dos acordes', 'Na cifra, na partitura e na impressão.', seg('nomes', 'Nomes dos acordes', [['letras', 'Letras'], ['numeros', 'Números'], ['latina', 'Dó, Ré, Mi']])), row('Acorde menor', '', seg('menor', 'Acorde menor', [['m', 'Cm'], ['-', 'C–']])), row('Bemol e sustenido', 'Na partitura, o símbolo é sempre ♭ e ♯.', seg('acid', 'Bemol e sustenido', [['b', 'b  #'], ['s', '♭  ♯']]))),
+      sec('Acordes no piano', row('Estilo', 'Como as notas de cada acorde são distribuídas, na partitura e no som.', seg('voic', 'Estilo dos acordes no piano', [['jazz', 'Jazz'], ['pop', 'Pop']])))],
+    cifra: () => [sec('Disposição', row('Zoom', '', stp('zc', 'Zoom da cifra')), row('Alinhar as barras', 'Compassos um embaixo do outro, até 4 por linha.', sw('align', 'Alinhar as barras')), row('Colunas', '', seg('cols', 'Colunas', draft.align ? [[1, '1'], [2, '2']] : [[1, '1'], [2, '2'], [3, '3']]))),
+      sec('Ritmo e anotações', row('Escrita da subdivisão', 'Onde o acorde entra dentro do tempo.', seg('sub', 'Escrita da subdivisão', [['count', 'Contagem'], ['figs', 'Figuras'], ['signs', 'Sinais']])), row('Mostrar anotações', '', sw('ann', 'Mostrar anotações')))],
+    partitura: () => [sec('Notação', row('Figuras', 'O desenho das notas, claves e pausas.', seg('fig', 'Figuras', Fontes.FIG)), row('Nome das notas', 'Embaixo da pauta, na visualização Guia.', sw('nn', 'Nome das notas')), row('Mostrar dedilhado', 'Os números dos dedos, na visualização Piano.', sw('fing', 'Mostrar dedilhado'))),
+      sec('Tamanho', row('Zoom', '', stp('zp', 'Zoom da partitura')), row('Ajustar à tela', 'A pauta usa toda a largura disponível.', sw('fit', 'Ajustar à tela')), (() => { const r = row('Largura da pauta', draft.fit ? 'Desligue “Ajustar à tela” para escolher.' : 'Não muda a visualização Contínua.', rng('larg', 'Largura da pauta', 50, 100, 5, draft.fit)); r.classList.toggle('off', draft.fit); return r; })())],
+    som: () => [sec('Contagem', row('Contagem antes do play', '', seg('cont', 'Contagem antes do play', [[0, 'Sem contagem'], [1, '1 compasso'], [2, '2 compassos']])), row('Contar com a nota do tom', 'A contagem soa na nota do tom, para quem canta achar a entrada.', sw('tom', 'Contar com a nota do tom'))),
+      sec('Metrônomo e piano', row('Som do metrônomo', '', seg('som', 'Som do metrônomo', [['bipe', 'Bipe'], ['madeira', 'Bloco de madeira'], ['clique', 'Clique']])), row('Volume do metrônomo', '', rng('vm', 'Volume do metrônomo', 0, 100, 5)), row('Volume do piano', '', rng('vp', 'Volume do piano', 0, 100, 5)), row('Testar', 'A contagem e dois acordes, com as escolhas acima.', btn(stopSnd ? 'Parar' : 'Ouvir exemplo', 'ouvir', e => listen(e.currentTarget))))],
+    teclas: () => { const s = sec('Tecla de cada ação', ...PED.map(pedRow)); s.querySelector('.gd-sh').after(el('p', 'k-note', 'Para tocar sem tirar as mãos do instrumento: um pedal de virar página, ligado ao computador, funciona como um teclado. Clique em “Trocar” e pise no pedal, ou aperte a tecla que preferir.')); return [s]; },
     dados: () => [sec('Arquivo de dados', row('Exportar dados', 'Baixa um arquivo com os repertórios e as cifras.', btn('Exportar', 'exp', openExport)), row('Importar dados', 'Traz os repertórios e as cifras de um arquivo exportado.', btn('Importar', 'imp', openImport))),
-      sec('Entre computadores', row('Usar as mesmas configurações em todos', canSync() ? 'Ao salvar, elas ficam na sua conta e valem em todo computador em que você entrar.' : 'Precisa de uma conta: agora os dados estão só neste navegador.', sw('sync', 'Usar as mesmas configurações em todos os computadores', !canSync())))],
-    partitura: () => [sec('Notação', row('Figuras', 'O desenho das notas, claves e pausas.', seg('fig', 'Figuras', Fontes.FIG)), row('Nome das notas', 'Embaixo da pauta, na visualização Guia.', sw('nn', 'Nome das notas'))),
-      sec('Largura da pauta', row('Ajustar à tela', 'A pauta usa toda a largura disponível.', sw('fit', 'Ajustar à tela')), (() => { const r = row('Largura', draft.fit ? 'Desligue “Ajustar à tela” para escolher.' : 'Não muda a visualização Contínua.', rng('larg', 'Largura da pauta', 50, 100, 5, draft.fit)); r.classList.toggle('off', draft.fit); return r; })()),
-      sec('Piano', row('Estilo dos acordes', 'Como as notas de cada acorde são distribuídas, na pauta e no play.', seg('voic', 'Estilo dos acordes', [['jazz', 'Jazz'], ['pop', 'Pop']])), row('Mostrar dedilhado', '', sw('fing', 'Mostrar dedilhado')))],
-    pedal: () => [sec('O que cada pedal faz', ...PED.map(pedRow)), el('p', 'k-note', 'Serve para pedais que funcionam como teclado. Clique em “Trocar” e pise no pedal ou aperte a tecla.')],
-    play: () => [sec('Contagem', row('Contagem antes do play', '', seg('cont', 'Contagem antes do play', [[0, 'Sem contagem'], [1, '1 compasso'], [2, '2 compassos']])), row('Contar com a nota do tom', 'A contagem soa na nota do tom, para quem canta achar a entrada.', sw('tom', 'Contar com a nota do tom'))),
-      sec('Som', row('Som do metrônomo', '', seg('som', 'Som do metrônomo', [['bipe', 'Bipe'], ['madeira', 'Bloco de madeira'], ['clique', 'Clique']])), row('Volume do metrônomo', '', rng('vm', 'Volume do metrônomo', 0, 100, 5)), row('Volume do piano', '', rng('vp', 'Volume do piano', 0, 100, 5)), row('Testar', 'A contagem e dois acordes, com as escolhas acima.', btn(stopSnd ? 'Parar' : 'Ouvir exemplo', 'ouvir', e => listen(e.currentTarget))))]
+      sec('Entre computadores', row('Usar as mesmas configurações em todos', canSync() ? 'Ao salvar, elas ficam na sua conta e valem em todo computador em que você entrar.' : 'Precisa de uma conta: agora os dados estão só neste navegador.', sw('sync', 'Usar as mesmas configurações em todos os computadores', !canSync())))]
   };
   function draw() {
     if (!dirty()) { base = read(); draft = Object.assign({}, base); }
     if (location.hash === '#configuracoes') at = hix();
-    const w = $('#stage'), a = document.activeElement, f = a && w.contains(a) && a.dataset.f, y0 = f ? a.getBoundingClientRect().top : 0, sc = w.scrollTop, sm = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; if (cat !== 'play') hush();
+    const w = $('#stage'), a = document.activeElement, f = a && w.contains(a) && a.dataset.f, y0 = f ? a.getBoundingClientRect().top : 0, sc = w.scrollTop, sm = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; if (cat !== 'som') hush();
     closeDD(false); closePop(); w.textContent = '';
     const ct = CATS.find(x => x[0] === cat), pg = el('div', 'pgw ga gd-pg cfg'), g = el('div', 'gd'), nv = el('nav', 'gd-nav'), mn = el('div', 'gd-c'), toc = el('nav', 'gd-toc');
     nv.setAttribute('aria-label', 'Categorias'); nv.append(el('span', 'gd-ng', 'Configurações'));
     CATS.forEach(([k, t]) => { const b = foc(el('button', 'gd-ni' + (k === cat ? ' on' : ''), t), 'c' + k); b.type = 'button'; if (k === cat) b.setAttribute('aria-current', 'page'); b.addEventListener('click', () => { cat = k; listening = null; draw(); w.scrollTop = 0; }); nv.append(b); });
     mn.append(el('h1', 'sr', 'Configurações: ' + ct[1])); box = null; let st = null;
-    if (['aparencia', 'cifra', 'partitura'].includes(cat)) {
-      st = el('div', 'k-stick'); const c = el('section', 'k-prev'), h = el('div', 'k-ph'); c.setAttribute('aria-label', 'Prévia'); h.append(el('span', null, 'Prévia')); if (cat === 'aparencia') pv = draft.vis === 'piano' ? 'piano' : 'guia';
-      if (cat === 'partitura') { const s = el('div', 'k-seg s'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Visualização da prévia'); VIS.slice(1).forEach(([v, t]) => { const b = foc(el('button', pv === v ? 'on' : null, t), 'pv' + v); b.type = 'button'; b.setAttribute('aria-pressed', String(pv === v)); b.addEventListener('click', () => { pv = v; draw(); }); s.append(b); }); h.append(s); }
+    if (['geral', 'acordes', 'cifra', 'partitura'].includes(cat)) {
+      st = el('div', 'k-stick'); const c = el('section', 'k-prev'), h = el('div', 'k-ph'); c.setAttribute('aria-label', 'Prévia'); h.append(el('span', null, 'Prévia')); if (cat === 'geral') pv = draft.vis === 'piano' ? 'piano' : 'guia';
+      // o que a prévia mostra: na Partitura, Guia ou Piano; em Acordes, a cifra ou a pauta (o estilo no piano só aparece nela)
+      const pick = (o, get, put) => { const s = el('div', 'k-seg s'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Visualização da prévia'); o.forEach(([v, t]) => { const b = foc(el('button', get() === v ? 'on' : null, t), 'pv' + v); b.type = 'button'; b.setAttribute('aria-pressed', String(get() === v)); b.addEventListener('click', () => { put(v); draw(); }); s.append(b); }); h.append(s); };
+      if (cat === 'partitura') pick(VIS.slice(1), () => pv, v => { pv = v; }); if (cat === 'acordes') pick([['cifra', 'Cifra'], ['piano', 'Partitura']], () => pa, v => { pa = v; });
       box = el('div', 'k-pb'); box.inert = true; c.append(h, box); st.append(c); mn.append(st);
     }
     mn.append(...PAGES[cat]());
