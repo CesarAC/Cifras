@@ -5173,7 +5173,7 @@ const GD = {
       feats: [['Tom de exibição', 'Na barra da música, transpõe só para ler. Não muda a cifra salva e fica guardado neste aparelho.'],
               ['Acordes ou graus', 'No alto do painel “Tom de exibição” (ou com a tecla D), escolha ver a cifra em acordes ou em graus. Em graus, o G/B no tom de G aparece como 1/3, e o que vem depois do grau (7, sus4, 7M) sai menor, no alto. A escolha vale para todas as músicas, também no palco e no play, e o botão do tom fica aceso enquanto a tela está em graus.'],
               ['Partitura', 'No alto da música, “Cifra | Partitura” (tecla U) troca a forma de leitura. A partitura é a própria cifra na pauta: o nome do acorde em cima e, embaixo, as notas dele com a figura do ritmo escrito. As marcas da cifra viram a notação da partitura: a subdivisão vira figura e ligadura; “.” e “~” viram a duração; “_” vira pausa; “%”, repetições, casas, fermata, acento, dinâmica, pedal tonal, mudança de tom e de compasso têm o seu sinal. Notas com ritmo aparecem por cima do acorde; a sequência sem ritmo escrito divide o compasso em partes iguais, com quiálteras quando preciso. São as mesmas notas que o play toca. Na partitura, o painel do repertório fica oculto, como nas colunas: abra pelo botão da margem direita ou encostando o cursor na borda. Quando a clave de sol tem um “8” embaixo, tudo soa uma oitava abaixo do escrito.'],
-              ['Visualizações da partitura', 'Na partitura, o botão com o nome da visualização (ou Shift+U) escolhe entre três. Contínua: uma linha grande que corre com o play, com a clave sempre à vista e o mapa das seções; PgUp, PgDn e o pedal andam na horizontal. Guia: uma pauta, com até 4 compassos por linha. Piano: duas pautas, o acorde na mão direita e o baixo na esquerda. O modo palco guarda uma escolha própria e começa na Contínua. Os símbolos são da fonte Bravura, da Steinberg (licença SIL OFL 1.1).'],
+              ['Visualizações da partitura', 'Na partitura, o botão com o nome da visualização (ou Shift+U) escolhe entre três. Contínua: uma linha grande que corre com o play, com a clave sempre à vista e o mapa das seções; PgUp, PgDn e o pedal andam na horizontal. Guia: uma pauta. Piano: duas pautas, o acorde na mão direita e o baixo na esquerda. Nas duas, cada linha leva até 8 compassos: a seção que couber fica inteira numa linha só, e o trecho apertado volta a até 4 por linha, como na impressão. O modo palco guarda uma escolha própria e começa na Contínua. Os símbolos são da fonte Bravura, da Steinberg (licença SIL OFL 1.1).'],
               ['Aprender com esta música', 'Na partitura Piano, o botão do chapéu de formatura abre um painel ao lado da pauta com todos os símbolos que aparecem nela: notas, claves, armadura, figuras, ligaduras, repetições, intensidade. Clique num símbolo da pauta, ou escolha na lista, para ver o que ele significa, como ler naquele ponto da música e ouvir. As setas do rodapé (ou ← →) levam às outras vezes em que ele aparece. Na lista, o número é a quantidade na música e fica verde quando você já abriu aquele símbolo. Enquanto o painel está aberto, o clique na pauta explica, em vez de abrir o voicing ou o acompanhamento. Esc volta à lista e depois fecha.'],
               ['Acompanhamento por trecho', 'Na partitura Piano, clique num compasso da mão direita ou da esquerda, ou arraste para selecionar do primeiro ao último tempo que quiser, em uma ou nas duas mãos. O painel abre embaixo da pauta: Arpejado, Baixo alternado, Em bloco ou Oitavas na esquerda; Acordes repetidos, Arpejado, Contratempos ou Em bloco na direita. O ritmo escrito no rascunho prevalece: o acompanhamento preenche só o que está livre. O rascunho não muda; se você trocar o acorde, o acompanhamento é refeito com o novo. “Ouvir trecho” toca só a seleção.'],
               ['Crescendo e diminuendo', 'No mesmo painel do trecho, em “Intensidade”. O sinal aparece entre as duas pautas e o som do play acompanha. “Sem sinal” remove.'],
@@ -7505,6 +7505,25 @@ const Score = (() => {
     m.beams = m.beams.filter(b => b.l.length > 1); m.beams.forEach(b => { b.dir = b.l[0].tup ? b.l[0].dir : b.l[0].up ? 1 : b.l[0].two ? -1 : dirOf(b.l); b.l.forEach(p => { p.dir = b.dir; p.bm = b; }); });
   }
   function prep(M, o) { o.oct = M.oct; M.all.forEach((m, i) => { m.pk = i ? M.all[i - 1].kc : m.kc; stems(m, o); columns(m, o); m.nat = place(m, .82); }); }
+  // linhas longas (na tela): a seção inteira numa linha só, até 8 compassos; as quebras caem no fim das linhas da cifra.
+  // O grupo que não couber volta às linhas de até 4
+  const MINW = 8.5;
+  function flow8(ms, W, first) {
+    const gs = []; let ln = [];
+    const put = l => { const g = gs[gs.length - 1]; if (g && g.length + l.length <= 8) g.push(...l); else for (let k = 0; k < l.length; k += 8) gs.push(l.slice(k, k + 8)); };
+    ms.forEach((m, i) => { ln.push(m); if (!ms[i + 1] || ms[i + 1].L !== m.L) { put(ln); ln = []; } });
+    // um compasso não fica sozinho na última linha
+    const z = gs[gs.length - 1], y = gs[gs.length - 2]; if (y && z.length === 1 && y.length > 2) z.unshift(...y.splice(y.length > 5 ? 4 : y.length - 2));
+    const out = [];
+    gs.forEach(g => {
+      const f = first && !out.length, showT = f || g[0].newMt, hd = headLen(g[0], showT); let tot = 0, low = 0;
+      g.forEach((m, k) => { m.need = m.nat + preW(m, !k) + BARW[m.bar]; tot += m.need; low += Math.max(MINW, m.need); });
+      if (low <= W - hd) out.push({ ms: g, showT, hd, tot, cap: 4 }); else out.push(...flow(g, W, f));
+    });
+    // a última linha, mais curta, alinha os compassos com os da linha de cima
+    out.forEach((S, i) => { if (i) S.cap = Math.max(S.cap, out[i - 1].ms.length); });
+    return out;
+  }
   // quebra uma seção em linhas de até 4 compassos, todas com a largura inteira
   function flow(ms, W, first) {
     const out = []; let i = 0; const cap = W > 70 ? 4 : W > 48 ? 3 : 2;
@@ -7533,7 +7552,8 @@ const Score = (() => {
   function engrave(S, o) {
     const n = v => { const x = Math.round(v * o.sp * 1000) / 1000; return x === 0 ? 0 : x; }, q = o.q || 0,
       // encaixe nos pixels da tela (q = pixels por px; 0 na impressão): linhas retas ficam nítidas em qualquer zoom
-      sn = v => q ? Math.round(v * o.sp * q) / (o.sp * q) : v, tk = w => q ? Math.max(1, Math.round(w * o.sp * q)) / (o.sp * q) : w,
+      // (o 1e-6 faz o meio pixel cair sempre para o mesmo lado: pauta e linhas suplementares ficam na mesma distância)
+      sn = v => q ? Math.round(v * o.sp * q + 1e-6) / (o.sp * q) : v, tk = w => q ? Math.max(1, Math.round(w * o.sp * q)) / (o.sp * q) : w,
       STF = tk(q ? ENG.stem : ENG.staff), STM = tk(ENG.stem), two = o.staves === 2, B = S.ms.map(() => [[], []]);
     const G = (k, x, y, c, z) => { const s = Math.round(o.sp * (z || 1) / 250 * 1e6) / 1e6; return `<path${c ? ` class="${c}"` : ''} transform="translate(${n(x)} ${n(y)}) scale(${s})" d="${GL[k][1]}"/>`; };
     const R = (x, y, w, h) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`;
@@ -7731,7 +7751,7 @@ const Score = (() => {
   // páginas: Guia (uma pauta) e Piano (duas pautas). W em px
   function pages(w, r, r0, key0, o) {
     const M = model(r, r0, key0, o.P); o.hair = M.hair; prep(M, o); M.sys = []; const W = o.W / o.sp - (o.staves === 2 ? 1.3 : 0); let first = true; const sys = [];
-    M.secs.forEach(s => { const c = secEl(s); w.append(c); const F = flow(s.ms, W, first); if (F.length) first = false; F.forEach((S, i) => { S.short = i === F.length - 1 && S.ms.length < S.cap; S.all = M.all; S.sec = c; sys.push(S); }); s.el = c; });
+    M.secs.forEach(s => { const c = secEl(s); w.append(c); const F = s.ms.length ? (o.long ? flow8 : flow)(s.ms, W, first) : []; if (F.length) first = false; F.forEach((S, i) => { S.short = i === F.length - 1 && S.ms.length < S.cap; S.all = M.all; S.sec = c; sys.push(S); }); s.el = c; });
     sys.forEach(S => {
       const z = S.ms[S.ms.length - 1], nx = M.all[z.idx + 1]; if (nx && (nx.kc !== nx.pk || nx.newMt)) S.tail = (nx.kc !== nx.pk ? keyW(nx.kc, nx.pk) : 0) + (nx.newMt ? sigW(nx.f.mt) : 0) + .8;
       justify(S, W); let E = engrave(S, o), oo = o; const b = el('div', 'sc-sys'); if (S.ms[0].L.ln) b.dataset.ln = S.ms[0].L.ln;
@@ -7805,8 +7825,8 @@ const Score = (() => {
     const kp = K && K.w === chart ? K.left() : 0; K = null; LM = null; chart.textContent = ''; chart.classList.remove('sc-guia', 'sc-piano', 'sc-cont'); chart.classList.add('score', 'sc-' + v); chart.style.minHeight = '';
     const q = window.devicePixelRatio || 1, base = { deg, oct: 0, q }, fs = sp => chart.style.setProperty('--sp', sp.toFixed(3) + 'px');
     if (v === 'cont') { const H = sa.clientHeight; chart.style.minHeight = Math.max(0, H - 8) + 'px'; const sp = Math.max(10, Math.min(17, H / 34)), room = H - 8 - 14 - 58 - 26 - 20 * z - (document.body.classList.contains('playmode') ? 20 : 20 * z + 48 + 64); fs(sp); const M = cont(chart, r, r0, key0, Object.assign(base, { sp, z, room, staves: 1 })); if (kp && K) K.go(kp); if (!M) chart.append(el('p', 'cue', 'Esta cifra ainda não tem compassos.')); }
-    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), iw = Math.min(W - 2, 1180 * Math.max(1, z)); chart.append(sh); sh.style.width = iw + 'px'; const sp = fitSp(Math.max(6, Math.min(7.6, iw / 122)), z, q); fs(sp); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
-    else { const sp = fitSp(Math.max(8, Math.min(9.6, W / 122)), z, q); fs(sp); pages(chart, r, r0, key0, Object.assign(base, { sp, staves: 1, W: W - 2 })); }
+    else if (v === 'piano') { const sh = el('div', 'sc-sheet'), iw = Math.min(W - 2, 1180 * Math.max(1, z)); chart.append(sh); sh.style.width = iw + 'px'; const sp = fitSp(Math.max(6, Math.min(7.6, iw / 122)), z, q); fs(sp); LM = pages(sh, r, r0, key0, Object.assign(base, { sp, long: true, staves: 2, W: iw, P: r.pno || null, fing: r.pno && r.pno.fing })); }
+    else { const sp = fitSp(Math.max(8, Math.min(9.6, W / 122)), z, q); fs(sp); pages(chart, r, r0, key0, Object.assign(base, { sp, long: true, staves: 1, W: W - 2 })); }
   }
   let LM = null; // o que está desenhado na visualização Piano
   function print(ch, r, r0, key0, o) { const sp = o.view === 'piano' ? 5.1 : 5.7; ch.classList.add('score', 'sc-' + o.view); ch.style.setProperty('--sp', sp + 'px'); ch.style.setProperty('--z', .72); pages(ch, r, r0, key0, { deg: o.deg, oct: 0, sp, staves: o.view === 'piano' ? 2 : 1, W: o.W, P: o.view === 'piano' ? r.pno || null : null, fing: !!(r.pno && r.pno.fing) }); }
