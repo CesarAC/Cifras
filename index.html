@@ -977,9 +977,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .navi:hover,.navi.on{color:var(--navOn)}
 .navi:hover .o,.navi.on .o{display:none}.navi:hover .f,.navi.on .f{display:flex}
 .navi.on{background:var(--panel2)}
-.navx2{border:0;background:transparent;cursor:pointer;font-size:17px}
-.navx2:hover{background:var(--panel2)}
-#bAccount{margin-top:auto}
+#bAccount{margin-top:auto;padding:0;border:0;background:transparent;cursor:pointer}
 .xsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
 .xsum div{background:var(--panel);border:1px solid var(--bd2);border-radius:14px;padding:14px 16px}
 .xsum b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -4239,12 +4237,12 @@ function fbAccount(user) {
   let b = $('#bAccount');
   if (!user) { if (b) b.remove(); return; }
   if (!b) {
-    b = el('button', 'navi navx2'); b.id = 'bAccount'; b.type = 'button';
-    b.innerHTML = '<span class="o">' + ic('logout') + '</span>'; b.append(el('span', 'ntip'));
+    b = el('button', 'navi'); b.id = 'bAccount'; b.type = 'button'; b.setAttribute('aria-label', 'Sair');
+    // contorno normal e cheio no hover, como os outros itens do menu
+    b.innerHTML = '<span class="o">' + ic('logout') + '</span><span class="f"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"/></svg></span>'; b.append(el('span', 'ntip', 'Sair'));
     b.addEventListener('click', () => confirmDlg('Sair da conta?', 'Você vai sair de ' + (fb.auth.currentUser && fb.auth.currentUser.email || 'sua conta Google') + ' neste navegador. Suas cifras continuam salvas na conta.', 'Sair', () => fb.A.signOut(fb.auth)));
     $('#rail').append(b);
   }
-  const lbl = 'Sair da conta · ' + (user.email || 'Google'); b.setAttribute('aria-label', lbl); b.querySelector('.ntip').textContent = lbl;
 }
 async function putDoc(id, data, raw) {
   // importação de dados antigos: converte a notação antes de gravar
