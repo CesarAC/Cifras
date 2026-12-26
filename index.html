@@ -54,7 +54,9 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 
 /* configurações */
 .cfg .gd{margin-top:0;padding-top:12px;box-shadow:none;padding-bottom:40px}.cfg .gd-c{max-width:900px}
-.cfg-bar{display:flex;align-items:center;gap:8px}.cfg-bar .st{margin-right:8px;color:var(--mu);font-size:13px}
+/* Cancelar e Salvar: faixa fixa embaixo, sempre à vista. O conteúdo rola acima dela; à direita, na mesma margem da tela */
+.cfg-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;height:62px;padding:0 40px;display:flex;align-items:center;justify-content:flex-end;gap:8px;box-shadow:inset 0 1px 0 var(--bd2)}.cfg-bar .st{margin-right:8px;color:var(--mu);font-size:13px}
+body.pg-config .app{padding-bottom:62px}body.pg-config #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .k-stick{position:sticky;top:0;z-index:5;margin-top:-12px;padding:12px 0 14px;background:linear-gradient(var(--railBg),var(--railBg)),var(--bg);box-shadow:0 1px 0 var(--bd2)}:root[data-theme="light"] .k-stick{background:#fff}
 .k-prev{border-radius:12px;background:var(--panel);overflow:hidden}:root[data-theme="light"] .k-prev{background:linear-gradient(var(--railBg),var(--railBg)),var(--bg)}
 .k-ph{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;padding:6px 8px 0 20px}.k-ph>span{font-size:12.5px;font-weight:550;color:var(--fa)}
@@ -74,6 +76,13 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 @media (max-width:760px){.gd-list>.k-row{flex-wrap:wrap;gap:10px}.k-ct,.k-seg{flex-wrap:wrap}}
 @media (max-height:560px){.k-stick{position:static}}
 @media (prefers-reduced-motion:reduce){.k-sw,.k-sw i{transition:none}}
+
+/* app instalado sem o cabeçalho do Windows: a página ocupa o topo e só minimizar, maximizar e fechar ficam no canto.
+   --wch: altura dessa faixa; --wcr: largura dos botões. A faixa arrasta a janela; o que é clicável fica de fora */
+.wco-drag{display:none}
+html.wco .wco-drag{display:block;position:fixed;top:0;left:0;right:var(--wcr);height:var(--wch);pointer-events:none;-webkit-app-region:drag;app-region:drag}
+html.wco :is(button,a,input,select,textarea,label,[role="button"],[tabindex="0"],.modal,.pop){-webkit-app-region:no-drag;app-region:no-drag}
+html.wco .scrim{padding-top:calc(var(--wch) + 8px)}
 
 /* moldura e fundo (referência Sphere) */
 .app{position:relative;z-index:1;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 328px;grid-template-rows:auto minmax(0,1fr);gap:0 32px;padding:14px 40px 24px;align-items:start;overflow:hidden}
@@ -5018,7 +5027,7 @@ function keepFocus(pg) {
 function renderAll() {
   const pg = state.rep != null ? 'rep' : state.page;
   const back = keepFocus(pg);
-  if (pg !== 'config') { document.querySelectorAll('.topbar .cfg-bar').forEach(x => x.remove()); Cfg.leave(); }
+  if (pg !== 'config') { document.querySelectorAll('.app>.cfg-bar').forEach(x => x.remove()); Cfg.leave(); }
   document.querySelectorAll('.topbar .cif-find').forEach(x => x.remove());
   document.querySelector('.app').classList.toggle('home', pg !== 'rep');
   document.body.className = document.body.className.replace(/\bpg-\S+/g, '').trim() + ' pg-' + pg + (pg === 'song' ? ' pg-rep' : '');
@@ -5272,6 +5281,7 @@ const GD = {
               ['Ordenar músicas', 'Para um ajuste rápido, arraste a música na própria lista; Esc durante o arraste devolve ao lugar. Num repertório longo, use o botão “Ordenar músicas”, no alto do painel: as músicas aparecem em colunas, e você arrasta de uma para outra ou clica no número e digita a nova posição. No teclado, Alt com as setas move a música. A ordem só muda ao clicar em “Salvar ordem”.'],
               ['Duplicar repertório', 'Passe o mouse no cartão do repertório, na tela inicial, e use o botão de copiar (ou o botão direito). A cópia leva a ordem e os arranjos. As músicas são as mesmas: editar uma muda nos dois repertórios.'],
               ['Sem internet', 'Na versão publicada, depois do primeiro acesso com internet o app abre também sem rede, com as cifras da sua conta. O que você mudar sobe quando a conexão voltar. Os vídeos do YouTube precisam de internet. No palco, no play e na rolagem automática, a tela não apaga sozinha.'],
+              ['Instalar no computador', 'Com o site aberto no Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço. O Cifras ganha ícone no menu Iniciar e janela própria, sem a barra do navegador. Se aparecer um cabeçalho no alto da janela, clique na setinha ao lado de minimizar para ocultá-lo: o app passa a usar esse espaço, e você move a janela arrastando o topo. É o mesmo app, com as mesmas cifras, e se atualiza sozinho. Para tirar, use o menu ⋮ ou ⋯ da janela.'],
               ['Configurações', 'No menu, a engrenagem abre as opções em sete grupos: Geral (tema, fonte dos textos e como a música abre), Acordes (letras, números ou Dó Ré Mi, menor, bemol e sustenido e o estilo no piano), Cifra (zoom, barras, colunas, subdivisão e anotações), Partitura (figuras, nome das notas, dedilhado, zoom e largura da pauta), Som (contagem, metrônomo e volumes), Teclas e pedal (a tecla de cada ação, para usar um pedal de virar página) e Dados (exportar, importar e usar as mesmas configurações em todos os computadores). A prévia mostra cada mudança na hora, mas ela só vale depois de “Salvar” (Ctrl+S). “Cancelar” volta ao que estava salvo, e sair com mudanças pendentes pede confirmação. Os botões da tela da música que mudam a mesma opção, como o zoom ou as colunas, valem na hora e aparecem aqui.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
               ['Exportar e importar', 'Em Configurações, na página Dados, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos, timbres, anotações, arranjos, os ajustes da partitura Piano e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
@@ -5895,7 +5905,13 @@ const Fontes = (() => {
   return { FIG, TXT, DEF, cur, fam, load, set, css: () => fam(Pref.peek('txt') || cur.txt) };
 })();
 const LS_THEME = 'cifras_theme_v1';
-function setTheme(t) { document.documentElement.dataset.theme = t; }
+// cor da barra da janela no app instalado: a mesma do fundo, ou a do fundo escurecido quando há uma janela aberta
+function barColor() {
+  let m = document.querySelector('meta[name="theme-color"]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.append(m); }
+  const l = document.documentElement.dataset.theme === 'light', dim = !!document.querySelector('.scrim'), c = l ? (dim ? '#AAABAD' : '#FFFFFF') : dim ? '#0A0A0A' : '#1A1A1A';
+  if (m.content !== c) m.content = c;
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; barColor(); }
 { const t = lsGet(LS_THEME); setTheme(t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'); }
 
 // mapa da música vindo de arquivo: só os campos conhecidos, com limites
@@ -10507,8 +10523,24 @@ const Wake = (() => {
   document.addEventListener('visibilitychange', sync);
   return { on: () => !!lock && !lock.released };
 })();
+// app instalado com o cabeçalho do Windows oculto: mede o espaço dos botões da janela
+{
+  const o = navigator.windowControlsOverlay, h = document.documentElement;
+  if (o) {
+    const d = document.createElement('div'); d.className = 'wco-drag'; document.body.prepend(d);
+    const sync = () => {
+      const r = o.getTitlebarAreaRect(), on = o.visible && r.height > 0;
+      h.classList.toggle('wco', on);
+      if (on) { h.style.setProperty('--wch', r.height + 'px'); h.style.setProperty('--wcr', Math.max(0, innerWidth - r.right) + 'px'); }
+    };
+    o.addEventListener('geometrychange', sync); sync();
+    new MutationObserver(barColor).observe(document.body, { childList: true });
+  }
+}
 // só no GitHub Pages (ou com ?sw na URL, para testar): sw.js guarda o app para abrir sem rede
 if (!window.claude && 'serviceWorker' in navigator && (location.hostname === 'cesarac.github.io' || new URLSearchParams(location.search).has('sw'))) {
+  // com este arquivo, o Chrome e o Edge oferecem instalar o app
+  const mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = 'app.webmanifest'; document.head.append(mf);
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active && r.active.postMessage('sons'), 5000)).catch(() => {});
 }
 
@@ -10592,13 +10624,13 @@ const Cfg = (() => {
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && draft && !topScrim()) { e.preventDefault(); save(); } });
   // o resultado de Salvar e Cancelar aparece ao lado dos botões, onde a pessoa está olhando; some sozinho ou na próxima mudança
   let said = null, saidTm = 0;
-  const tell = t => { clearTimeout(saidTm); said = t; saidTm = setTimeout(() => { said = null; if ($('.topbar .cfg-bar')) bar(); }, 6000); };
-  // Cancelar e Salvar, no alto da tela
+  const tell = t => { clearTimeout(saidTm); said = t; saidTm = setTimeout(() => { said = null; if ($('.app>.cfg-bar')) bar(); }, 6000); };
+  // Cancelar e Salvar, na faixa de baixo da tela
   function bar() {
-    let b = $('.topbar .cfg-bar');
+    let b = $('.app>.cfg-bar');
     if (!b) {
       b = el('div', 'cfg-bar'); const st = el('span', 'st'), c = el('button', 'btn sm', 'Cancelar'), s = el('button', 'btn sm pri', 'Salvar'); st.setAttribute('role', 'status'); c.type = s.type = 'button'; s.setAttribute('aria-keyshortcuts', 'Control+S'); s.title = 'Salvar (Ctrl+S)';
-      c.addEventListener('click', cancel); s.addEventListener('click', save); b.append(st, c, s); $('.topbar').append(b);
+      c.addEventListener('click', cancel); s.addEventListener('click', save); b.append(st, c, s); $('.app').append(b);
     }
     const on = dirty(); if (on) said = null; const t = on ? 'Alterações não salvas' : said || '', [st, c, s] = b.children;
     if (st.textContent !== t) st.textContent = t; c.disabled = s.disabled = !on;
