@@ -31,7 +31,6 @@
 :root[data-theme="light"] .scrim{background:rgba(11,16,20,.35)}
 :root[data-theme="light"] .rc-body{border:1px solid var(--bd2)}
 :root[data-theme="light"] .pager .ib,:root[data-theme="light"] .rpt{box-shadow:0 6px 18px rgba(11,16,20,.14)}
-.thm .ti{display:flex}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *,*::before,*::after{box-sizing:border-box}
 /* a Instrument Sans junta "->" numa seta (ligadura comum): na cifra e no rascunho cada caractere conta */
@@ -54,18 +53,27 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 
 /* configurações */
-.cfg .ga-s+.ga-s{margin-top:36px}
-.cfg-g{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.cfg-g.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cfg-o{display:flex;flex-direction:column;min-width:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--bd2);color:var(--tx);text-align:left;cursor:pointer}
-.cfg-o{position:relative}.cfg-o::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}.cfg-o:hover::after{box-shadow:inset 0 0 0 1px var(--bdF)}.cfg-o.on::after{box-shadow:inset 0 0 0 2px var(--limeT)}
-.cfg-p{flex:1;display:flex;align-items:center;min-height:104px;padding:16px 20px;pointer-events:none;overflow:hidden}
-.two .cfg-p{min-height:128px;justify-content:center}.cfg-p .chart{--z:1;min-width:0;padding-top:0}.two .cfg-p .chart{flex:1;max-width:560px}
-.cfg-p .c-sec{margin-top:0}.two .cfg-p h3{display:none}.three .cfg-p{align-items:flex-start}.three .cfg-p .c-line{flex-wrap:nowrap}
-.cfg-f{display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 10px;align-items:center;padding:12px 20px 14px;box-shadow:inset 0 1px 0 var(--bd2)}
-.cfg-f b{font-size:14px;font-weight:650}.cfg-f>span{grid-column:2;font-size:13px;line-height:1.5;color:var(--mu)}.cfg-d{margin-left:8px;color:var(--fa);font-size:12px;font-weight:500}
-.cfg-r{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ln)}.on .cfg-r{box-shadow:inset 0 0 0 5px var(--limeT)}
-@media (max-width:1100px){.cfg-g.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.cfg-g,.cfg-g.three{grid-template-columns:minmax(0,1fr)}}
+.cfg .gd{margin-top:0;padding-top:12px;box-shadow:none;padding-bottom:40px}.cfg .gd-c{max-width:900px}
+.cfg-bar{display:flex;align-items:center;gap:8px}.cfg-bar .st{margin-right:8px;color:var(--mu);font-size:13px}
+.k-stick{position:sticky;top:0;z-index:5;margin-top:-12px;padding:12px 0 14px;background:linear-gradient(var(--railBg),var(--railBg)),var(--bg);box-shadow:0 1px 0 var(--bd2)}:root[data-theme="light"] .k-stick{background:#fff}
+.k-prev{border-radius:12px;background:var(--panel);overflow:hidden}:root[data-theme="light"] .k-prev{background:linear-gradient(var(--railBg),var(--railBg)),var(--bg)}
+.k-ph{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;padding:6px 8px 0 20px}.k-ph>span{font-size:12.5px;font-weight:550;color:var(--fa)}
+.k-pb{min-height:84px;max-height:248px;margin:0 8px 0 20px;padding:4px 0 16px;overflow:hidden auto;scrollbar-gutter:stable}.k-pb .chart{padding:0}.k-pb .c-sec,.k-pb .c-sec:first-child{margin-top:0}.k-pb .c-sec+.c-sec{margin-top:16px}.k-pb .k-cols{display:grid;gap:0 32px;align-items:start}.k-pb .k-cols .c-sec{margin-top:0}
+.k-box{margin-top:36px}.k-stick+.k-box{margin-top:26px}h1.sr+.k-box{margin-top:0}.k-box .gd-sh{margin-bottom:8px}
+.gd-list>.k-row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:60px;padding:10px 4px}
+.k-tx{min-width:0}.k-tx b{font-size:13.5px;font-weight:600}.k-tx p{margin:3px 0 0;color:var(--mu);font-size:13px;line-height:1.5}.k-row.off .k-tx b{color:var(--fa)}
+.k-ct{display:flex;align-items:center;gap:12px;flex:none}select.in.k-sel{width:260px;height:40px}
+.k-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2)}
+.k-seg button{height:32px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:600;white-space:pre;cursor:pointer}.k-seg.s button{height:26px;font-size:12.5px}
+.k-seg button:hover{color:var(--tx)}.k-seg button.on{background:var(--btn);color:var(--tx)}:root[data-theme="light"] .k-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(11,16,20,.16)}
+.k-sw{position:relative;width:46px;height:28px;padding:0;border:0;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bdF);cursor:pointer;transition:background .18s}.k-sw i{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--ln);transition:transform .18s,background .18s}.k-sw.on{background:var(--lime);box-shadow:none}.k-sw.on i{transform:translateX(18px);background:#151515}.k-sw:disabled{opacity:.45;cursor:default}
+.k-rng{display:flex;align-items:center;gap:14px}.k-rng input{width:220px}.k-rng output,.k-stp output{min-width:44px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.k-stp{display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2)}.k-stp output{text-align:center;min-width:52px}.k-stp button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:18px;line-height:1;cursor:pointer}.k-stp button:hover:not(:disabled){background:var(--btn)}.k-stp button:disabled{opacity:.35;cursor:default}
+.k-key{min-width:52px;padding:6px 12px;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd2);font-size:13px;font-weight:600;text-align:center}.k-key.no{color:var(--fa);font-weight:500}.k-key.on{color:var(--limeT);box-shadow:inset 0 0 0 1.5px var(--limeT)}
+.k-note{margin:16px 4px 0;max-width:70ch;color:var(--mu);font-size:13px;line-height:1.55}.k-ft{display:flex;gap:8px;margin:28px 0 0 -10px}
+@media (max-width:760px){.gd-list>.k-row{flex-wrap:wrap;gap:10px}.k-ct,.k-seg{flex-wrap:wrap}}
+@media (max-height:560px){.k-stick{position:static}}
+@media (prefers-reduced-motion:reduce){.k-sw,.k-sw i{transition:none}}
 
 /* moldura e fundo (referência Sphere) */
 .app{position:relative;z-index:1;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 328px;grid-template-rows:auto minmax(0,1fr);gap:0 32px;padding:14px 40px 24px;align-items:start;overflow:hidden}
@@ -533,7 +541,7 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 #stage .sc-svg rect{shape-rendering:crispEdges}
 /* ligaduras e barras inclinadas: imagens de scSmooth sobre o SVG; o traço do SVG só aparece com a nota acesa no play */
 .sc-cv{position:absolute;pointer-events:none;max-width:none;image-rendering:pixelated}.sc-cont .sc-cv{image-rendering:auto}.sc-cv.pnow,.sc-sm>.sc-svg .sm{visibility:hidden}.sc-sm>.sc-svg .ev.pnow .sm{visibility:visible}
-.sc-n{fill:var(--mu);font-weight:550}.sc-x{font-weight:650}.sc-lv{font-style:italic;font-weight:500}
+.sc-n{fill:var(--mu);font-weight:550}.sc-nn{fill:var(--mu);font-weight:500}.sc-x{font-weight:650}.sc-lv{font-style:italic;font-weight:500}
 .sc-pd{fill:var(--hot);stroke:var(--hot)}
 .ev.pnow{fill:var(--hot)}
 .m.sc-m,body.playmode #stage .m.sc-m{position:absolute;display:block;min-height:0;min-width:0;padding:0;border-radius:calc(8px*var(--z));font-size:calc(2.05*var(--sp))}
@@ -971,8 +979,7 @@ body:not(.stage):has(.app.cols-mode) .rpt{right:72px}
 .navi.on{background:var(--panel2)}
 .navx2{border:0;background:transparent;cursor:pointer;font-size:17px}
 .navx2:hover{background:var(--panel2)}
-.navx{margin-top:auto;border:0;background:transparent;cursor:pointer;font-size:17px}
-.navx:hover{background:var(--panel2)}
+#bAccount{margin-top:auto}
 .xsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
 .xsum div{background:var(--panel);border:1px solid var(--bd2);border-radius:14px;padding:14px 16px}
 .xsum b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -1893,9 +1900,6 @@ body:has(.modal.edm.playing) .pd-mm,body:has(.modal.edm.playing) .pd-tip{z-index
     <a class="navi" href="#guia" data-pg="guia" aria-label="Guia de notação"><span class="o"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path d="M464 256a208 208 0 1 0 -416 0 208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256-80c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm0-336c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg></span><span class="ntip">Guia de notação</span></a>
     <a class="navi" href="#atalhos" data-pg="atalhos" aria-label="Atalhos de teclado"><span class="o"><svg class="i" viewBox="0 0 576 512" aria-hidden="true"><path d="M64 112c-8.8 0-16 7.2-16 16l0 256c0 8.8 7.2 16 16 16l448 0c8.8 0 16-7.2 16-16l0-256c0-8.8-7.2-16-16-16L64 112zM0 128C0 92.7 28.7 64 64 64l448 0c35.3 0 64 28.7 64 64l0 256c0 35.3-28.7 64-64 64L64 448c-35.3 0-64-28.7-64-64L0 128zM176 320l224 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-224 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16zm-72-72c0-8.8 7.2-16 16-16l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16zm16-96l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16zm64 96c0-8.8 7.2-16 16-16l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16zm16-96l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16zm64 96c0-8.8 7.2-16 16-16l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16zm16-96l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16zm64 96c0-8.8 7.2-16 16-16l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16zm16-96l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16zm64 96c0-8.8 7.2-16 16-16l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16zm16-96l16 0c8.8 0 16 7.2 16 16l0 16c0 8.8-7.2 16-16 16l-16 0c-8.8 0-16-7.2-16-16l0-16c0-8.8 7.2-16 16-16z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 576 512" aria-hidden="true"><path d="M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm16 64l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM64 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM176 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM160 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l224 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-224 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80-176c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80-80c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80-80c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16z"/></svg></span><span class="ntip">Atalhos de teclado</span></a>
     <a class="navi" href="#configuracoes" data-pg="config" aria-label="Configurações"><span class="o"><svg class="i" viewBox="-20 -20 552 552" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:46;stroke-linejoin:round"><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3z"/><path d="M256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></span><span class="ntip">Configurações</span></a>
-  <button class="navi navx thm" id="bTheme" type="button" aria-label="Tema claro"><span class="ti"><svg class="i" viewBox="0 0 576 512" aria-hidden="true"><path d="M288-32c8 0 15.4 4 19.9 10.6l58.8 87.4 103.4-20.2c7.8-1.5 15.9 .9 21.6 6.6s8.1 13.8 6.6 21.6L478 177.3 565.4 236.1C572 240.5 576 248 576 256s-4 15.4-10.6 19.9L478 334.7 498.2 438c1.5 7.8-.9 15.9-6.6 21.6s-13.8 8.1-21.6 6.6L366.7 446 307.9 533.4C303.4 540 296 544 288 544s-15.4-4-19.9-10.6L209.3 446 105.9 466.2c-7.8 1.5-15.9-.9-21.6-6.6s-8.1-13.8-6.6-21.6L98 334.7 10.6 275.9C4 271.4 0 264 0 256s4-15.4 10.6-19.9L98 177.3 77.8 73.9c-1.5-7.8 .9-15.9 6.6-21.6s13.8-8.1 21.6-6.6l103.3 20.2 58.8-87.4 1.8-2.3C274.4-29 281-32 288-32zm-47.8 138c-5.4 8-15 12-24.5 10.2l-84-16.4 16.4 84c1.8 9.5-2.2 19.1-10.2 24.5L67 256 138 303.8c8 5.4 12 15 10.2 24.5l-16.4 84 84-16.4 3.5-.4c8.3-.4 16.3 3.6 21 10.6l47.8 71 47.8-71 2.2-2.8c5.6-6.1 14-9 22.3-7.3l84 16.4-16.4-84c-1.8-9.5 2.2-19.1 10.2-24.5l71-47.8-71-47.8c-8-5.4-12-15-10.2-24.5l16.4-84-84 16.4c-9.5 1.8-19.1-2.2-24.5-10.2l-47.8-71-47.8 71zM288 376a120 120 0 1 1 0-240 120 120 0 1 1 0 240zm0-192a72 72 0 1 0 0 144 72 72 0 1 0 0-144z"/></svg></span><span class="ntip">Tema claro</span></button>
-  <button class="navi navx2" id="bImport" type="button" aria-label="Importar dados"><span class="o"><svg class="i" viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64l0 240 182.1 0-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l72 72c9.4 9.4 9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-182.1 0 0 96c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-277.5c0-17-6.7-33.3-18.7-45.3L258.7 18.7C246.7 6.7 230.5 0 213.5 0L64 0zM325.5 176L232 176c-13.3 0-24-10.7-24-24L208 58.5 325.5 176z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64l0 240 182.1 0-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l72 72c9.4 9.4 9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-182.1 0 0 96c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-277.5c0-17-6.7-33.3-18.7-45.3L258.7 18.7C246.7 6.7 230.5 0 213.5 0L64 0zM325.5 176L232 176c-13.3 0-24-10.7-24-24L208 58.5 325.5 176z"/></svg></span><span class="ntip">Importar dados</span></button>
-  <button class="navi navx2" id="bExport" type="button" aria-label="Exportar dados"><span class="o"><svg class="i" viewBox="0 0 576 512" aria-hidden="true"><path d="M96.5 0c-35.3 0-64 28.7-64 64l0 384c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-96 78.1 0-31 31c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l72-72c9.4-9.4 9.4-24.6 0-33.9l-72-72c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l31 31-78.1 0 0-133.5c0-17-6.7-33.3-18.7-45.3L291.2 18.7C279.2 6.7 263 0 246 0L96.5 0zM358 176l-93.5 0c-13.3 0-24-10.7-24-24L240.5 58.5 358 176zM224.5 328c0-13.3 10.7-24 24-24l104 0 0 48-104 0c-13.3 0-24-10.7-24-24z"/></svg></span><span class="f"><svg class="i" viewBox="0 0 576 512" aria-hidden="true"><path d="M96.5 0c-35.3 0-64 28.7-64 64l0 384c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-96 78.1 0-31 31c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l72-72c9.4-9.4 9.4-24.6 0-33.9l-72-72c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l31 31-78.1 0 0-133.5c0-17-6.7-33.3-18.7-45.3L291.2 18.7C279.2 6.7 263 0 246 0L96.5 0zM358 176l-93.5 0c-13.3 0-24-10.7-24-24L240.5 58.5 358 176zM224.5 328c0-13.3 10.7-24 24-24l104 0 0 48-104 0c-13.3 0-24-10.7-24-24z"/></svg></span><span class="ntip">Exportar dados</span></button>
 </nav>
 <div data-app class="shell">
 <div class="app">
@@ -2970,9 +2974,9 @@ const Piano = (() => {
   const BASES = ['https://cesarac.github.io/Cifras/audio/piano/', 'https://tonejs.github.io/audio/salamander/'], DUR = 4; // a 2ª é reserva
   const SAMP = [27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84]; // D#1 a C6, de terça menor em terça menor
   const NM = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
-  let ac = null, out = null, loading = null, ready = false; const buf = {};
+  let ac = null, out = null, vol = null, loading = null, ready = false; const buf = {};
   const ctx = () => {
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 3; out.connect(ac.destination); } catch (e) { ac = null; return null; } }
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 3; vol = ac.createGain(); vol.gain.value = Pref.get('vp') / 100; out.connect(vol).connect(ac.destination); } catch (e) { ac = null; return null; } }
     return ac;
   };
   function load() {
@@ -3034,7 +3038,9 @@ const Piano = (() => {
     if (!ac) return;
     live.forEach(v => { try { v.g.gain.cancelScheduledValues(when); v.g.gain.setTargetAtTime(0, when, .025); } catch (e) {} v.stops.forEach(s => { try { s.stop(when + .25); } catch (e) {} }); });
   }
-  return { play, load, DUR, at, hush, cut, ctx, isReady: () => ready };
+  // volume do piano (0 a 100); sem valor, o das configurações
+  const setVol = v => { if (vol) vol.gain.setTargetAtTime((v == null ? Pref.get('vp') : v) / 100, ac.currentTime, .02); };
+  return { setVol, play, load, DUR, at, hush, cut, ctx, isReady: () => ready };
 })();
 const notePc = n => { const m = /^([A-G])([#b]*)/.exec(n || ''); if (!m) return null; let pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]]; for (const ch of m[2]) pc += ch === '#' ? 1 : -1; return ((pc % 12) + 12) % 12; };
 /* voicing: escolhe a forma de cada acorde olhando a cifra inteira, para que acordes vizinhos fiquem na mesma região e cada voz ande o mínimo.
@@ -3045,7 +3051,7 @@ const Voicing = (() => {
   const LS = 'cifras_voicing_v1', cache = new WeakMap();
   // limites de intervalo no grave (Gary Lindsay): a nota de baixo de cada intervalo não deve ficar abaixo disto
   const LIL = { 1: 52, 2: 51, 3: 48, 4: 46, 5: 45, 6: 46, 7: 34, 8: 41, 9: 41, 10: 41, 11: 41 };
-  const style = () => lsGet(LS) === 'jazz' ? 'jazz' : 'pop';
+  const style = () => (Pref.peek('voic') || lsGet(LS)) === 'jazz' ? 'jazz' : 'pop';
   const setStyle = s => lsSet(LS, s === 'jazz' ? 'jazz' : 'pop');
   function parts(c) {
     const info = Cifra.chordInfo(c.root, c.q, c.suf, c.bass), tones = [];
@@ -3193,19 +3199,31 @@ const Player = (() => {
     dockSync();
   }
   function click(when, strong, soft) {
-    const a = Piano.ctx(), g = a.createGain(); g.gain.value = strong ? 1 : soft ? .4 : .8; g.connect(a.destination);
+    const a = Piano.ctx(), g = a.createGain(), som = Pref.get('som'); g.gain.value = (strong ? 1 : soft ? .4 : .8) * Pref.get('vm') / 100; g.connect(a.destination);
     let n;
-    if (clicks) { n = a.createBufferSource(); n.buffer = strong ? clicks.forte : clicks.fraco; n.connect(g); n.start(when); }
+    if (som !== 'clique') {
+      // bipe: som puro e curto; bloco de madeira: ataque seco que cai de altura
+      const wd = som === 'madeira', f = wd ? strong ? 1180 : soft ? 780 : 900 : strong ? 1320 : soft ? 660 : 880, d = wd ? .07 : .11, e = a.createGain(); n = a.createOscillator(); n.type = wd ? 'triangle' : 'sine'; n.frequency.setValueAtTime(f, when); if (wd) n.frequency.exponentialRampToValueAtTime(f * .7, when + d);
+      e.gain.setValueAtTime(.0005, when); e.gain.exponentialRampToValueAtTime(wd ? .8 : .5, when + .002); e.gain.exponentialRampToValueAtTime(.0005, when + d); n.connect(e).connect(g); n.start(when); n.stop(when + d + .02);
+    } else if (clicks) { n = a.createBufferSource(); n.buffer = strong ? clicks.forte : clicks.fraco; n.connect(g); n.start(when); }
     else {
       n = a.createOscillator(); const e = a.createGain(); n.frequency.value = strong ? 1760 : soft ? 880 : 1175;
       e.gain.setValueAtTime(.5, when); e.gain.exponentialRampToValueAtTime(.001, when + .05); n.connect(e).connect(g); n.start(when); n.stop(when + .06);
     }
     clk.add({ n, t: when });
   }
+  // contagem com a nota do tom: o tempo forte leva também a oitava de baixo. Sai pelo volume do metrônomo
+  function toneAt(when, strong, d, pc) {
+    const a = Piano.ctx(), g = a.createGain(), m = 60 + (pc > 7 ? pc - 12 : pc), v = Pref.get('vm') / 100 * (strong ? .34 : .26); g.connect(a.destination);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(v, when + .008); g.gain.setTargetAtTime(0, when + d * .55, .05);
+    (strong ? [m, m - 12] : [m]).forEach(k => { const n = a.createOscillator(); n.type = 'triangle'; n.frequency.value = 440 * 2 ** ((k - 69) / 12); n.connect(g); n.start(when); n.stop(when + d); clk.add({ n, t: when, end: when + d }); });
+  }
+  // tom no ponto em que a contagem entra: o da música, ou o da última mudança antes daquele compasso
+  function tonic(pid) { const o = P.opts, li = pid ? +pid.split('.')[0] : -1; let k = o.tom || null; (o.r.lines || []).forEach((L, i) => { if (L.k === 'tom' && (i < li)) k = L.text.replace(/^TOM: /, ''); }); return k ? notePc(k) : null; }
   // cliques já agendados que ainda não soaram (pausa, salto, troca de andamento)
   function killClicks() {
     const now = Piano.ctx().currentTime;
-    clk.forEach(c => { if (c.t > now - .01) { try { c.n.stop(0); } catch (e) {} } clk.delete(c); });
+    clk.forEach(c => { if ((c.end || c.t) > now - .01) { try { c.n.stop(0); } catch (e) {} } clk.delete(c); });
   }
   // duração da unidade da cifra (tempo nos compassos simples, colcheia nos /8) e pulsos do metrônomo
   const unitSec = (mt, bpm) => { const d = +mt.split('/')[1]; return 60 / bpm * (d === 8 ? 1 : 4 / d); };  // bpm conta a figura de baixo da fórmula: no /8, cada colcheia é uma batida (como nos apps de metrônomo)
@@ -3346,7 +3364,8 @@ const Player = (() => {
     if (n && P.marks.length) {
       const m = P.marks[markAt(pos)]; pos = m.t; lead = n * m.pn * m.pstep;
       const st = a.currentTime + .12; P.cin = { st, step: m.pstep, per: m.pn, total: n * m.pn };
-      for (let k = 0; k < P.cin.total; k++) click(st + k * m.pstep, k % m.pn === 0);
+      const pc = Pref.get('tom') ? tonic(m.pid) : null;
+      for (let k = 0; k < P.cin.total; k++) if (pc != null) toneAt(st + k * m.pstep, k % m.pn === 0, m.pstep * .9, pc); else click(st + k * m.pstep, k % m.pn === 0);
     }
     P.t0 = a.currentTime + .12 + lead - pos; P.floor = pos; P.pos = pos;
     P.iE = P.ev.findIndex(e => e.t >= pos - 1e-6); if (P.iE < 0) P.iE = P.ev.length;
@@ -3358,6 +3377,17 @@ const Player = (() => {
     clearInterval(P.timer); P.timer = setInterval(sched, 25); sched();
     cancelAnimationFrame(P.raf); P.raf = requestAnimationFrame(ui);
     if (!quiet) P.onState && P.onState();
+  }
+  // Configurações: a contagem e dois acordes, com o que está escolhido na tela. Devolve a função de parar
+  async function demo(o, onEnd) {
+    const a = Piano.ctx(); if (!a) return null; stop(true); if (a.state === 'suspended') a.resume();
+    let off = false, tm = 0; const end = () => { if (off) return; off = true; clearTimeout(tm); Piano.hush(); killClicks(); Piano.setVol(); onEnd(); };
+    Promise.race([Promise.all([Piano.load(), loadClicks()]), new Promise(res => setTimeout(res, 4000))]).then(() => {
+      if (off) return; Piano.setVol(o.vp); const bt = 60 / 92, t0 = a.currentTime + .15, n = o.cont * 4;
+      Pref.with(o, () => { for (let i = 0; i < n + 8; i++) { const t = t0 + i * bt; if (i < n && o.tom) toneAt(t, i % 4 === 0, bt * .9, 3); else click(t, i % 4 === 0); } });
+      [[39, 55, 58, 63], [44, 56, 60, 63]].forEach((c, i) => Piano.at(c, t0 + (n + i * 4) * bt, bt * 3.9)); tm = setTimeout(end, ((n + 8) * bt + .5) * 1000);
+    });
+    return end;
   }
   // quando a próxima troca pode acontecer: no compasso seguinte ao atual, no mesmo tempo (off) do destino
   function nextAt(off, now, tlen) {
@@ -3394,7 +3424,7 @@ const Player = (() => {
       while (P.xb.t <= s) { tick(P.t0 + P.xb.t, P.xb.k % P.xb.n === 0, P.xb.step, m.sub); P.xb.t += P.xb.step; P.xb.k++; }
     }
     if (P.pend && s >= P.pend.at) { jumpNow(); return sched(); }
-    clk.forEach(c => { if (c.t < a.currentTime - 1) clk.delete(c); });
+    clk.forEach(c => { if (c.t < a.currentTime - 4) clk.delete(c); });
     if (a.currentTime - P.t0 > P.end + 1.6 && !(cont && P.xb)) stop();
   }
   // um tempo do metrônomo, com as subdivisões mais baixas entre ele e o próximo
@@ -3859,7 +3889,7 @@ const Player = (() => {
   const frac = () => P && P.end ? P.pos / P.end : 0;
   const info = () => P ? { secs: P.secs.map(s => ({ t: s.t, name: s.name })), end: P.end } : null;
   return {
-    secPill, attach, inEditor: () => !!(P && P.host), root: rt, stale: v => { if (P) P.stale = v; },
+    secPill, attach, inEditor: () => !!(P && P.host), root: rt, demo, stale: v => { if (P) P.stale = v; },
     setHand, setMute, muted: () => !!(P && P.mute), start, pause, resume, stop, refresh, reload, dockSync, toggleHelp, helpOpen: () => !!(D && D.help.classList.contains('on')), metro, setMetro, seekPid, seekMeasure, gotoSec, stepSec, again, hold, loopMeasure, clearLoop, scrub, frac, info,
     seekFrac: fr => P && seek(fr * P.end), seekBy: s => { if (P && !P.loading) seek((P.paused ? P.pos : livePos()) + s); }, hasLoop: () => !!(P && P.loop),
     dur: (r, bpm, meter, arr) => { try { return build(r, bpm, meter, arr).end || 0; } catch (e) { return 0; } },
@@ -3935,7 +3965,7 @@ function setPlay(on, mute, from) {
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
   closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close(); Video.stop();
   document.body.classList.add('playmode');
-  Player.start({ r: stageV || stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: (stageV && stageV.arranged) ? null : arrNow(stageR), from });
+  Player.start({ r: stageV || stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: (stageV && stageV.arranged) ? null : arrNow(stageR), from, tom: (viewKey(s, state.sel) || {}).name });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
   renderStage();
   const b = document.querySelector('[data-act="pp"]'); b && b.focus();
@@ -3955,7 +3985,7 @@ document.addEventListener('keydown', e => {
   // ? abre os atalhos da execução (fora da execução, abre a tela de atalhos); Esc fecha o cartão antes de parar
   if (k === '?' || (k === 'Escape' && Player.helpOpen())) { e.preventDefault(); e.stopImmediatePropagation(); Player.toggleHelp(k === '?' ? undefined : false); return; }
   if (e.shiftKey && (k === 'j' || k === 'l')) { e.preventDefault(); e.stopImmediatePropagation(); Player.seekBy(k === 'j' ? -10 : 10); return; }
-  const run = { ' ': () => Player.paused() ? Player.resume() : Player.pause(), k: () => Player.paused() ? Player.resume() : Player.pause(), Escape: () => setPlay(false),
+  const run = { ' ': () => Player.paused() ? Player.resume() : Player.pause(), k: () => Player.paused() ? Player.resume() : Player.pause(), p: () => Player.paused() ? Player.resume() : Player.pause(), Escape: () => setPlay(false),
     ArrowLeft: () => Player.stepSec(-1), ArrowRight: () => Player.stepSec(1), r: () => Player.again(), h: () => Player.hold(), l: () => Player.clearLoop(), s: () => Player.setMute(!Player.muted()), m: () => { const on = !Player.metro().on; Player.setMetro({ on }); Player.dockSync(); toast(on ? 'Metrônomo ligado.' : 'Metrônomo desligado.'); } }[k];
   if (!run || e.repeat) return;
   e.preventDefault(); e.stopImmediatePropagation(); run();
@@ -3977,6 +4007,29 @@ const mkTxt = mk => state.sub === 'signs' ? mk : (MK_SHOW[mk] || mk);
 const iconBtn = (key, label, cls, tipCls) => { const b = el('button', 'ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = ic(key); const t = el('span', 'ntip' + (tipCls ? ' ' + tipCls : ''), label); b.append(t); return b; };
 const lsGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+/* preferências que só existem na tela Configurações; as outras ficam onde os botões da música já guardam.
+   Pref.with(o, fn): durante fn vale o; é o que a prévia da tela usa, sem gravar nada */
+const Pref = (() => {
+  const LS = 'cifras_cfg_v1', DEF = { menor: 'm', acid: 'b', lat: false, fit: true, larg: 80, nn: false, tom: false, som: 'clique', vm: 100, vp: 100, pAv: 'PageDown', pMa: 'ArrowLeft', pMp: 'ArrowRight', pTo: 'p', pVo: 'PageUp' };
+  const num = (a, z) => v => Number.isFinite(v) && v >= a && v <= z, one = (...l) => v => l.includes(v), bool = v => typeof v === 'boolean', key = v => typeof v === 'string' && v.length < 24;
+  const OK = { menor: one('m', '-'), acid: one('b', 's'), lat: bool, fit: bool, larg: num(50, 100), nn: bool, tom: bool, som: one('bipe', 'madeira', 'clique'), vm: num(0, 100), vp: num(0, 100), pAv: key, pMa: key, pMp: key, pTo: key, pVo: key };
+  const cur = Object.assign({}, DEF); let ov = null;
+  const take = o => { Object.keys(DEF).forEach(k => { if (o && k in o && OK[k](o[k])) cur[k] = o[k]; }); };
+  take(lsGet(LS));
+  return { DEF, OK, get: k => ov && k in ov ? ov[k] : cur[k], peek: k => ov && k in ov ? ov[k] : null, set: o => { take(o); lsSet(LS, cur); }, with: (o, fn) => { const was = ov; ov = o; try { return fn(); } finally { ov = was; } } };
+})();
+/* como os acordes aparecem escritos (Configurações › Cifra): só na hora de mostrar; o acorde guardado e o rascunho não mudam */
+const Nom = (() => {
+  const LAT = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' }, sym = s => String(s).replace(/b/g, '♭').replace(/#/g, '♯');
+  // nota com letra ("Bb") ou grau ("b7"); raw: na partitura, que desenha ela mesma o bemol e o sustenido
+  const note = (n, raw) => { const m = /^([A-G]?)([#b]*)(.*)$/.exec(String(n)); if (!m) return n; return (m[1] && Pref.get('lat') ? LAT[m[1]] : m[1]) + (!raw && Pref.get('acid') === 's' ? sym(m[2]) : m[2]) + m[3]; };
+  const suf = s => Pref.get('acid') === 's' ? String(s || '').replace(/b(?=\d)/g, '♭').replace(/#(?=\d)/g, '♯') : String(s || '');
+  const q = it => it.q === 'm' ? (Pref.get('menor') === '-' ? '–' : 'm') : '';
+  const lab = it => { const b = it.bass && it.label.endsWith('/' + it.bass) ? it.bass : ''; return note(it.root) + q(it) + suf(it.suf) + (b ? '/' + note(b) : ''); };
+  // notas soltas ("C D' Bb"), sem mexer nas marcas de tempo
+  const seq = s => String(s).replace(/([A-G])([#b]*)(?![a-z])/g, (_, l, a) => note(l + a));
+  return { LAT, note, suf, q, lab, seq };
+})();
 const TEMPLATE = `intro 2x
 1 5/7 6m 4
 
@@ -4010,7 +4063,7 @@ function cuesOf(s) {
 const conv = (s, id, draft) => Cifra.convert({ name: s.name, key: s.key, meter: s.meter, bpm: s.bpm, draft: draft == null ? s.draft : draft, cues: cuesOf(s), simplify: simpOf(id), transpose: id ? trOf(id) : 0 });
 
 /* ---------------- armazenamento ---------------- */
-const store = { mode: 'loading', songs: new Map(), reps: new Map(), timbres: null, col: null, stale: false };
+const store = { mode: 'loading', songs: new Map(), reps: new Map(), timbres: null, cfg: null, col: null, stale: false };
 const ORPH = 'avulsas';
 const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name).localeCompare(String(b.name), 'pt-BR');
 function usedIds() { const u = new Set(); store.reps.forEach(r => (r.songIds || []).forEach(i => u.add(i))); return u; }
@@ -4051,12 +4104,12 @@ function migSong(id, v) {
   return Object.assign({}, v, { draft, nv: 4 });
 }
 function ingest(entries) {
-  store.songs = new Map(); store.reps = new Map(); store.timbres = null;
-  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, Object.assign({}, v, { name: Cifra.titleCase(v.name) })); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else store.songs.set(id, migSong(id, v)); }
+  store.songs = new Map(); store.reps = new Map(); store.timbres = null; store.cfg = null;
+  for (const [id, v] of entries) { if (!v) continue; if (v.kind === 'rep') store.reps.set(id, Object.assign({}, v, { name: Cifra.titleCase(v.name) })); else if (v.kind === 'timbres') store.timbres = cleanNames(v.names); else if (v.kind === 'config') store.cfg = v; else store.songs.set(id, migSong(id, v)); }
 }
 // retrato do que está guardado: serve para saber se a resposta do banco traz algo que a tela ainda não mostra
 const canon = v => Array.isArray(v) ? '[' + v.map(canon).join() + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join() + '}' : JSON.stringify(v === undefined ? null : v);
-const storeSig = () => canon([[...store.songs].sort((a, b) => a[0] < b[0] ? -1 : 1), [...store.reps].sort((a, b) => a[0] < b[0] ? -1 : 1), store.timbres]);
+const storeSig = () => canon([[...store.songs].sort((a, b) => a[0] < b[0] ? -1 : 1), [...store.reps].sort((a, b) => a[0] < b[0] ? -1 : 1), store.timbres, store.cfg]);
 const LS_SEED = 'cifras_seed_v1';
 function readSeed() { try { const s = document.getElementById('seed'); return s ? JSON.parse(s.textContent) : null; } catch (e) { return null; } }
 function useLocal() {
@@ -4073,7 +4126,7 @@ function listenCol() {
   const off = () => { clearTimeout(timer); timer = 0; }, arm = () => { if (!timer) timer = setTimeout(() => { store.stale = true; setStore(); }, 10000); };
   arm();
   const stop = store.col.onSnapshot(snap => {
-    const was = storeSig(); ingest(snap.docs.map(d => [d.id, d.data()])); const now = storeSig(), same = was === now && now === store.drawn;
+    const was = storeSig(); ingest(snap.docs.map(d => [d.id, d.data()])); Cfg.remote(); const now = storeSig(), same = was === now && now === store.drawn;
     if (!snap.metadata.fromCache) { off(); store.stale = false; } else arm();
     setStore(); if (!state.dragging && !same) { route(); store.drawn = now; }
   }, err => { off(); store.stale = true; setStore(); toast('Não foi possível ler os dados (' + (err && err.code || 'erro') + ').'); });
@@ -4967,6 +5020,7 @@ function keepFocus(pg) {
 function renderAll() {
   const pg = state.rep != null ? 'rep' : state.page;
   const back = keepFocus(pg);
+  if (pg !== 'config') { document.querySelectorAll('.topbar .cfg-bar').forEach(x => x.remove()); Cfg.leave(); }
   document.querySelectorAll('.topbar .cif-find').forEach(x => x.remove());
   document.querySelector('.app').classList.toggle('home', pg !== 'rep');
   document.body.className = document.body.className.replace(/\bpg-\S+/g, '').trim() + ' pg-' + pg + (pg === 'song' ? ' pg-rep' : '');
@@ -5003,6 +5057,7 @@ function route() {
   if (!rep && page === 'song') { const sid = hsh.slice(2); if (state.sel !== sid) { state.sel = sid; closePop(); } if (store.mode !== 'loading' && !store.songs.has(sid)) { history.replaceState(null, '', '#cifras'); state.page = 'cifras'; } }
   renderAll();
 }
+window.addEventListener('hashchange', e => { if (Cfg.guard()) e.stopImmediatePropagation(); }, true); // configurações por salvar: pergunta antes de sair
 window.addEventListener('hashchange', route);
 /* voltar / avançar entre telas (mesmo desenho e posição do Saiborg: topo, à esquerda).
    Histórico próprio das telas visitadas, para saber quando cada botão fica desativado.
@@ -5219,9 +5274,9 @@ const GD = {
               ['Ordenar músicas', 'Para um ajuste rápido, arraste a música na própria lista; Esc durante o arraste devolve ao lugar. Num repertório longo, use o botão “Ordenar músicas”, no alto do painel: as músicas aparecem em colunas, e você arrasta de uma para outra ou clica no número e digita a nova posição. No teclado, Alt com as setas move a música. A ordem só muda ao clicar em “Salvar ordem”.'],
               ['Duplicar repertório', 'Passe o mouse no cartão do repertório, na tela inicial, e use o botão de copiar (ou o botão direito). A cópia leva a ordem e os arranjos. As músicas são as mesmas: editar uma muda nos dois repertórios.'],
               ['Sem internet', 'Na versão publicada, depois do primeiro acesso com internet o app abre também sem rede, com as cifras da sua conta. O que você mudar sobe quando a conexão voltar. Os vídeos do YouTube precisam de internet. No palco, no play e na rolagem automática, a tela não apaga sozinha.'],
-              ['Configurações', 'No menu, a engrenagem abre as fontes. “Figuras da partitura” troca o desenho dos símbolos entre Bravura e Leland; a escrita é a mesma. “Cifras e letras” troca a letra dos acordes, das seções e dos trechos da música, na cifra, na partitura e na impressão. A escolha vale para este navegador.'],
+              ['Configurações', 'No menu, a engrenagem abre as opções em seis grupos: Aparência (tema, letra, como a música abre e zoom), Cifra (nomes e escrita dos acordes, subdivisão, barras, colunas e anotações), Dados (exportar, importar e usar as mesmas configurações em todos os computadores), Partitura (figuras, nome das notas, largura da pauta e piano), Pedal (a tecla de cada ação) e Play (contagem e sons). A prévia mostra cada mudança na hora, mas ela só vale depois de “Salvar” (Ctrl+S). “Cancelar” volta ao que estava salvo, e sair com mudanças pendentes pede confirmação. Os botões da tela da música que mudam a mesma opção, como o zoom ou as colunas, valem na hora e aparecem aqui.'],
               ['Cifras sem repertório', 'Músicas salvas fora de um repertório ficam reunidas num cartão próprio na tela inicial.'],
-              ['Exportar e importar', 'No menu, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos, timbres, anotações, arranjos, os ajustes da partitura Piano e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
+              ['Exportar e importar', 'Em Configurações, na página Dados, “Exportar dados” baixa um .json com repertórios, cifras, cantores, vídeos, timbres, anotações, arranjos, os ajustes da partitura Piano e a letra das músicas mapeadas; “Importar dados” leva esse arquivo para outro navegador ou outra conta.'],
               ['Ouvir o acorde', 'Na tela da música, segure Ctrl (⌘ no Mac) e clique num acorde para ouvi-lo, ou use o botão de som no quadro de notas do acorde. O app escolhe o voicing de cada acorde olhando a cifra inteira, para que acordes vizinhos soem na mesma região e as vozes andem pouco; o baixo toca a fundamental ou a inversão escrita. No quadro do acorde, escolha o estilo do piano: Pop (tríades e tétrades em inversões próximas) ou Jazz (sem fundamental na mão direita e drop 2). Som do piano: Salamander Grand Piano, de Alexander Holm (licença CC BY 3.0).'],
               ['Tocar a música', 'O botão de play (tecla P) toca a cifra inteira no andamento da música, com as repetições e as casas de 1ª e 2ª vez, destacando o compasso e o acorde que soam. A intensidade é sempre a mesma, fora o crescendo e o diminuendo da partitura Piano. No dock do rodapé: seção anterior e seguinte (← →), pausar (Espaço) com o anel que marca cada tempo e o número do tempo, o tempo da música em volta do mapa das seções (clique ou arraste para ir a qualquer ponto), repetir a seção mais uma vez (R), segurar a seção até soltar (H), loop de trecho (Shift+clique nos compassos; L desfaz), metrônomo, contagem antes de começar e os atalhos (?). Acima do dock, as seções: clique numa para ir até ela. Clicar num acorde ou compasso agenda a ida até ele: a troca acontece no compasso seguinte, no mesmo tempo. Na barra de cima continuam o tom, o tamanho do texto, as barras alinhadas, as colunas, editar (a música continua no editor) e parar. Som do metrônomo: metrônomo de quartzo gravado por Ludwig Peter Müller (CC0).'],
               ['Vídeo no editor', 'Se o vídeo estava aberto na tela da música, ele continua no editor: o rodapé mostra os controles do vídeo (tocar, voltar e avançar 10 segundos, posição e volume), para você escrever enquanto ouve. Clicar nos controles não tira o cursor do rascunho. Com o vídeo fechado, o rodapé não mostra nada.'],
@@ -5566,7 +5621,7 @@ function renderGuia() {
     }
     if (s.rel) {
       const gr = el('div', 'ga-grid g3');
-      [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.'], ['#configuracoes', 'gear', 'Configurações', 'Escolha a fonte das figuras da partitura e a letra das cifras.']].forEach(([href, i, t, d]) => {
+      [['#repertorios', 'homeO', 'Repertórios', 'A ordem das músicas de cada culto, show ou ensaio.'], ['#cifras', 'fileO', 'Cifras', 'Todas as cifras salvas, com busca e ordenação.'], ['#atalhos', 'kbO', 'Atalhos de teclado', 'Role, troque de música e mova colunas sem tirar as mãos do teclado.'], ['#configuracoes', 'gear', 'Configurações', 'Tema, letra, escrita dos acordes, partitura, pedal, sons, exportar e importar.']].forEach(([href, i, t, d]) => {
         const a = el('a', 'ga-card ga-link'); a.href = href; const tt = el('b'); tt.innerHTML = ic(i); tt.append(document.createTextNode(t)); const ar = el('span', 'ga-ar'); ar.innerHTML = ic('arrR'); tt.append(ar); a.append(tt, el('p', null, d)); gr.append(a);
       });
       x.append(gr);
@@ -5610,33 +5665,8 @@ function kbKeys(spec) {
   });
   return wrap;
 }
-function renderConfig() {
-  const w = $('#stage'); w.textContent = ''; closePop();
-  const pg = el('div', 'pgw ga cfg'), hd = el('header', 'ga-h solo'), ht = el('div'), ey = el('span', 'ga-e'), cr = el('h1', 'ga-cr');
-  ey.innerHTML = ic('gear'); ey.append(document.createTextNode('Neste navegador')); cr.append(el('span', 'cl', 'Configurações')); ht.append(ey, cr); hd.append(ht);
-  const body = el('div', 'ga-b'), c = el('div', 'ga-c'); body.append(c); pg.append(hd, body); w.append(pg);
-  const group = (cls, title, text, list, key, prev) => {
-    const s = el('section', 'ga-s'), sh = el('div', 'ga-sh'), t = el('div'), h = el('h2', null, title), g = el('div', 'cfg-g ' + cls); h.id = 'cfg-' + key;
-    t.append(h, el('p', null, text)); sh.append(t); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-labelledby', h.id); s.append(sh, g); c.append(s);
-    const bs = list.map(([k, nm, ds]) => {
-      const b = el('button', 'cfg-o'), p = el('div', 'cfg-p'), f = el('div', 'cfg-f'), n = el('b', null, nm); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', nm + (k === Fontes.DEF[key] ? ' (padrão)' : '') + '. ' + ds);
-      p.setAttribute('aria-hidden', 'true'); p.inert = true; if (k === Fontes.DEF[key]) n.append(el('span', 'cfg-d', 'Padrão')); f.append(el('i', 'cfg-r'), n, el('span', null, ds)); b.append(p, f); g.append(b);
-      b.addEventListener('click', () => { if (Fontes.cur[key] !== k) Fontes.set(key, k); paint(); }); return b;
-    });
-    const paint = () => bs.forEach(b => { const on = Fontes.cur[key] === b.dataset.k; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    g.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = bs.indexOf(document.activeElement); if (!d || i < 0) return; e.preventDefault(); e.stopPropagation(); const b = bs[(i + d + bs.length) % bs.length]; b.click(); b.focus(); });
-    paint(); bs.forEach(b => prev(b.querySelector('.cfg-p'), b.dataset.k));
-  };
-  group('two', 'Figuras da partitura', 'O desenho das notas, claves, pausas, bemóis e sustenidos. As duas são fontes profissionais e seguem a mesma escrita; muda só o traço.', Fontes.FIG, 'fig', (p, k) => {
-    const r = Cifra.convert({ name: 'x', key: 'Eb', meter: '4/4', bpm: '', draft: 'verso\n1-<4-.-5 #1°-_-2m7-. 57' }), ch = el('div', 'chart'); p.append(ch);
-    Score.withFont(k, () => Score.print(ch, r, r, viewKey({ key: 'Eb' }, null), { view: 'guia', deg: false, W: Math.min(560, p.clientWidth - 40), sp: p.clientWidth < 420 ? 6 : 8.5 }));
-  });
-  group('three', 'Cifras e letras', 'A letra dos acordes, dos nomes das seções e dos trechos da música, na cifra, na partitura e na impressão.', Fontes.TXT, 'txt', (p, k) => {
-    const r = Cifra.convert({ name: 'x', key: 'Eb', meter: '4/4', bpm: '', draft: 'verso\n(Canta a noite, nasce o dia)\n17M 6m7 57b9/7 1' }), ch = el('div', 'chart'); ch.style.setProperty('--ft', Fontes.fam(k)); p.append(ch); renderChart(ch, r, false, false); Fontes.load(k);
-  });
-}
-// a prévia da pauta depende da largura do cartão
-window.addEventListener('resize', () => { clearTimeout(renderConfig.t); renderConfig.t = setTimeout(() => { if (state.page === 'config' && state.rep == null) { const a = document.activeElement, k = a && a.dataset && a.dataset.k; renderConfig(); const b = k && document.querySelector(`.cfg-o[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); } }, 150); });
+// a tela de configurações fica no fim do código (Cfg)
+window.addEventListener('resize', () => { clearTimeout(renderConfig.t); renderConfig.t = setTimeout(() => { if (state.page === 'config' && state.rep == null) renderConfig(); }, 150); });
 function renderAtalhos() {
   const w = $('#stage'); w.textContent = ''; closePop();
   // mesmo padrão do guia: selo + título, faixa de introdução e cartões-tabela em colunas
@@ -5657,6 +5687,7 @@ function renderAtalhos() {
     return s;
   };
   grid.append(
+    g('Configurações', 'Na tela de configurações', [['Ctrl+S', 'Salvar as alterações']]),
     g('Lendo uma cifra', 'Na tela da música', [['←', 'Música anterior do repertório'], ['→', 'Próxima música do repertório'], ['Alt+← / Alt+→', 'Mostrar as colunas à esquerda ou à direita'], ['Esc', 'Sair do modo palco'], ['PgUp / PgDn', 'Voltar ou avançar na música (próxima página de colunas ou uma tela)'], ['↑ / ↓', 'Rolar a cifra (ou trocar a página de colunas)'], ['Espaço', 'Avançar na música'], ['Home / End', 'Ir ao início ou ao fim']]),
     g('Tabela de Cifras', 'Com uma linha da tabela em foco', [['Enter', 'Abrir a música']]),
     g('Barra da cifra', 'Na tela da música, fora de campos de texto', [['U', 'Ver como cifra ou como partitura'], ['Shift+U', 'Trocar a visualização da partitura (Contínua, Guia ou Piano)'], ['P', 'Tocar a música inteira'], ['R', 'Abrir ou fechar a rolagem automática'], ['M', 'Ligar ou desligar o metrônomo'], ['A', 'Arranjo da música neste repertório'], ['T', 'Abrir ou fechar o tom de exibição'], ['D', 'Mostrar a cifra em graus ou em acordes'], ['E', 'Editar a música'], ['Shift+N', 'Ligar ou desligar o modo de anotação; também no menu ⋯'], ['Shift+D', 'Ligar ou desligar o dedilhado, na partitura Piano'], ['B', 'Alinhar as barras de compasso (até 4 compassos por linha), ou voltar'], ['S', 'Escrita da subdivisão: contagem (1 e & a), figuras ou sinais (quando a música tem subdivisão)'], ['C', 'Dividir em 2 ou 3 colunas (até 2 com as barras alinhadas), ou voltar para 1'], ['− / +', 'Diminuir ou aumentar o texto'], ['G', 'Simplificar a grafia (quando há nomes como Cb ou E#); também no menu ⋯'], ['.', 'Menu ⋯: anotar, anotações, grafia, copiar, baixar, imprimir, exportar a partitura Piano, repertórios'], ['F', 'Entrar ou sair do modo palco'], ['Ctrl+clique', 'Num acorde, ouvir o som do acorde']]),
@@ -5842,8 +5873,7 @@ function openExport() {
   });
   f.append(c, go); d.m.append(f); go.focus();
 }
-$('#bExport').addEventListener('click', openExport);
-/* tema claro/escuro, lembrado neste aparelho */
+/* tema claro/escuro, lembrado neste aparelho; quem escolhe é a tela Configurações */
 /* ---------------- fontes: figuras da partitura e letra das cifras (neste navegador) ---------------- */
 const Fontes = (() => {
   const LS = 'cifras_fontes_v1', q = lsGet(LS) || {};
@@ -5864,17 +5894,11 @@ const Fontes = (() => {
   // quem mede texto (partitura, colunas, barras alinhadas) refaz as contas quando a fonte chega
   const redraw = k => { if (cur.txt === k && (state.page === 'song' || state.rep != null) && !Player.active()) renderStage(); };
   apply(); if (of(cur.txt)[3]) load(cur.txt).then(() => redraw(cur.txt));
-  return { FIG, TXT, DEF, cur, fam, load, set, css: () => fam(cur.txt) };
+  return { FIG, TXT, DEF, cur, fam, load, set, css: () => fam(Pref.peek('txt') || cur.txt) };
 })();
 const LS_THEME = 'cifras_theme_v1';
-function setTheme(t, persist) {
-  document.documentElement.dataset.theme = t;
-  const b = $('#bTheme'); const next = t === 'light' ? 'Tema escuro' : 'Tema claro';
-  b.querySelector('.ti').innerHTML = ic('theme'); b.setAttribute('aria-label', next); b.querySelector('.ntip').textContent = next;
-  if (persist) lsSet(LS_THEME, t);
-}
-setTheme(lsGet(LS_THEME) === 'light' ? 'light' : 'dark', false);
-$('#bTheme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true));
+function setTheme(t) { document.documentElement.dataset.theme = t; }
+{ const t = lsGet(LS_THEME); setTheme(t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'); }
 
 // mapa da música vindo de arquivo: só os campos conhecidos, com limites
 function cleanMap(m) {
@@ -5922,7 +5946,7 @@ function parseImport(text) {
   if (!data || typeof data !== 'object') throw new Error('Arquivo sem dados reconhecíveis.');
   const out = {};
   for (const [id, v] of Object.entries(data)) {
-    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !v || typeof v !== 'object' || v.kind === 'timbres') continue;
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !v || typeof v !== 'object' || v.kind === 'timbres' || v.kind === 'config') continue;
     if (v.kind === 'rep') out[id] = { kind: 'rep', name: String(v.name || 'Sem nome').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : todayStr(), desc: String(v.desc || '').slice(0, 280), songIds: Array.isArray(v.songIds) ? v.songIds.filter(x => typeof x === 'string') : [], createdAt: String(v.createdAt || ''), updatedAt: String(v.updatedAt || '') };
     else out[id] = { name: String(v.name || 'Sem nome').slice(0, 120), singer: String(v.singer || '').slice(0, 120), key: String(v.key || '').slice(0, 8), meter: Cifra.meters.includes(v.meter) ? v.meter : '', bpm: String(v.bpm || '').slice(0, 8), draft: String(v.draft || '').slice(0, 50000), order: Number.isFinite(v.order) ? v.order : undefined, updatedAt: String(v.updatedAt || '') };
     if (out[id].order === undefined) delete out[id].order;
@@ -6000,7 +6024,6 @@ function openImport() {
   });
   drop.focus && inp.focus();
 }
-$('#bImport').addEventListener('click', openImport);
 
 /* datas no formato brasileiro */
 const isoToBr = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
@@ -6430,7 +6453,7 @@ function renderStage() {
   if (keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; }
   appendPager();
   AutoScroll.sync();
-  if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r: rv, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: null }); }
+  if (playing) { const bn = Number(String(s.bpm || '').replace(',', '.')); Player.reload({ r: rv, bpm: bn > 0 ? bn : 80, meter: s.meter || '4/4', arr: null, tom: (viewKey(s, state.sel) || {}).name }); }
   if (!Player.inEditor()) Player.refresh();
 }
 /* colunas: cada coluna é preenchida até a altura visível; o que não cabe vai para a próxima.
@@ -7126,8 +7149,8 @@ function renderChart(w, r, al, deg) {
           if (it.t === 'nc') { const n = el('span', 'nc', it.text); n.dataset.tip = it.tip; n.tabIndex = 0; const f = fgEl(it); if (f) { n.classList.add('hf'); n.append(f); } m.append(n); continue; }
           if (it.t === 'nts') {
             const n = el('span', 'seqc ntg'); n.dataset.tip = it.tip; n.tabIndex = 0; n.setAttribute('aria-label', it.text);
-            if (it.parts) { n.append('['); it.parts.forEach((p, k) => { n.append((k ? ' ' : '') + '- '.repeat(p.sep)); if (p.mk) n.append(el('span', 'mk', mkTxt(p.mk))); n.append(deg ? p.dtxt : p.txt); }); n.append(']'); }
-            else n.textContent = it.text;
+            if (it.parts) { n.append('['); it.parts.forEach((p, k) => { n.append((k ? ' ' : '') + '- '.repeat(p.sep)); if (p.mk) n.append(el('span', 'mk', mkTxt(p.mk))); n.append(deg ? Nom.note(p.dtxt) : Nom.seq(p.txt)); }); n.append(']'); }
+            else n.textContent = Nom.seq(it.text);
             m.append(n); continue;
           }
           const b = el('button', 'chd' + (it.ferm ? ' ferm' : '') + (it.dia ? ' dia' : '') + (it.hit ? ' hit' : '')); b.type = 'button'; b.dataset.tip = it.tip;
@@ -7135,16 +7158,17 @@ function renderChart(w, r, al, deg) {
           if (deg) {
             // grau, qualidade e, em corpo menor no alto, o resto do acorde: "5" com "7" não vira "57"
             const pn = x => { const p = el('span', 'pbn', x); p.setAttribute('aria-label', x + ' com pedal tonal'); return p; };
-            b.append(it.ped && !it.bass ? pn(it.droot) : it.droot); if (it.q === 'm') b.append('m'); if (it.suf) b.append(el('span', 'dsf', it.suf));
-            if (it.bass) b.append('/', it.ped ? pn(it.dbass) : it.dbass);
+            const dr = Nom.note(it.droot), db = it.bass ? Nom.note(it.dbass) : '';
+            b.append(it.ped && !it.bass ? pn(dr) : dr); if (it.q === 'm') b.append(Nom.q(it)); if (it.suf) b.append(el('span', 'dsf', Nom.suf(it.suf)));
+            if (it.bass) b.append('/', it.ped ? pn(db) : db);
           } else if (it.ped && it.bass && it.label.endsWith('/' + it.bass)) {
             // pedal tonal (sostenuto): "sost." escrito embaixo da nota do baixo
-            const pb = el('span', 'pbn', it.bass); pb.setAttribute('aria-label', it.bass + ' com pedal tonal');
-            b.append(document.createTextNode(it.label.slice(0, -it.bass.length)), pb);
+            const lb = Nom.lab(it), nb = Nom.note(it.bass), pb = el('span', 'pbn', nb); pb.setAttribute('aria-label', nb + ' com pedal tonal');
+            b.append(document.createTextNode(lb.slice(0, -nb.length)), pb);
           } else if (it.ped && it.label.startsWith(it.root)) {
-            const pb = el('span', 'pbn', it.root); pb.setAttribute('aria-label', it.root + ' com pedal tonal');
-            b.append(pb, document.createTextNode(it.label.slice(it.root.length)));
-          } else b.append(document.createTextNode(it.label));
+            const nr = Nom.note(it.root), pb = el('span', 'pbn', nr); pb.setAttribute('aria-label', nr + ' com pedal tonal');
+            b.append(pb, document.createTextNode(Nom.lab(it).slice(nr.length)));
+          } else b.append(document.createTextNode(Nom.lab(it)));
           if (it.ferm) b.append(el('span', 'fm', '𝄐'));
           if (it.hit) b.append(el('span', 'ac', '^'));
           { const f = fgEl(it); if (f) { b.classList.add('hf'); b.append(f); } }
@@ -7152,7 +7176,7 @@ function renderChart(w, r, al, deg) {
           m.append(b);
         }
         if (c.paren) m.append(par(')'));
-      } else if (c.kind === 'seq') { m.append(el('span', 'seqc', deg ? c.dtext : c.text)); m.dataset.tip = c.tip; }
+      } else if (c.kind === 'seq') { m.append(el('span', 'seqc', deg ? c.dtext.split(' ').map(x => Nom.note(x)).join(' ') : Nom.seq(c.text))); m.dataset.tip = c.tip; }
       else { m.append(document.createTextNode(c.text)); m.dataset.tip = c.tip; }
       // alinhado: o compasso e a barra que o fecha ficam juntos numa célula da grade
       const host = al ? el('span', 'alm') : line; host.append(m);
@@ -7587,7 +7611,7 @@ const Score = (() => {
     if (m.seq && m.seq.length) even(m.seq.length, f).forEach((q, i, l) => { const nx = l[i + 1]; P.push({ st: 0, vc: 0, g: m.segs[0], s: q.s, v: q.v, rest: false, hs: [Object.assign({}, m.seq[q.k])], tieIn: !!q.tie, att: !q.tie, last: !(nx && nx.tie), end: !nx, tup: q.tup, sq: q.k }); });
     P.sort((a, b) => a.s - b.s || a.st - b.st || a.vc - b.vc);
     // lugar e assinatura de cada ataque, para o dedilhado: a assinatura (notas em relação à fundamental) não muda com o tom
-    if (P0 && m.key) { let b0 = null; P.forEach(p => { if (!p.hs || p.tieIn || p.hs[0].sl) return; const ms = p.hs.map(midiOf); if (b0 == null) b0 = ms[0]; const base = !p.nt && p.g.src ? notePc(p.g.src.it.root) : b0; p.fk = (p.vc ? 'm' : p.st ? 'l' : 'r') + ':' + m.key + ':' + +p.s.toFixed(2); p.fs = ms.map(n => ((n - base) % 12 + 12) % 12).join('.'); const f = P0.f[p.fk]; if (f && f.s === p.fs && f.d.length === ms.length) p.fg = f.d; }); }
+    if (P0 && m.key) { let b0 = null; P.forEach(p => { if (!p.hs || p.tieIn || p.hs[0].sl) return; const ms = p.hs.map(midiOf); if (b0 == null) b0 = ms[0]; const base = !p.nt && p.g.src ? notePc(p.g.src.it.root) : b0; p.fk = (p.vc ? 'm' : p.st ? 'l' : 'r') + ':' + m.key + ':' + +p.s.toFixed(2); p.fs = ms.map(n => ((n - base) % 12 + 12) % 12).join('.'); const f = P0.demo ? p.st || p.vc ? null : { s: p.fs, d: { 1: '1', 2: '15', 3: '135', 4: '1235' }[ms.length] || '' } : P0.f[p.fk]; if (f && f.s === p.fs && f.d.length === ms.length) p.fg = f.d; }); }
   }
   // acidentes: valem até a barra, por altura; nota ligada que atravessa a barra não repete o acidente
   function accidentals(all) {
@@ -7613,7 +7637,10 @@ const Score = (() => {
   const LAB = 2.05, SUF = .76; // corpo do nome do acorde e do que vem depois dele
   // ♭ e ♯ das cifras: desenhados com o traço da letra (os da fonte musical são três vezes mais finos)
   const CAC = { b: [430, 860, 'M0 0H104V352C140 322 186 308 236 308C334 308 412 366 412 466C412 606 254 704 0 860ZM104 712C206 644 304 574 304 480C304 428 272 396 220 396C172 396 130 416 104 448Z'], '#': [560, 832, 'M130 60H210V832H130ZM350 0H430V772H350ZM0 272L560 160V254L0 366ZM0 578L560 466V560L0 672Z'] };
-  const labParts = (it, deg) => { const r = deg ? it.droot : it.root, b = deg ? it.dbass : it.bass; return { r, q: it.q === 'm' ? 'm' : '', s: it.suf || '', b: b && (deg || it.label.endsWith('/' + b)) ? b : '' }; };
+  const labParts = (it, deg) => { const r = deg ? it.droot : it.root, b = deg ? it.dbass : it.bass; return { r: Nom.note(r, true), q: Nom.q(it), s: it.suf || '', b: b && (deg || it.label.endsWith('/' + b)) ? Nom.note(b, true) : '' }; };
+  // nome das notas embaixo da pauta: as que são atacadas na mão direita, da mais aguda para a mais grave
+  const noteTx = h => { const l = LET[((h.i % 7) + 7) % 7]; return (Pref.get('lat') ? Nom.LAT[l] : l) + (h.a > 0 ? '♯'.repeat(h.a) : '♭'.repeat(-h.a)); };
+  const nnOf = c => { const m = new Map(); c.ps.forEach(p => { if (!p.st && p.hs && !p.tieIn) p.hs.forEach(h => { if (!h.sl) m.set(h.i + '|' + h.a, h); }); }); return [...m.values()].sort((a, b) => b.i - a.i).map(noteTx); };
   // linhas que um texto ocupa numa largura (em espaços da pauta)
   function wrapN(t, size, w) { let n = 1, x = 0; const sp = textW(' ', 500, 100) / 100 * size; for (const q of t.split(/\s+/)) { const a = textW(q, 500, 100) / 100 * size * 1.06; if (x && x + sp + a > w) { n++; x = a; } else x += (x ? sp : 0) + a; } return n; }
   const cueTx = m => m.pre.cues.map(c => c.text).join('  ');
@@ -7646,6 +7673,7 @@ const Score = (() => {
         let ax = base + .22; lv.forEach((_, q) => { const w = Math.max(...hs.filter(h => h.q === q).map(h => GL[h.acc][0])); ax += w; hs.forEach(h => { if (h.q === q) h.ax = -ax; }); ax += .12; });
         if (hs.length) c.L = Math.max(c.L, ax);
       }
+      if (o.nn && (c.nn = nnOf(c)).length) { const p = c.ps.find(p => p.hs && !p.st), hw = headW(p.v), w = Math.max(...c.nn.map(t => textW(t, 500, 100))) / 100 * o.nn; c.nx = (p.sh || 0) + hw / 2; c.L = Math.max(c.L, w / 2 - c.nx); c.R = Math.max(c.R, c.nx + w / 2); }
       const p0 = c.ps.find(p => !p.st && !p.vc && p.att), g = p0 && p0.g;
       if (g && g.src && g.att) { c.lab = g.src.it; c.id = g.src.id; c.v = g.src.v; c.lw = labW(g.src.it, o.deg); }
       else if (g && g.nc) { c.nc = g.nc; c.lw = textW('N.C.', 400, 100) / 100 * LAB * .86; }
@@ -7831,7 +7859,7 @@ const Score = (() => {
     }));
     // ---- alturas: linha dos acordes, casas, textos; embaixo, dinâmica e pedal ----
     const HR = (o.hair || []).filter(h => h.i <= S.ms[S.ms.length - 1].idx && h.j >= S.ms[0].idx), hasDyn = HR.length > 0 || S.ms.some(m => m.pre && m.pre.dyn), hasPed = S.ms.some(m => m.segs.some(g => g.ped)), hasLv = S.ms.some(m => m.segs.some(g => g.att && g.src.it.dia));
-    const under = ext[0][1], yDyn = Math.max(6.3, under + 1.5);
+    const nnN = o.nn ? Math.max(0, ...S.ms.flatMap(m => m.pct ? [] : m.cols.map(c => (c.nn || []).length))) : 0, yNn = Math.max(4.6, ext[0][1]) + .75, under = nnN ? yNn + nnN * o.nn * 1.12 : ext[0][1], yDyn = Math.max(6.3, under + 1.5);
     const gap = two ? sn(Math.max(9.5, hasDyn ? yDyn + 1.6 - ext[1][0] : 0, under + .9 - ext[1][0])) : 0, bot = gap + 4;
     let low = two ? gap + ext[1][1] : under; if (hasDyn && !two) low = yDyn + .7;
     const yLv = low + 1.5; if (hasLv) low = yLv + .2; const yPed = low + 1.5; if (hasPed) low = yPed + .3;
@@ -7840,6 +7868,7 @@ const Score = (() => {
     const times = S.ms.some(m => m.times), cue = S.ms.some(m => m.pre && m.pre.cues.length), yCue = hiY - .85; if (cue) { let k = 1; S.ms.forEach((m, i) => { if (!m.pre || !m.pre.cues.length) return; const nx = S.ms.slice(i + 1).find(z => z.pre && z.pre.cues.length); m.cueW = Math.max(6, (nx ? nx.px : Math.max(S.W, m.x0 + m.w)) - m.px - .5); m.cueN = wrapN(cueTx(m), 1.4, m.cueW); k = Math.max(k, m.cueN); }); hiY = yCue - 1.6 - 1.8 * (k - 1); }
     const nY = two || S.free ? low + 1.5 : 0; if (two || S.free) low = nY + .2;
     const D = S.ms.map(() => []), pick = (x) => { let i = 0; S.ms.forEach((m, k) => { if (m.x0 <= x + .01) i = k; }); return i; };
+    if (nnN) S.ms.forEach((m, i) => { if (!m.pct) m.cols.forEach(c => (c.nn || []).forEach((t, k) => D[i].push(T(t, m.px + c.x + c.nx, yNn + (k + .8) * o.nn * 1.12, o.nn, 'sc-nn', ' text-anchor="middle"')))); });
     // clave, armadura e fórmula do começo da linha; armadura e fórmula novas no meio dela
     const KS = [8, 5, 9, 6, 3, 7, 4], KF = [4, 7, 3, 6, 2, 5, 1];
     const keySig = (x, kc, old) => { let s = ''; for (let st = 0; st < o.staves; st++) { const l = kc || old, w = kc ? ENG.key[kc > 0 ? 0 : 1] : .72; for (let i = 0; i < Math.abs(l); i++) s += `<g transform="translate(0 ${n(st ? gap : 0)})">${G(kc ? (kc > 0 ? 'sharp' : 'flat') : 'nat', x + i * w, 4 - (l > 0 ? KS : KF)[i] / 2 + (st || o.fc ? 1 : 0))}</g>`; } return s; };
@@ -7893,7 +7922,7 @@ const Score = (() => {
   /* ---- na tela: o desenho fica embaixo; compassos e acordes são os mesmos elementos da cifra, por cima dele ---- */
   const accTx = (h, t) => { t.split(/([#b])/).forEach((x, i) => { if (!x) return; if (i % 2) { const g = CAC[x]; h.insertAdjacentHTML('beforeend', `<svg class="sc-ac" viewBox="0 0 ${g[0]} ${g[1]}" aria-hidden="true"><path d="${g[2]}"/></svg>`); } else h.append(x); }); };
   function chordBtn(it, deg) {
-    const b = el('button', 'chd sc-c'), p = labParts(it, deg); b.type = 'button'; b.dataset.tip = it.tip; b._chord = it; b.setAttribute('aria-label', deg ? p.r + p.q + p.s + (p.b ? '/' + p.b : '') : it.label);
+    const b = el('button', 'chd sc-c'), p = labParts(it, deg); b.type = 'button'; b.dataset.tip = it.tip; b._chord = it; b.setAttribute('aria-label', deg ? p.r + p.q + p.s + (p.b ? '/' + p.b : '') : Nom.lab(it));
     accTx(b, p.r); if (p.q) b.append(p.q); if (p.s) { const s = el('span', 'sc-sf'); accTx(s, p.s.replace(/b(?=\d)/g, 'b')); b.append(s); } if (p.b) { b.append('/'); accTx(b, p.b); }
     return b;
   }
@@ -7926,6 +7955,7 @@ const Score = (() => {
   }
   // páginas: Guia (uma pauta) e Piano (duas pautas). W em px
   function pages(w, r, r0, key0, o) {
+    o.nn = o.staves === 1 && Pref.get('nn') ? Math.max(1.35, 11 / o.sp) : 0;
     const M = model(r, r0, key0, o.P); o.hair = M.hair; prep(M, o); M.sys = []; const W = o.W / o.sp - (o.staves === 2 ? 1.3 : 0); let first = true; const sys = [];
     M.secs.forEach(s => { const c = secEl(s); w.append(c); const F = s.ms.length ? (o.long ? flow8 : flow)(s.ms, W, first) : []; if (F.length) first = false; F.forEach((S, i) => { S.short = i === F.length - 1 && S.ms.length < S.cap; S.all = M.all; S.sec = c; sys.push(S); }); s.el = c; });
     sys.forEach(S => {
@@ -7997,7 +8027,8 @@ const Score = (() => {
   // tamanho da pauta em pixels inteiros da tela; cada passo do zoom sempre muda o tamanho
   const fitSp = (b, z, q, fl) => { const s0 = Math.max(4, fl ? Math.floor(b * q) : Math.round(b * q)), k = Math.round((z - 1) * 10), s = Math.round(s0 * z); return (k >= 0 ? Math.max(s, s0 + k) : Math.min(s, s0 + k)) / q; };
   function draw(chart, r, r0, key0, deg) {
-    const v = view(), sa = chart.parentElement, cs = getComputedStyle(chart), z = state.zoom, W = chart.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    const v = view(), sa = chart.parentElement, fit = v === 'cont' || Pref.get('fit'); chart.style.maxWidth = fit ? '' : Pref.get('larg') + '%'; chart.style.marginInline = fit ? '' : 'auto';
+    const cs = getComputedStyle(chart), z = state.zoom, W = chart.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const kp = K && K.w === chart ? K.left() : 0; K = null; LM = null; chart.textContent = ''; chart.classList.remove('sc-guia', 'sc-piano', 'sc-cont'); chart.classList.add('score', 'sc-' + v); chart.style.minHeight = '';
     const q = window.devicePixelRatio || 1, base = { deg, oct: 0, q }, fs = sp => chart.style.setProperty('--sp', sp.toFixed(3) + 'px');
     if (v === 'cont') { const H = sa.clientHeight; chart.style.minHeight = Math.max(0, H - 8) + 'px'; const sp = Math.max(10, Math.min(17, H / 34)), room = H - 8 - 14 - 58 - 26 - 20 * z - (document.body.classList.contains('playmode') ? 20 : 20 * z + 48 + 64); fs(sp); const M = cont(chart, r, r0, key0, Object.assign(base, { sp, z, room, staves: 1 })); if (kp && K) K.go(kp); if (!M) chart.append(el('p', 'cue', 'Esta cifra ainda não tem compassos.')); }
@@ -8005,15 +8036,15 @@ const Score = (() => {
     else { const sp = fitSp(Math.max(8, Math.min(9.6, W / 122)), z, q); fs(sp); pages(chart, r, r0, key0, Object.assign(base, { sp, long: true, staves: 1, W: W - 2 })); }
   }
   let LM = null; // o que está desenhado na visualização Piano
-  function print(ch, r, r0, key0, o) { const sp = o.sp ? o.sp : o.view === 'piano' ? 5.1 : 5.7; ch.classList.add('score', 'sc-' + o.view); ch.style.setProperty('--sp', sp + 'px'); ch.style.setProperty('--z', .72); pages(ch, r, r0, key0, { deg: o.deg, oct: 0, sp, staves: o.view === 'piano' ? 2 : 1, W: o.W, P: o.view === 'piano' ? r.pno || null : null, fing: !!(r.pno && r.pno.fing) }); }
+  function print(ch, r, r0, key0, o) { const sp = o.sp ? o.sp : o.view === 'piano' ? 5.1 : 5.7; ch.classList.add('score', 'sc-' + o.view); ch.style.setProperty('--sp', sp + 'px'); ch.style.setProperty('--z', .72); pages(ch, r, r0, key0, { deg: o.deg, oct: 0, sp, q: o.q || 0, staves: o.view === 'piano' ? 2 : 1, W: o.W, P: o.view === 'piano' ? r.pno || null : null, fing: !!(r.pno && r.pno.fing) }); }
   const isPiano = () => on() && view() === 'piano';
-  return { VIEWS, setFont, withFont, view, setView, on, isPiano, piano: () => isPiano() ? LM : null, notes, mini, xAt, midiOf, draw, print, voices, model, live: () => K && K.w.isConnected && on() ? K : null };
+  return { VIEWS, setFont, withFont, fitSp, view, setView, on, isPiano, piano: () => isPiano() ? LM : null, notes, mini, xAt, midiOf, draw, print, voices, model, live: () => K && K.w.isConnected && on() ? K : null };
 })();
 /* tooltip de tempo e popup do acorde */
 const tip = $('#tip');
 function showTip(t) {
   if (!t.dataset.tip || popEl) return;
-  tip.textContent = t.dataset.tip; tip.classList.remove('hide');
+  const tc = t._chord; tip.textContent = tc && t.dataset.tip.startsWith(tc.label) ? Nom.lab(tc) + t.dataset.tip.slice(tc.label.length) : t.dataset.tip; tip.classList.remove('hide');
   const r = t.getBoundingClientRect(), tr = tip.getBoundingClientRect();
   const x = Math.min(innerWidth - tr.width - 8, Math.max(8, r.left + r.width / 2 - tr.width / 2));
   let y = r.top - tr.height - 8; if (y < 8) y = r.bottom + 8;
@@ -8044,13 +8075,13 @@ function openPop(b) {
   if (b._m && b.closest('#stage') && Score.piano()) { PianoUI.openVx(b); return; }
   const c = b._chord, info = Cifra.chordInfo(c.root, c.q, c.suf, c.bass);
   const p = el('div', 'pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Acorde ' + info.title);
-  p.append(el('h4', null, info.title), el('p', 'nb', info.base));
+  p.append(el('h4', null, Nom.lab(c)), el('p', 'nb', info.base));
   if (info.comp) p.append(el('p', 'nc', info.comp));
   const nt = el('div', 'nt'); nt.setAttribute('aria-label', 'Notas e graus');
   info.notes.forEach((n, i) => {
     if (i) nt.append(el('span', 's', '·'));
     const c = el('span', 'c');
-    c.append(el('b', null, n.n), el('i', null, n.deg));
+    c.append(el('b', null, Nom.note(n.n)), el('i', null, n.deg));
     // baixo: nota e grau entre parênteses grandes
     if (n.bass) { const bx = el('span', 'bx'); bx.title = 'Baixo'; bx.setAttribute('aria-label', `Baixo: ${n.n}, grau ${n.deg}`); bx.append(el('span', 'pr', '('), c, el('span', 'pr', ')')); nt.append(bx); }
     else nt.append(c);
@@ -8213,10 +8244,10 @@ const PianoUI = (() => {
     w.forEach((n, i) => { mk(n, i * kw, kw, 'w'); lb(n, (i + .5) * kw); }); w.forEach((n, i) => { if (i + 1 < w.length && w[i + 1] - n === 2) { mk(n + 1, (i + 1) * kw - kw * .31, kw * .62, 'k'); lb(n + 1, (i + 1) * kw); } });
     const kl = el('div', 'kl'); kl.append(el('span', 'l', 'Mão esquerda'), el('span', 'r', 'Mão direita')); k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Mão esquerda: ' + nm(v[0]) + '. Mão direita: ' + v.slice(1).map(nm).join(', ')); k.append(ks, kn, kl); p.append(k);
   }
-  function nameOf(n, it, bass) { const l = Cifra.chordInfo(it.root, it.q, it.suf, it.bass).notes, x = (bass && l.find(q => q.bass && notePc(q.n) === n % 12)) || l.find(q => notePc(q.n) === n % 12); return x ? x.n : ''; }
+  function nameOf(n, it, bass) { const l = Cifra.chordInfo(it.root, it.q, it.suf, it.bass).notes, x = (bass && l.find(q => q.bass && notePc(q.n) === n % 12)) || l.find(q => notePc(q.n) === n % 12); return x ? Nom.note(x.n) : ''; }
   function fill(b) {
     const p = popEl, it = b._chord, v = b._v, st = Voicing.style(), info = Cifra.chordInfo(it.root, it.q, it.suf, it.bass); vx = pid(b); const y = p.scrollTop; p.textContent = '';
-    const hd = el('header'), tt = el('div'); tt.append(el('h4', null, sh(info.title)), el('p', null, [info.base, info.comp && info.comp[0].toLowerCase() + info.comp.slice(1)].filter(Boolean).join(' '))); hd.append(tt, xBtn(() => { closePop(); popRef(b); })); p.append(hd); if (!v) { p.append(el('p', 'sc-acn', 'Este acorde não tem notas definidas.')); return; }
+    const hd = el('header'), tt = el('div'); tt.append(el('h4', null, sh(Nom.lab(it))), el('p', null, [info.base, info.comp && info.comp[0].toLowerCase() + info.comp.slice(1)].filter(Boolean).join(' '))); hd.append(tt, xBtn(() => { closePop(); popRef(b); })); p.append(hd); if (!v) { p.append(el('p', 'sc-acn', 'Este acorde não tem notas definidas.')); return; }
     keys(p, v, it); const lit = l => p.querySelectorAll('[data-k]').forEach(k => k.classList.toggle('hot', l.includes(+k.dataset.k))), L = chords(), i0 = L.indexOf(b), mark = z => L.forEach((x, i) => x.classList.toggle('now', i === z));
     const ls = el('div', 'vx-ls'); ls.append(listen('Ouvir', () => [{ t: 0, d: 2, n: v }]), listen('Nota por nota', () => v.map((n, i) => ({ t: i * .42, d: (v.length - i) * .42 + 1, n: [n], v: .75, f: () => lit([n]) })), () => lit([])), listen('Com os vizinhos', () => [i0 - 1, i0, i0 + 1].filter(i => L[i] && L[i]._v).map((i, j) => ({ t: j * 1.25, d: 1.2, n: L[i]._v, f: () => mark(i) })), () => mark(-1))); p.append(ls);
     const cur = Voicing.shapeOf(it, v) || {}, T = Voicing.tops(it, st), key = vKey(b), P = LM().P, own = v.own ? P.v[key] : null;
@@ -8227,7 +8258,7 @@ const PianoUI = (() => {
     const row = (t, o, get, set) => { const r = el('div', 'vx-r'); r.append(el('span', null, t), segRow(t, o, get, set, 'vx-s')); p.append(r); return r; };
     const rp = row('Posição', [['Aberta', true], ['Fechada', false]], () => !!cur.open, o => pick({ d: cur.d, o })); if (T.all.length < 3 || !cur.d) rp.querySelectorAll('button').forEach(x => { x.disabled = true; });
     row('Estilo do piano', [['Jazz', 'jazz'], ['Pop', 'pop']], () => st, k => { if (k === st) return; Voicing.setStyle(k); redraw(); const n = document.querySelector(`#stage .chd.sc-c[data-pid="${vx}"]`); if (n && n._v) Piano.play(n._v, true); });
-    if (L.some(q => q !== b && same(q._chord, it))) row('Vale para', [['Só este', false], ['Todos os ' + sh(it.label), true]], () => all, x => { if (all === x) return; all = x; if (all && own) setV({ d: own.d, o: own.o }); });
+    if (L.some(q => q !== b && same(q._chord, it))) row('Vale para', [['Só este', false], ['Todos os ' + sh(Nom.lab(it)), true]], () => all, x => { if (all === x) return; all = x; if (all && own) setV({ d: own.d, o: own.o }); });
     const ft = el('footer'); ft.append(el('span', null, own ? 'Escolhido por você' : 'Escolha automática do app')); if (own) { const a = el('button', 'vx-l', 'Voltar ao automático'); a.type = 'button'; a.addEventListener('click', () => { setV(null); }); ft.append(a); } p.append(ft); p.scrollTop = y; if (p.style.left) p.style.top = Math.max(12, Math.min(parseFloat(p.style.top), innerHeight - p.offsetHeight - 12)) + 'px'; else spot(b);
   }
   const popRef = b => { const n = document.querySelector(`#stage .chd.sc-c[data-pid="${pid(b)}"]`); n && n.focus({ preventScroll: true }); };
@@ -8269,7 +8300,7 @@ const PianoUI = (() => {
   }, true);
   addEventListener('hashchange', () => { hush(); });
   const toggleShow = () => { lsSet(LSF, !show()); renderStage(); };
-  return { bind, grab, place, back, openVx, hush, setDed, ded: () => ded, show, toggleShow, hasF, _sel: () => sel };
+  return { setShow: v => lsSet(LSF, !!v), bind, grab, place, back, openVx, hush, setDed, ded: () => ded, show, toggleShow, hasF, _sel: () => sel };
 })();
 
 /* exportar em MusicXML 4.0 (Dorico, MuseScore, Sibelius): as duas pautas da partitura Piano como estão, no tom e no arranjo da tela.
@@ -8413,7 +8444,7 @@ const Edu = (() => {
   // recorte ampliado da própria partitura
   function crop(o, w, h, pad) {
     const S = o.S, px = pad == null ? 2 : pad, bw = o.x1 - o.x0 + 2 * px, bh = o.y1 - o.y0 + 2 * px, s = Math.min(w / bw, h / bh), vw = w / s, vh = h / s, sv = S.el.querySelector('.sc-svg').cloneNode(true), b = el('span', 'sc-mini tu-crop');
-    if (o.k === 'chord') { b.append(el('strong', null, o.it.label.replace(/#/g, '♯').replace(/b(?=\d|$|\/|m|\()/g, '♭'))); b.style.minHeight = h + 'px'; b.style.width = w + 'px'; return b; }
+    if (o.k === 'chord') { b.append(el('strong', null, Nom.lab(o.it).replace(/#/g, '♯').replace(/b(?=\d|$|\/|m|\()/g, '♭'))); b.style.minHeight = h + 'px'; b.style.width = w + 'px'; return b; }
     sv.removeAttribute('style'); sv.setAttribute('width', w); sv.setAttribute('height', h); sv.setAttribute('viewBox', [(o.x0 + o.x1 - vw) / 2 * S.sp, (o.y0 + o.y1 - vh) / 2 * S.sp, vw * S.sp, vh * S.sp].join(' ')); sv.style.overflow = 'hidden'; b.append(sv); return b;
   }
   const boxDiv = (o, cls, pad) => { const p = pad == null ? .18 : pad, d = el('i', 'tu-box ' + (cls || '')), S = o.S; d.style.cssText = `left:${(o.x0 - p) * S.sp}px;top:${(o.y0 - p - S.top) * S.sp}px;width:${(o.x1 - o.x0 + 2 * p) * S.sp}px;height:${(o.y1 - o.y0 + 2 * p) * S.sp}px`; S.el.append(d); return d; };
@@ -8470,11 +8501,11 @@ Edu.KD = (() => {
     volta: ['Caminho', o => 'Casa de ' + E.list(o.m.vz.map(v => v + 'ª')) + ' vez', o => ['O colchete marca um final diferente para cada passada do trecho repetido. O número diz em que passada tocar.', o.m.vz[0] === 1 ? `Toque estes compassos na ${E.list(o.m.vz.map(v => v + 'ª'))} vez e volte ao começo da repetição.` : `Na ${E.list(o.m.vz.map(v => v + 'ª'))} vez, pule a casa anterior e venha direto para cá.`, []]],
     pct: ['Caminho', () => 'Repetir o compasso', o => ['Este sinal manda tocar de novo o compasso anterior, igual.', `Aqui você repete o compasso ${(() => { let i = o.m.idx; while (i > 0 && Score.piano().all[i].pct) i--; return Score.piano().all[i].n; })()}.`, []]],
     dyn: ['Expressão', o => ({ pp: 'Pianissimo', p: 'Piano', mp: 'Mezzo piano', mf: 'Mezzo forte', f: 'Forte', ff: 'Fortissimo' })[o.tx] || 'Dinâmica', o => ['As letras embaixo ou entre as pautas dizem com que força tocar. Vêm do italiano: p é piano (suave), f é forte, m é mezzo (meio).', `Aqui, “${o.tx}” pede ${({ pp: 'um som muito suave', p: 'um som suave', mp: 'um som meio suave', mf: 'um som meio forte', f: 'um som forte', ff: 'um som muito forte' })[o.tx] || 'outra intensidade'}. Vale do compasso ${o.m.n} até aparecer outro sinal.`, ['Do mais suave ao mais forte: pp, p, mp, mf, f, ff.']]],
-    ferm: ['Expressão', () => 'Fermata', o => ['Segure a nota além do valor dela. A contagem para, e quem conduz decide quando seguir.', `Aqui ela está no compasso ${o.m.n}, no acorde ${o.p.g.src.it.label}. Aparece nas duas pautas, invertida na de baixo, porque vale para as duas mãos.`, []]],
-    marc: ['Expressão', () => 'Marcato', o => ['O sinal ^ é o marcato, um acento mais forte que o comum (>): ataque a nota com bastante força. Em geral, ela também fica um pouco mais curta.', `Aqui ele está no compasso ${o.m.n}, no acorde ${o.p.g.src.it.label}.${o.st ? ' Embaixo da pauta, o sinal fica de cabeça para baixo e quer dizer o mesmo.' : ''}`, []]], hair: ['Expressão', () => 'Crescendo ou diminuendo', o => ['O sinal que se abre pede para tocar cada vez mais forte (crescendo); o que se fecha, cada vez mais suave (diminuendo).', `Aqui ele está no compasso ${o.m.n}. A mudança é aos poucos, do começo ao fim do sinal.`, []]],
+    ferm: ['Expressão', () => 'Fermata', o => ['Segure a nota além do valor dela. A contagem para, e quem conduz decide quando seguir.', `Aqui ela está no compasso ${o.m.n}, no acorde ${Nom.lab(o.p.g.src.it)}. Aparece nas duas pautas, invertida na de baixo, porque vale para as duas mãos.`, []]],
+    marc: ['Expressão', () => 'Marcato', o => ['O sinal ^ é o marcato, um acento mais forte que o comum (>): ataque a nota com bastante força. Em geral, ela também fica um pouco mais curta.', `Aqui ele está no compasso ${o.m.n}, no acorde ${Nom.lab(o.p.g.src.it)}.${o.st ? ' Embaixo da pauta, o sinal fica de cabeça para baixo e quer dizer o mesmo.' : ''}`, []]], hair: ['Expressão', () => 'Crescendo ou diminuendo', o => ['O sinal que se abre pede para tocar cada vez mais forte (crescendo); o que se fecha, cada vez mais suave (diminuendo).', `Aqui ele está no compasso ${o.m.n}. A mudança é aos poucos, do começo ao fim do sinal.`, []]],
     lv: ['Expressão', () => 'l.v. (deixar vibrar)', o => ['Do francês “laissez vibrer”: toque uma vez e deixe o som se apagar sozinho.', `No compasso ${o.m.n}.`, []]],
     sost: ['Expressão', () => 'Pedal tonal', () => ['“Sost.” indica o pedal do meio do piano: ele segura só as notas que já estavam apertadas.', 'Aqui o baixo continua soando enquanto a mão direita troca o acorde.', ['Toque o baixo, abaixe o pedal do meio e troque só a mão direita.', 'A linha mostra até onde segurar.']]],
-    chord: ['Cifra', o => `Cifra ${o.it.label}`, o => ['O nome do acorde, que você já conhece. Na partitura, ele é um resumo: as notas exatas estão nas pautas embaixo.', o.v ? `${o.it.label} aqui usa ${o.v.length} notas: a mais grave fica na mão esquerda e as outras, na direita.${o.it.ped ? ' Como há pedal tonal, o baixo que soa é o do acorde anterior.' : ''}${o.m.ps.some(p => p.pt && p.g.src && p.g.src.it === o.it) ? ' O acompanhamento escolhido distribui essas notas no tempo.' : ''} Clique em cada uma para ver qual é.` : '', []]]
+    chord: ['Cifra', o => `Cifra ${Nom.lab(o.it)}`, o => ['O nome do acorde, que você já conhece. Na partitura, ele é um resumo: as notas exatas estão nas pautas embaixo.', o.v ? `${Nom.lab(o.it)} aqui usa ${o.v.length} notas: a mais grave fica na mão esquerda e as outras, na direita.${o.it.ped ? ' Como há pedal tonal, o baixo que soa é o do acorde anterior.' : ''}${o.m.ps.some(p => p.pt && p.g.src && p.g.src.it === o.it) ? ' O acompanhamento escolhido distribui essas notas no tempo.' : ''} Clique em cada uma para ver qual é.` : '', []]]
   };
   return KD;
 })();
@@ -8488,7 +8519,7 @@ const Explorar = (() => {
     const b = [], h = o.h, L = E.ladder(o), r = E.role(o.p, h), km = E.keyL(o.m.kc).includes(E.PT[E.md(h.i)]) && Math.sign(h.a) === Math.sign(o.m.kc);
     b.push(el('h5', null, 'Que nota é'), el('p', null, `Está ${E.place(o.y)} da pauta da mão ${o.st ? 'esquerda' : 'direita'}. ` + (L.N ? `Parta do ${L.a.t} e ${L.up ? 'suba' : 'desça'} ${L.N === 1 ? 'um passo' : L.N + ' passos'}. Cada linha e cada espaço é um passo.` : `É o próprio ${L.a.t}.`)), L.el);
     if (km && !h.acc) b.push(el('p', null, `O ${h.a > 0 ? 'sustenido' : 'bemol'} não aparece ao lado dela: vem da armadura, no começo da linha.`)); else if (h.acc) b.push(el('p', null, `O sinal ao lado muda a nota só neste compasso.`)); else if (o.p.tieIn && !o.p.s && h.a) b.push(el('p', null, `Ela vem ligada do compasso anterior e continua ${h.a > 0 ? 'sustenida' : 'bemol'}, sem repetir o sinal.`)); else if (h.a || E.keyL(o.m.kc).includes(E.PT[E.md(h.i)])) b.push(el('p', null, `O ${h.a ? 'sinal' : 'bequadro'} já apareceu antes, neste mesmo compasso, e continua valendo.`));
-    if (r) b.push(el('p', null, `No acorde ${o.p.g.src.it.label}, ela é a ${r}.`));
+    if (r) b.push(el('p', null, `No acorde ${Nom.lab(o.p.g.src.it)}, ela é a ${r}.`));
     b.push(el('h5', null, 'Quanto dura'), el('p', null, `É uma ${E.fig(o.p.v)}: ${o.p.tup ? 'sozinha, valeria' : 'vale'} ${E.len(o.p.v, o.m.f)}. ` + (o.p.tup ? `Aqui é a ${o.p.tup.l.indexOf(o.p) + 1}ª figura de uma ${E.tupN(o.p.tup)}: são ${o.p.tup.t} no tempo de ${o.p.tup.a}, então cada uma dura um pouco ${o.p.tup.a < o.p.tup.t ? 'menos' : 'mais'}.` : o.p.tieIn ? 'Está ligada à anterior, então não é tocada de novo.' : `Entra ${E.when(o.p.s, o.m.f)}.`)), E.counter(o.m, o.p)); return b;
   }
   function index() {
@@ -10150,7 +10181,7 @@ function openEditor(id, gotoLine, presetDraft, presetName) {
   // execução no editor. Se a música já tocava na tela dela, continua aqui e volta para lá ao fechar
   let lastR = null, plTm = null, typedAt = 0, fromStage = Player.active() && !!id && Player.song() === id;
   const backStage = fromStage;
-  const plOpts = () => { const n = Number(String(b.bpm || '').replace(',', '.')); return { r: lastR, bpm: n > 0 ? n : 80, meter: b.meter || '4/4', arr: null }; };
+  const plOpts = () => { const n = Number(String(b.bpm || '').replace(',', '.')); return { r: lastR, bpm: n > 0 ? n : 80, meter: b.meter || '4/4', arr: null, tom: b.key }; };
   function plState() {
     const on = Player.active(); if (!on && fromStage) { fromStage = false; document.body.classList.remove('playmode'); }
     plBox.hidden = true; d.m.classList.toggle('playing', on); f.classList.toggle('pl', on);
@@ -10482,6 +10513,196 @@ const Wake = (() => {
 if (!window.claude && 'serviceWorker' in navigator && (location.hostname === 'cesarac.github.io' || new URLSearchParams(location.search).has('sw'))) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active && r.active.postMessage('sons'), 5000)).catch(() => {});
 }
+
+/* ---------------- configurações ----------------
+   A tela mexe numa cópia (draft). Só "Salvar" grava: o que já tinha botão na tela da música continua no mesmo lugar de antes
+   (o botão e a tela mudam a mesma preferência); o resto fica em Pref. A prévia usa a cópia sem gravar nada. */
+const Cfg = (() => {
+  const LSA = 'cifras_cfg_at_v1', DOC = 'config', SV = 'cifras_score_v1', SP = 'cifras_score_stage_v1', has = (l, v) => l.some(x => x[0] === v);
+  const VIS = [['cont', 'Contínua'], ['guia', 'Guia'], ['piano', 'Piano']], zoom = v => Number.isInteger(v) && v >= 80 && v <= 220;
+  const PK = Object.keys(Pref.DEF).filter(k => k !== 'lat');
+  // cada opção: valor padrão e o que é aceito (vale também para o que vem da conta)
+  const DEF = Object.assign({ tema: 'escuro', txt: Fontes.DEF.txt, fig: Fontes.DEF.fig, abrir: 'grid', vis: 'guia', palco: 'cont', zc: 90, zp: 80, nomes: 'letras', sub: 'count', align: false, cols: 1, ann: true, voic: 'pop', fing: true, cont: 1 }, Object.fromEntries(PK.map(k => [k, Pref.DEF[k]])));
+  const one = (...l) => v => l.includes(v), OK = Object.assign({}, Pref.OK, { tema: one('claro', 'escuro', 'sistema'), txt: v => has(Fontes.TXT, v), fig: v => has(Fontes.FIG, v), abrir: one('grid', 'score'), vis: v => has(VIS, v), palco: v => has(VIS, v), zc: zoom, zp: zoom, nomes: one('letras', 'numeros', 'latina'), sub: one('count', 'figs', 'signs'), align: v => typeof v === 'boolean', cols: one(1, 2, 3), ann: v => typeof v === 'boolean', voic: one('jazz', 'pop'), fing: v => typeof v === 'boolean', cont: one(0, 1, 2) });
+  const KEYS = Object.keys(DEF), canSync = () => store.mode === 'db', synced = () => !!(canSync() && store.cfg && store.cfg.on);
+  function read() {
+    const t = lsGet(LS_THEME), v = lsGet(SV), s = lsGet(SP), o = { tema: t === 'light' ? 'claro' : t === 'system' ? 'sistema' : 'escuro', txt: Fontes.cur.txt, fig: Fontes.cur.fig, abrir: state.view === 'score' ? 'score' : 'grid', vis: has(VIS, v) ? v : 'guia', palco: has(VIS, s) ? s : 'cont', zc: Math.round(state.zooms.grid * 100), zp: Math.round(state.zooms.score * 100), nomes: state.deg ? 'numeros' : Pref.get('lat') ? 'latina' : 'letras', sub: state.sub, align: state.align, cols: state.cols, ann: annShow(), voic: Voicing.style(), fing: PianoUI.show(), cont: Player.metro().count, sync: synced() };
+    PK.forEach(k => { o[k] = Pref.get(k); }); return o;
+  }
+  function write(o) {
+    const at = read(), ch = k => k in o && OK[k](o[k]) && o[k] !== at[k], P = {};
+    if (ch('tema')) lsSet(LS_THEME, { claro: 'light', escuro: 'dark', sistema: 'system' }[o.tema]);
+    ['fig', 'txt'].forEach(k => { if (ch(k)) Fontes.set(k, o[k]); });
+    if (ch('abrir')) { state.view = o.abrir; lsSet(LS_VIEW, o.abrir === 'score' ? 'score' : null); }
+    if (ch('vis')) lsSet(SV, o.vis); if (ch('palco')) lsSet(SP, o.palco);
+    [['zc', 'grid'], ['zp', 'score']].forEach(([k, z]) => { if (ch(k)) { state.zooms[z] = o[k] / 100; lsSet(LS_Z[z], state.zooms[z]); } });
+    if (ch('nomes')) { state.deg = o.nomes === 'numeros'; lsSet('cifras_deg_v1', state.deg); if (!state.deg) P.lat = o.nomes === 'latina'; }
+    if (ch('sub')) { state.sub = o.sub; lsSet('cifras_sub_v1', o.sub); }
+    if (ch('align')) { state.align = o.align; lsSet('cifras_align_v1', o.align); }
+    if (ch('cols')) { state.cols = o.cols; lsSet(LS_COLS, o.cols); }
+    if (ch('ann')) lsSet(LS_ANNV, o.ann); if (ch('voic')) Voicing.setStyle(o.voic); if (ch('fing') && o.fing !== PianoUI.show()) PianoUI.setShow(o.fing);
+    if (ch('cont')) Player.setMetro({ count: o.cont });
+    PK.forEach(k => { if (ch(k)) P[k] = o[k]; }); if (Object.keys(P).length) { Pref.set(P); Piano.setVol(); }
+    theme(o.tema && OK.tema(o.tema) ? o.tema : at.tema);
+  }
+  const mq = matchMedia('(prefers-color-scheme: light)');
+  const theme = t => setTheme(t === 'sistema' ? (mq.matches ? 'light' : 'dark') : t === 'claro' ? 'light' : 'dark');
+  mq.addEventListener('change', () => { const t = (draft || read()).tema; if (t === 'sistema') { theme(t); if (draft) preview(); } });
+
+  let base = null, draft = null, cat = 'aparencia', pv = 'guia', listening = null, box = null, stopSnd = null, asking = false, offSpy = null;
+  const dirty = () => !!draft && Object.keys(base).some(k => base[k] !== draft[k]);
+  const CATS = [['aparencia', 'Aparência', ['tema', 'txt', 'abrir', 'vis', 'palco', 'zc', 'zp']], ['cifra', 'Cifra', ['nomes', 'menor', 'acid', 'sub', 'align', 'cols', 'ann']], ['dados', 'Dados', []], ['partitura', 'Partitura', ['fig', 'nn', 'fit', 'larg', 'voic', 'fing']], ['pedal', 'Pedal', ['pAv', 'pMa', 'pMp', 'pTo', 'pVo']], ['play', 'Play', ['cont', 'tom', 'som', 'vm', 'vp']]];
+  const set = (k, v, quiet) => {
+    draft[k] = v; if (k === 'align' && v && draft.cols > 2) draft.cols = 2;
+    if (k === 'tema') theme(v); if (k === 'txt') Fontes.load(v).then(preview); if (k === 'voic' || k === 'fing') pv = 'piano'; if (k === 'nn') pv = 'guia'; if (k === 'vis') pv = v === 'piano' ? 'piano' : 'guia';
+    if (quiet) { preview(); bar(); } else draw();
+  };
+
+  /* ---- salvar, cancelar e sair ---- */
+  async function save() {
+    if (!dirty()) return; const o = Object.assign({}, draft), was = synced(); hush();
+    write(o); draft = base = null; redraw(true); toast('Configurações salvas.');
+    if (!canSync() || (!o.sync && !was)) return;
+    // a conta guarda tudo o que está na tela; os outros computadores aplicam quando recebem
+    const v = read(); delete v.sync; const d = { kind: 'config', on: !!o.sync, at: new Date().toISOString(), v }; store.cfg = d; lsSet(LSA, d.at); draft = base = null; redraw();
+    try { await store.col.doc(DOC).set(d); } catch (e) { toast('As configurações valem neste computador, mas não chegaram à sua conta (' + errText(e) + ').'); }
+  }
+  function discard() { hush(); draft = base = null; theme(read().tema); remote(); }
+  function cancel() { if (!dirty()) return; discard(); redraw(true); toast('Alterações descartadas.'); }
+  const redraw = foc => { if (state.page !== 'config' || state.rep != null) return; draw(); if (foc) { const b = document.querySelector('.cfg .gd-ni.on'); b && b.focus({ preventScroll: true }); } };
+  // chegou da conta uma configuração salva em outro computador: aplica uma vez, e nunca por cima do que está sendo mudado
+  function remote() { const c = store.cfg; if (!c || !c.on || !c.at || !c.v || c.at === lsGet(LSA) || dirty()) return; lsSet(LSA, c.at); write(c.v); draft = base = null; }
+  function ask(go) {
+    if (asking) return; asking = true;
+    const d = modal('narrow dlg', 'Salvar as alterações?'), cl = d.close; d.close = () => { asking = false; cl(); };
+    d.mb.append(el('p', null, 'Você mudou as configurações e ainda não salvou.'));
+    const f = el('div', 'mf'), mk = (t, c, fn) => { const b = el('button', 'btn sm ' + c, t); b.type = 'button'; b.addEventListener('click', fn); f.append(b); return b; };
+    mk('Cancelar', 'ghost', () => d.close()); mk('Descartar', '', () => { d.close(); discard(); go(); }); const s = mk('Salvar', 'pri', () => { d.close(); save(); go(); });
+    d.m.append(f); s.focus();
+  }
+  const hix = () => window.navigation && navigation.currentEntry ? navigation.currentEntry.index : 0; let at = 0;
+  // a tela ia trocar com mudanças por salvar: volta o endereço e pergunta
+  function guard() {
+    if (state.page !== 'config' || state.rep != null || !dirty() || location.hash === '#configuracoes') return false;
+    const to = location.hash || '#repertorios', j = navH.jump, back = hix() < at; history[back ? 'pushState' : 'replaceState'](null, '', '#configuracoes'); at = hix(); // o Voltar do navegador continua levando à tela anterior
+    navH.jump = null;
+    ask(() => { navH.jump = j; location.hash = to; }); return true;
+  }
+  function leave() { if (!draft) return; hush(); listening = null; if (offSpy) { offSpy(); offSpy = null; } draft = base = null; theme(read().tema); }
+  window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && draft && !topScrim()) { e.preventDefault(); save(); } });
+  // Cancelar e Salvar, no alto da tela
+  function bar() {
+    let b = $('.topbar .cfg-bar');
+    if (!b) {
+      b = el('div', 'cfg-bar'); const st = el('span', 'st'), c = el('button', 'btn sm', 'Cancelar'), s = el('button', 'btn sm pri', 'Salvar'); st.setAttribute('role', 'status'); c.type = s.type = 'button'; s.setAttribute('aria-keyshortcuts', 'Control+S'); s.title = 'Salvar (Ctrl+S)';
+      c.addEventListener('click', cancel); s.addEventListener('click', save); b.append(st, c, s); $('.topbar').append(b);
+    }
+    const on = dirty(), t = on ? 'Alterações não salvas' : '', [st, c, s] = b.children; if (st.textContent !== t) st.textContent = t; c.disabled = s.disabled = !on;
+  }
+
+  /* ---- controles ---- */
+  const foc = (b, k) => { b.dataset.f = k; return b; };
+  const seg = (k, label, opts) => { const g = el('div', 'k-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); opts.forEach(([v, t]) => { const b = foc(el('button', draft[k] === v ? 'on' : null, t), k + v); b.type = 'button'; b.setAttribute('aria-pressed', String(draft[k] === v)); b.addEventListener('click', () => set(k, v)); g.append(b); }); return g; };
+  const sw = (k, label, off) => { const b = foc(el('button', 'k-sw' + (draft[k] ? ' on' : '')), k); b.type = 'button'; b.disabled = !!off; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!draft[k])); b.setAttribute('aria-label', label); b.append(el('i')); b.addEventListener('click', () => set(k, !draft[k])); return b; };
+  const sel = (k, label, opts) => { const s = foc(el('select', 'in k-sel'), k); s.setAttribute('aria-label', label); opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.append(o); }); s.value = draft[k]; s.addEventListener('change', () => set(k, s.value)); return ddSelect(s); };
+  const rng = (k, label, a, z, st, off) => { const w = el('div', 'k-rng'), i = foc(el('input', 'vd-rng'), k), o = el('output'); i.type = 'range'; i.min = a; i.max = z; i.step = st; i.value = draft[k]; i.disabled = !!off; i.setAttribute('aria-label', label); const p = () => { i.style.setProperty('--p', (i.value - a) / (z - a) * 100 + '%'); o.textContent = i.value + '%'; }; p(); i.addEventListener('input', () => { p(); set(k, +i.value, true); }); w.append(i, o); return w; };
+  const stp = (k, label) => { const w = el('div', 'k-stp'), mk = (t, d, n) => { const b = foc(el('button', null, t), k + d); b.type = 'button'; b.setAttribute('aria-label', n); b.disabled = !OK[k](draft[k] + d); b.addEventListener('click', () => set(k, draft[k] + d)); return b; }; w.setAttribute('role', 'group'); w.setAttribute('aria-label', label); w.append(mk('−', -10, 'Diminuir'), el('output', null, draft[k] + '%'), mk('+', 10, 'Aumentar')); return w; };
+  const btn = (t, k, fn, c) => { const b = foc(el('button', 'btn sm' + (c || ''), t), k); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const row = (t, d, ...c) => { const r = el('div', 'k-row'), a = el('div', 'k-tx'); a.append(el('b', null, t)); if (d) a.append(el('p', null, d)); const x = el('div', 'k-ct'); x.append(...c); r.append(a, x); return r; };
+  const sec = (t, ...rows) => { const s = el('section', 'gd-s k-box'), h = el('div', 'gd-sh'), l = el('div', 'gd-list'), n = el('h3', null, t); n.setAttribute('aria-level', '2'); h.append(n); l.append(...rows); s.append(h, l); return s; };
+
+  /* ---- prévia: uma linha de música. Só "Alinhar as barras" precisa de uma segunda, para haver o que alinhar ---- */
+  const LN = '1-.-4-. 6m7-<4-.. 2m7-.-5-. 1', TX = 'refrão\n', CUE = '(Canta a noite, nasce o dia)\n';
+  const draftOf = score => {
+    if (score) return TX + LN; if (cat === 'aparencia') return TX + CUE + LN;
+    if (draft.cols > 1) return ['verso\n1-.-4-. 6m7' + (draft.align ? '\n4 1' : ''), 'refrão\n6m7-<4-.. 1' + (draft.align ? '\n2m7-.-5-. 1' : ''), 'ponte\n2m7 5'].slice(0, draft.cols).join('\n');
+    return TX + LN + (draft.align ? '\n4 57 6m7 1' : '');
+  };
+  function preview() {
+    const p = box; if (!p || !p.isConnected || !draft) return; const o = Object.assign({}, draft, { lat: draft.nomes === 'latina' }), deg = o.nomes === 'numeros', sub = state.sub;
+    const score = cat === 'partitura' || (cat === 'aparencia' && o.abrir === 'score'), r = Cifra.convert({ name: 'x', key: 'Eb', meter: '4/4', bpm: '', draft: draftOf(score) }), ch = el('div', 'chart');
+    p.textContent = ''; p.style.setProperty('--ft', Fontes.fam(o.txt)); p.append(ch); const W = p.clientWidth, q = window.devicePixelRatio || 1; if (!W) return;
+    try { Pref.with(o, () => {
+      if (score) {
+        const pno = pv === 'piano', z = o.zp / 100, w = Math.floor(o.fit || cat === 'aparencia' ? W : W * o.larg / 100); ch.style.width = w + 'px'; ch.style.margin = '0 auto';
+        if (pno) { r.pno = Pno.bind({}, r, r); r.pno.demo = r.pno.fing = o.fing && cat === 'partitura'; }
+        Score.withFont(o.fig, () => Score.print(ch, r, r, viewKey({ key: 'Eb' }, null), { view: pv, deg, W: w - 2, q, sp: Score.fitSp(pno ? 7.4 : 8.8, z, q) })); ch.style.setProperty('--z', z); return;
+      }
+      state.sub = o.sub; const al = o.align && cat === 'cifra', cols = cat === 'cifra' ? o.cols : 1; ch.style.setProperty('--z', cat === 'aparencia' ? o.zc / 100 : .9); renderChart(ch, r, al, deg);
+      if (cat === 'cifra' && o.ann) { const h = ch.querySelector('.c-sec > h3'); if (h) h.after(el('p', 'ann-s', 'Entra só o piano')); }
+      if (cols > 1) { ch.classList.add('k-cols'); ch.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; } if (al) alignChart(ch, cols > 1 ? (W - 32 * (cols - 1)) / cols : W);
+    }); } finally { state.sub = sub; }
+    p.querySelectorAll('button,[tabindex]').forEach(b => { b.tabIndex = -1; });
+  }
+
+  /* ---- ouvir ---- */
+  function hush() { if (stopSnd) stopSnd(); }
+  async function listen(b) {
+    if (stopSnd) { hush(); return; }
+    const end = await Player.demo(Object.assign({}, draft), () => { stopSnd = null; const x = document.querySelector('[data-f="ouvir"]'); if (x) x.textContent = 'Ouvir exemplo'; }); if (!end) return;
+    stopSnd = end; b.textContent = 'Parar';
+  }
+
+  /* ---- pedal: um pedal é um teclado; cada ação tem a sua tecla. Uma tecla trocada vira a tecla original da ação ---- */
+  const KN = { PageDown: 'PgDn', PageUp: 'PgUp', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ' ': 'Espaço' }, kn = k => k ? KN[k] || (k.length === 1 ? k.toUpperCase() : k) : 'Sem tecla', kk = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const PED = [['pAv', 'Avançar na música', 'Próxima tela ou próxima página de colunas.'], ['pMa', 'Música anterior', 'Tocando, volta à seção anterior.'], ['pMp', 'Próxima música', 'Tocando, vai à próxima seção.'], ['pTo', 'Tocar ou pausar', 'Começa o play; tocando, pausa e continua.'], ['pVo', 'Voltar na música', 'Tela anterior ou página de colunas anterior.']];
+  const pedRow = ([k, t, d]) => { const on = listening === k, v = el('span', 'k-key' + (on ? ' on' : draft[k] ? '' : ' no'), on ? 'Pise no pedal…' : kn(draft[k])), b = btn(on ? 'Cancelar' : 'Trocar', k, () => { listening = on ? null : k; draw(); }); b.setAttribute('aria-label', (on ? 'Cancelar: ' : 'Trocar: ') + t); return row(t, d, v, b); };
+  let relay = false;
+  window.addEventListener('keydown', e => {
+    if (relay || ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+    if (listening && draft && !topScrim()) {
+      e.preventDefault(); e.stopImmediatePropagation(); const k = listening, c = kk(e); listening = null; if (c === 'Escape') { draw(); return; }
+      const ot = PED.find(x => x[0] !== k && draft[x[0]] === c); if (ot) { draft[ot[0]] = ''; toast(`“${kn(c)}” saiu de “${ot[1]}” e passou para “${PED.find(x => x[0] === k)[1]}”.`); } set(k, c); return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (state.rep == null && state.page !== 'song') || topScrim() || overModal() || ddEl) return;
+    const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const c = kk(e), a = PED.find(x => Pref.get(x[0]) === c); if (!a || Pref.DEF[a[0]] === c) return;
+    e.preventDefault(); e.stopImmediatePropagation(); relay = true; try { (t && t.isConnected ? t : document.body).dispatchEvent(new KeyboardEvent('keydown', { key: Pref.DEF[a[0]], bubbles: true, cancelable: true, repeat: e.repeat })); } finally { relay = false; }
+  }, true);
+
+  /* ---- páginas ---- */
+  const PAGES = {
+    aparencia: () => [sec('Tema e letra', row('Tema', '', seg('tema', 'Tema', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Igual ao computador']])), row('Letra das cifras', 'Acordes, seções e trechos da música, na tela e na impressão.', sel('txt', 'Letra das cifras', Fontes.TXT))),
+      sec('Ao abrir uma música', row('Forma de leitura', '', seg('abrir', 'Forma de leitura', [['grid', 'Cifra'], ['score', 'Partitura']])), row('Visualização da partitura', '', seg('vis', 'Visualização da partitura', VIS)), row('Partitura no modo palco', '', seg('palco', 'Partitura no modo palco', VIS)), row('Zoom da cifra', '', stp('zc', 'Zoom da cifra')), row('Zoom da partitura', '', stp('zp', 'Zoom da partitura')))],
+    cifra: () => [sec('Acordes', row('Nomes dos acordes', 'Na cifra, na partitura e na impressão.', seg('nomes', 'Nomes dos acordes', [['letras', 'Letras'], ['numeros', 'Números'], ['latina', 'Dó, Ré, Mi']])), row('Acorde menor', '', seg('menor', 'Acorde menor', [['m', 'Cm'], ['-', 'C–']])), row('Bemol e sustenido', 'Na partitura, o símbolo é sempre ♭ e ♯.', seg('acid', 'Bemol e sustenido', [['b', 'b  #'], ['s', '♭  ♯']]))),
+      sec('Ritmo e disposição', row('Escrita da subdivisão', 'Onde o acorde entra dentro do tempo.', seg('sub', 'Escrita da subdivisão', [['count', 'Contagem'], ['figs', 'Figuras'], ['signs', 'Sinais']])), row('Alinhar as barras', 'Compassos um embaixo do outro, até 4 por linha.', sw('align', 'Alinhar as barras')), row('Colunas', '', seg('cols', 'Colunas', draft.align ? [[1, '1'], [2, '2']] : [[1, '1'], [2, '2'], [3, '3']])), row('Mostrar anotações', '', sw('ann', 'Mostrar anotações')))],
+    dados: () => [sec('Arquivo de dados', row('Exportar dados', 'Baixa um arquivo com os repertórios e as cifras.', btn('Exportar', 'exp', openExport)), row('Importar dados', 'Traz os repertórios e as cifras de um arquivo exportado.', btn('Importar', 'imp', openImport))),
+      sec('Entre computadores', row('Usar as mesmas configurações em todos', canSync() ? 'Ao salvar, elas ficam na sua conta e valem em todo computador em que você entrar.' : 'Precisa de uma conta: agora os dados estão só neste navegador.', sw('sync', 'Usar as mesmas configurações em todos os computadores', !canSync())))],
+    partitura: () => [sec('Notação', row('Figuras', 'O desenho das notas, claves e pausas.', seg('fig', 'Figuras', Fontes.FIG)), row('Nome das notas', 'Embaixo da pauta, na visualização Guia.', sw('nn', 'Nome das notas'))),
+      sec('Largura da pauta', row('Ajustar à tela', 'A pauta usa toda a largura disponível.', sw('fit', 'Ajustar à tela')), (() => { const r = row('Largura', draft.fit ? 'Desligue “Ajustar à tela” para escolher.' : 'Não muda a visualização Contínua.', rng('larg', 'Largura da pauta', 50, 100, 5, draft.fit)); r.classList.toggle('off', draft.fit); return r; })()),
+      sec('Piano', row('Estilo dos acordes', 'Como as notas de cada acorde são distribuídas, na pauta e no play.', seg('voic', 'Estilo dos acordes', [['jazz', 'Jazz'], ['pop', 'Pop']])), row('Mostrar dedilhado', '', sw('fing', 'Mostrar dedilhado')))],
+    pedal: () => [sec('O que cada pedal faz', ...PED.map(pedRow)), el('p', 'k-note', 'Serve para pedais que funcionam como teclado. Clique em “Trocar” e pise no pedal ou aperte a tecla.')],
+    play: () => [sec('Contagem', row('Contagem antes do play', '', seg('cont', 'Contagem antes do play', [[0, 'Sem contagem'], [1, '1 compasso'], [2, '2 compassos']])), row('Contar com a nota do tom', 'A contagem soa na nota do tom, para quem canta achar a entrada.', sw('tom', 'Contar com a nota do tom'))),
+      sec('Som', row('Som do metrônomo', '', seg('som', 'Som do metrônomo', [['bipe', 'Bipe'], ['madeira', 'Bloco de madeira'], ['clique', 'Clique']])), row('Volume do metrônomo', '', rng('vm', 'Volume do metrônomo', 0, 100, 5)), row('Volume do piano', '', rng('vp', 'Volume do piano', 0, 100, 5)), row('Testar', 'A contagem e dois acordes, com as escolhas acima.', btn(stopSnd ? 'Parar' : 'Ouvir exemplo', 'ouvir', e => listen(e.currentTarget))))]
+  };
+  function draw() {
+    if (!dirty()) { base = read(); draft = Object.assign({}, base); }
+    if (location.hash === '#configuracoes') at = hix();
+    const w = $('#stage'), a = document.activeElement, f = a && w.contains(a) && a.dataset.f, y0 = f ? a.getBoundingClientRect().top : 0, sc = w.scrollTop, sm = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; if (cat !== 'play') hush();
+    closeDD(false); closePop(); w.textContent = '';
+    const ct = CATS.find(x => x[0] === cat), pg = el('div', 'pgw ga gd-pg cfg'), g = el('div', 'gd'), nv = el('nav', 'gd-nav'), mn = el('div', 'gd-c'), toc = el('nav', 'gd-toc');
+    nv.setAttribute('aria-label', 'Categorias'); nv.append(el('span', 'gd-ng', 'Configurações'));
+    CATS.forEach(([k, t]) => { const b = foc(el('button', 'gd-ni' + (k === cat ? ' on' : ''), t), 'c' + k); b.type = 'button'; if (k === cat) b.setAttribute('aria-current', 'page'); b.addEventListener('click', () => { cat = k; listening = null; draw(); w.scrollTop = 0; }); nv.append(b); });
+    mn.append(el('h1', 'sr', 'Configurações: ' + ct[1])); box = null; let st = null;
+    if (['aparencia', 'cifra', 'partitura'].includes(cat)) {
+      st = el('div', 'k-stick'); const c = el('section', 'k-prev'), h = el('div', 'k-ph'); c.setAttribute('aria-label', 'Prévia'); h.append(el('span', null, 'Prévia')); if (cat === 'aparencia') pv = draft.vis === 'piano' ? 'piano' : 'guia';
+      if (cat === 'partitura') { const s = el('div', 'k-seg s'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Visualização da prévia'); VIS.slice(1).forEach(([v, t]) => { const b = foc(el('button', pv === v ? 'on' : null, t), 'pv' + v); b.type = 'button'; b.setAttribute('aria-pressed', String(pv === v)); b.addEventListener('click', () => { pv = v; draw(); }); s.append(b); }); h.append(s); }
+      box = el('div', 'k-pb'); box.inert = true; c.append(h, box); st.append(c); mn.append(st);
+    }
+    mn.append(...PAGES[cat]());
+    const same = ks => ks.every(k => draft[k] === DEF[k]), rs = (t, k, ks) => { const b = btn(t, k, () => { ks.forEach(x => { draft[x] = DEF[x]; }); theme(draft.tema); draw(); }, ' ghost'); b.disabled = same(ks); return b; }, ft = el('footer', 'k-ft');
+    if (ct[2].length) ft.append(rs(`Restaurar ${ct[1]}`, 'rs', ct[2])); ft.append(rs('Restaurar tudo', 'ra', KEYS)); mn.append(ft);
+    const secs = [...mn.querySelectorAll('.k-box')], off = () => st ? st.offsetHeight : 0;
+    toc.setAttribute('aria-label', 'Nesta página'); toc.append(el('span', 'gd-tt', 'Nesta página')); secs.forEach(s => { const l = el('a', null, s.querySelector('h3').textContent); l.href = '#configuracoes'; l.addEventListener('click', e => { e.preventDefault(); w.scrollTo({ top: w.scrollTop + s.getBoundingClientRect().top - w.getBoundingClientRect().top - off() - 16, behavior: sm }); }); toc.append(l); });
+    g.append(nv, mn, toc); pg.append(g); w.append(pg); preview(); bar(); w.scrollTop = sc;
+    const b = f && w.querySelector(`[data-f="${CSS.escape(f)}"]`); if (b) { b.focus({ preventScroll: true }); if (!b.closest('.gd-nav')) w.scrollTop += b.getBoundingClientRect().top - y0; } // a prévia mudou de altura: o que foi clicado fica no lugar
+    const spy = () => { const ls = [...toc.querySelectorAll('a')], y = w.getBoundingClientRect().top + off() + 60; let i = 0; secs.forEach((s, j) => { if (s.getBoundingClientRect().top <= y) i = j; }); if (w.scrollTop > 0 && w.scrollTop + w.clientHeight >= w.scrollHeight - 2) i = secs.length - 1; ls.forEach((l, j) => l.classList.toggle('on', j === i)); };
+    if (offSpy) offSpy(); w.addEventListener('scroll', spy, { passive: true }); offSpy = () => w.removeEventListener('scroll', spy); spy();
+  }
+  return { draw, guard, leave, remote, dirty, save, cancel, read, go: k => { cat = k; draw(); }, DEF, _set: set, _d: () => draft };
+})();
+function renderConfig() { Cfg.draw(); }
 
 /* início */
 // ao abrir o site, começa sempre na home (Repertórios), mesmo que o endereço aponte para outra tela
