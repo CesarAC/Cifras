@@ -30,5 +30,29 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Próximo repertório",
+      "url": "./?a=proximo",
+      "icons": [
+        {
+          "src": "icones/cifras-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Nova música",
+      "url": "./?a=nova",
+      "icons": [
+        {
+          "src": "icones/cifras-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
