@@ -3976,7 +3976,7 @@ solo
 
 verso ...`;
 const LS_SONGS = 'cifras_songs_v1', LS_SELMAP = 'cifras_selmap_v1', LS_SEL = 'cifras_sel_v1', LS_Z = 'cifras_zoom_v1', LS_VIEW = 'cifras_view_v1', LS_COLS = 'cifras_cols_v1', LS_SIMP = 'cifras_simp_v1', LS_TR = 'cifras_tr_v1';
-const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || 1, view: lsGet(LS_VIEW) === 'score' ? 'score' : 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, align: lsGet('cifras_align_v1') === true, sub: ['count', 'figs', 'signs'].includes(lsGet('cifras_sub_v1')) ? lsGet('cifras_sub_v1') : lsGet('cifras_figs_v1') === true ? 'figs' : 'count', simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
+const state = { page: 'home', rep: null, sel: null, selMap: lsGet(LS_SELMAP) || {}, zoom: lsGet(LS_Z) || .8, view: lsGet(LS_VIEW) === 'score' ? 'score' : 'grid', cols: [2, 3].includes(lsGet(LS_COLS)) ? lsGet(LS_COLS) : 1, align: lsGet('cifras_align_v1') === true, sub: ['count', 'figs', 'signs'].includes(lsGet('cifras_sub_v1')) ? lsGet('cifras_sub_v1') : lsGet('cifras_figs_v1') === true ? 'figs' : 'count', simpMap: lsGet('cifras_simp_map_v1') || {}, tr: lsGet(LS_TR) || {}, dragging: false };
 const trOf = id => ((state.tr && state.tr[id]) || 0) % 12;
 const viewKey = (s, id) => { const k = Cifra.parseKey(s.key); const n = id ? trOf(id) : 0; return k && n ? Cifra.shiftKey(k, n) : k; };
 const metaStr = (s, id) => { const k = viewKey(s, id); const t = Cifra.tempoStr(s.meter, s.bpm); return `(${k ? k.name : (s.key || '?')} · ${s.meter || '?'}${t ? ` · ${t}` : ''})`; };
