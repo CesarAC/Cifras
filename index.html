@@ -530,6 +530,8 @@ body:has(.add-dlg) #toast{bottom:calc(max(16px,(100vh - 760px)/2) + 84px)}
 .sc-svg text{font-family:var(--ft)}
 /* linhas retas (pauta, hastes e barras) sem suavização na tela: a pauta pode começar em fração de pixel e, suavizada, a linha sai em dois tons */
 #stage .sc-svg rect{shape-rendering:crispEdges}
+/* ligaduras e barras inclinadas: imagens de scSmooth sobre o SVG; o traço do SVG só aparece com a nota acesa no play */
+.sc-cv{position:absolute;pointer-events:none;max-width:none;image-rendering:pixelated}.sc-cont .sc-cv{image-rendering:auto}.sc-cv.pnow,.sc-sm>.sc-svg .sm{visibility:hidden}.sc-sm>.sc-svg .ev.pnow .sm{visibility:visible}
 .sc-n{fill:var(--mu);font-weight:550}.sc-x{font-weight:650}.sc-lv{font-style:italic;font-weight:500}
 .sc-pd{fill:var(--hot);stroke:var(--hot)}
 .ev.pnow{fill:var(--hot)}
@@ -6419,7 +6421,7 @@ function renderStage() {
   if (annMode && state.view !== 'text') { const hb = el('div', 'ann-hint'); hb.append(el('span', null, 'Anotando: clique no nome de uma seção ou num compasso para escrever. As anotações são suas e ficam na música.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => { annMode = false; renderStage(); }); hb.append(ok); sa.append(hb); }
   if (sco && scV === 'piano' && PianoUI.ded() && !playing && !annMode) { const h = el('div', 'ann-hint ded-h'); h.append(el('span', null, 'Dedilhado: clique na nota e digite de 1 a 5.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => PianoUI.setDed(false)); h.append(ok); sa.append(h); }
   sa.append(chart);
-  if (sco) { scWatch.draw = () => { PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); }; scWatch.draw(); scWatch(sa); }
+  if (sco) { scWatch.draw = () => { PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); if (chart.isConnected && scRO.sa === sa) scSmooth(); else requestAnimationFrame(scSmooth); }; scWatch.draw(); scWatch(sa); }
   if (sco && keep) { sa.scrollTop = keep; popKeep = Date.now() + 150; } // antes de reabrir a caixa: o lugar dela depende da rolagem
   PianoUI.back(vxOn, false, vxAt); Explorar.mount();
   if (state.align && state.view === 'grid') { alignChart(chart, chartInner(chart)); alWatch(sa); }
@@ -6729,6 +6731,36 @@ const scKey = sa => sa.clientWidth + '@' + window.devicePixelRatio + (Score.view
 function scDpr() { const m = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`); m.addEventListener('change', () => { scRedraw(); scDpr(); }, { once: true }); }
 scDpr();
 const scRO = new ResizeObserver(() => { const sa = scRO.sa; if (!sa || !sa.isConnected || state.view !== 'score') return; const k = scKey(sa); if (k === scRO.k) return; scRO.k = k; clearTimeout(scRO.t); scRO.t = setTimeout(scRedraw, 60); });
+// Com placa de vídeo, o navegador suaviza formas longas com poucos tons: ligaduras e barras inclinadas saem em degraus.
+// Cada uma é desenhada K vezes maior e reduzida pela média (supersampling), numa imagem encaixada nos pixels da tela, logo acima do SVG
+function scSmooth() {
+  const sa = scRO.sa, c = sa && sa.isConnected && state.view === 'score' && sa.querySelector('.chart.score'); if (!c) return;
+  const q = window.devicePixelRatio || 1, K = q < 2 ? 4 : 2, big = scSmooth.big || (scSmooth.big = document.createElement('canvas')), g = big.getContext('2d', { willReadFrequently: true }), all = []; if (!g) return;
+  c.querySelectorAll('.sc-cv').forEach(v => v.remove());
+  let ink = null, rgb = null;
+  c.querySelectorAll('.sc-svg').forEach(s => {
+    const h = s.parentElement, L = s.querySelectorAll('.sm'); if (!L.length || s.closest('.sc-mini')) return;
+    if (!ink) { ink = scSmooth.ink = getComputedStyle(s).fill; rgb = (ink.match(/[\d.]+/g) || [0, 0, 0]).map(Number); if (!/^rgb/.test(ink)) return; }
+    const sx = parseFloat(s.style.left) || 0, F = document.createDocumentFragment();
+    L.forEach(p => {
+      const b = p.getBBox(), m = p.getCTM(), x0 = Math.floor((b.x + m.e) * q) - 1, y0 = Math.floor((b.y + m.f) * q) - 1, w = Math.ceil((b.x + b.width + m.e) * q) + 1 - x0, t = Math.ceil((b.y + b.height + m.f) * q) + 1 - y0;
+      if (!(w > 0 && t > 0) || w * K > 16000) return;
+      const W = w * K, T = t * K; if (big.width < W) big.width = W; if (big.height < T) big.height = T;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, T); g.setTransform(q * K, 0, 0, q * K, (m.e * q - x0) * K, (m.f * q - y0) * K); g.fill(new Path2D(p.getAttribute('d')));
+      const S = g.getImageData(0, 0, W, T).data, cv = document.createElement('canvas'); cv.width = w; cv.height = t; const o = cv.getContext('2d'), I = o.createImageData(w, t), D = I.data;
+      for (let y = 0, i = 0; y < t; y++) for (let x = 0; x < w; x++, i += 4) { let a = 0; for (let j = 0; j < K; j++) for (let z = 0, r = ((y * K + j) * W + x * K) * 4 + 3; z < K; z++, r += 4) a += S[r]; D[i] = rgb[0]; D[i + 1] = rgb[1]; D[i + 2] = rgb[2]; D[i + 3] = a / (K * K); }
+      o.putImageData(I, 0, 0);
+      const e = p.closest('.ev'), hd = p.closest('.sc-lh') ? ' sc-lh' : p.closest('.sc-rh') ? ' sc-rh' : ''; cv.className = 'sc-cv' + (e ? ' ev' : '') + hd; if (e) cv.dataset.c = e.dataset.c; cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = `left:${sx + x0 / q}px;top:${y0 / q}px;width:${w / q}px;height:${t / q}px`; F.append(cv); all.push(cv);
+    });
+    s.after(F); h.classList.add('sc-sm');
+  });
+  // fora do pixel inteiro a imagem seria reamostrada e borraria
+  const f = z => (Math.round(z * q) - z * q) / q, P = all.map(v => { const b = v.getBoundingClientRect(); return [f(b.left), f(b.top)]; });
+  all.forEach((v, i) => { v.style.left = parseFloat(v.style.left) + P[i][0] + 'px'; v.style.top = parseFloat(v.style.top) + P[i][1] + 'px'; });
+}
+// as imagens têm cor fixa: refaz quando o tema muda
+new MutationObserver(() => { const s = state.view === 'score' && document.querySelector('#stage .sc-sm>.sc-svg'); if (s && getComputedStyle(s).fill !== scSmooth.ink) scSmooth(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 function scRedraw() { if (!scRO.sa || !scRO.sa.isConnected || state.view !== 'score' || !scWatch.draw) return; const v = PianoUI.grab(); closePop(); hideTip(); const y = scRO.sa.scrollTop; scWatch.draw(); scRO.sa.scrollTop = y; popKeep = Date.now() + 150; PianoUI.back(v); Explorar.mount(); if (Player.active() && !Player.inEditor()) Player.refresh(); }
 function scWatch(sa) {
   if (scRO.sa !== sa) { scRO.disconnect(); scRO.sa = sa; scRO.k = scKey(sa); scRO.observe(sa); }
@@ -7706,7 +7738,7 @@ const Score = (() => {
     const TE = Math.max(.1, q ? Math.min(.18, 1.5 / (o.sp * q)) : 0), TM = q ? Math.max(.24, Math.min(.33, 3.1 / (o.sp * q))) : .22;
     const arc = (x1, x2, y, up, h) => {
       const s = up ? -1 : 1, L = x2 - x1; y += sn(y + h * s) - (y + h * s); const i = Math.min(L * .3, .4 + L * .17), c = h / .75, d = (TM - TE * .25) / .75, r = n(TE / 2), w = up ? 1 : 0;
-      return `<path d="M${n(x1)} ${n(y)}C${n(x1 + i)} ${n(y + c * s)} ${n(x2 - i)} ${n(y + c * s)} ${n(x2)} ${n(y)}A${r} ${r} 0 0 ${1 - w} ${n(x2)} ${n(y + TE * s)}C${n(x2 - i)} ${n(y + (c + d) * s)} ${n(x1 + i)} ${n(y + (c + d) * s)} ${n(x1)} ${n(y + TE * s)}A${r} ${r} 0 0 ${1 - w} ${n(x1)} ${n(y)}Z"/>`;
+      return `<path class="sm" d="M${n(x1)} ${n(y)}C${n(x1 + i)} ${n(y + c * s)} ${n(x2 - i)} ${n(y + c * s)} ${n(x2)} ${n(y)}A${r} ${r} 0 0 ${1 - w} ${n(x2)} ${n(y + TE * s)}C${n(x2 - i)} ${n(y + (c + d) * s)} ${n(x1 + i)} ${n(y + (c + d) * s)} ${n(x1)} ${n(y + TE * s)}A${r} ${r} 0 0 ${1 - w} ${n(x1)} ${n(y)}Z"/>`;
     };
     // altura da ligadura: nem as pontas nem o meio podem encostar numa linha da pauta
     const lnD = v => v < -.3 || v > 4.3 ? 9 : Math.abs(v - Math.round(v));
@@ -7755,7 +7787,7 @@ const Score = (() => {
       m.beams.forEach(b => {
         const l = b.l, A = l[0], Z = l[l.length - 1], d = b.dir, st = A.st, mx = Math.max(...l.map(p => nb(p.v))), sl = Math.max(-.5, Math.min(.5, Z.tip - A.tip)), dx = Z.sx - A.sx || 1; let off = d > 0 ? Infinity : -Infinity;
         l.forEach(p => { const y = p.tip - d * .35 * (mx - 1) - sl * (p.sx - A.sx) / dx; off = d > 0 ? Math.min(off, y) : Math.max(off, y); }); off = sn(off);
-        const at = x => off + sl * (x - A.sx) / dx, bar = (a, z, k) => { const q = d * sn(k * .75), h = d * tk(ENG.beam); return `<path d="M${n(a)} ${n(at(a) + q)}L${n(z)} ${n(at(z) + q)}V${n(at(z) + q + h)}L${n(a)} ${n(at(a) + q + h)}Z"/>`; };
+        const at = x => off + sl * (x - A.sx) / dx, bar = (a, z, k) => { const q = d * sn(k * .75), h = d * tk(ENG.beam); return `<path class="sm" d="M${n(a)} ${n(at(a) + q)}L${n(z)} ${n(at(z) + q)}V${n(at(z) + q + h)}L${n(a)} ${n(at(a) + q + h)}Z"/>`; };
         l.forEach((p, i) => {
           let s = V(p.sx, p.sf, at(p.sx) + d * .05, ENG.stem); p.bt = at(p.sx); const nx = l[i + 1], pv = l[i - 1], h = STM / 2;
           for (let k = 0; k < nb(p.v); k++) { if (nx && nb(nx.v) > k) s += bar(p.sx - h, nx.sx + h, k); else if (!(pv && nb(pv.v) > k)) s += i ? bar(p.sx - 1.1, p.sx + h, k) : bar(p.sx - h, p.sx + 1.1, k); }
