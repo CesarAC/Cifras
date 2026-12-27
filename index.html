@@ -1982,12 +1982,12 @@ html.mob .tbl.cif tr.click:active{background:var(--hover)}
 /* ---- folhas que sobem de baixo ---- */
 #mBack{position:fixed;inset:0;z-index:84;display:none;background:rgba(0,0,0,.55);touch-action:none}#mBack.on{display:block}
 #mBack.on.clr{background:none}
-html.mob body>.mnu,html.mob body>.trp,html.mob body>.dd,html.mob body>.pop,html.mob body>.tb-pop,html.mob .app>aside.rep,html.mob body>.spop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:min(82dvh,720px)!important;margin:0!important;padding:0 16px calc(18px + var(--sb))!important;border-radius:24px 24px 0 0;border:0;border-top:1px solid var(--popBd);box-shadow:0 -16px 48px rgba(0,0,0,.4);z-index:86!important;overflow-y:auto;overscroll-behavior:contain;animation:mUp .24s cubic-bezier(.2,.85,.25,1)}
+html.mob body>.mnu,html.mob body>.trp,html.mob body>.dd,html.mob body>.pop,html.mob body>.tb-pop,html.mob body>.ann-pop,html.mob .app>aside.rep,html.mob body>.spop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:min(82dvh,720px)!important;margin:0!important;padding:0 16px calc(18px + var(--sb))!important;border-radius:24px 24px 0 0;border:0;border-top:1px solid var(--popBd);box-shadow:0 -16px 48px rgba(0,0,0,.4);z-index:86!important;overflow-y:auto;overscroll-behavior:contain;animation:mUp .24s cubic-bezier(.2,.85,.25,1)}
 html.mob body>.dd{z-index:97!important}
 @keyframes mUp{from{transform:translateY(60%);opacity:.4}}
 @media(prefers-reduced-motion:reduce){html.mob body>*,html.mob .app>aside.rep{animation:none!important}}
 .sh-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px 4px;padding:18px 10px 8px 20px;background:inherit;touch-action:none;border-radius:24px 24px 0 0;font-size:17px;font-weight:650;color:var(--tx)}
-html.mob .mnu,html.mob .trp,html.mob .dd,html.mob .pop,html.mob .tb-pop{background:var(--pop)}
+html.mob .mnu,html.mob .trp,html.mob .dd,html.mob .pop,html.mob .tb-pop,html.mob .ann-pop{background:var(--pop)}
 .sh-h::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:9px;background:var(--bd2)}
 .sh-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.mob .sh-h .ib{flex:none;width:44px!important;height:44px!important;background:none!important;border-radius:50%;color:var(--mu)}
@@ -2145,7 +2145,6 @@ html.mob .gd-ni+.gd-ni{box-shadow:inset 0 1px 0 var(--bd2)}
 html.mob .gd-ng+.gd-ni,html.mob .gd-ni:first-child{border-top-left-radius:18px;border-top-right-radius:18px;box-shadow:none}
 html.mob .gd-ni:last-child,html.mob .gd-ni:has(+.gd-ng){border-bottom-left-radius:18px;border-bottom-right-radius:18px}
 html.mob .gd-ni:active{background:var(--panel2)}
-html.mob .m-ii{flex:none;width:24px;display:flex;justify-content:center;color:var(--mu)}html.mob .m-ii svg{width:19px;height:19px;font-size:19px}
 html.mob .m-it{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}html.mob .m-it b{font-size:15.5px;font-weight:600}html.mob .m-it small{font-size:13px;color:var(--mu)}
 html.mob .gd-ni>svg:last-child{flex:none;width:11px;height:11px;font-size:11px;color:var(--fa)}
 html.mob .m-sh{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:6px;height:60px;margin:0 -16px;padding:0 16px 0 6px;background:var(--mbg)}
@@ -2281,7 +2280,7 @@ html.mob .mnu button:not(.ib):not(.mt),html.mob .dd button:not(.ib){min-height:4
 html.mob .mb-bar>button svg{width:18px;height:18px;font-size:18px}html.mob .mb-bar>.ib,html.mob .mb-bar>.tbtn{font-size:11px}
 html.mob .rep-t h2.sr{font-size:17px}html.mob .rep-h .tools .ib{font-size:16px}html.mob .it .t{font-size:15px}html.mob .it .n{font-size:13px}html.mob .addrow{font-size:14.5px}
 html.mob .tb-o,html.mob .edm .lb .op{font-size:14.5px}
-html.mob .m-it b{font-size:14.5px}html.mob .m-it small{font-size:12.5px}html.mob .m-ii svg{width:17px;height:17px;font-size:17px}html.mob .m-sh h1{font-size:18px}
+html.mob .m-it b{font-size:14.5px}html.mob .m-it small{font-size:12.5px}html.mob .m-sh h1{font-size:18px}
 html.mob .m-ex .ib.sm{height:64px;font-size:11.5px}html.mob .m-ex .ib svg{width:17px;height:17px}
 html.mob .mnu button.mt svg{width:17px;height:17px}
 html.mob .sh-h .ib svg,html.mob .rep-h .ib[aria-label^="Fechar"] svg{width:14px!important;height:14px!important;font-size:14px}
@@ -2295,6 +2294,56 @@ html.mob .mnu button.mt svg.m-wv{width:23px;height:18px;margin:-.5px 0}
 /* onda do timbre: em traço e mais larga que os outros ícones */
 svg.i.m-wv{width:18px;height:14.4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .mnu button svg.i.m-wv{margin:0 -2px}
+/* anotações: cor própria, sem barra lateral */
+:root{--ann:#F2B8A2}:root[data-theme="light"]{--ann:#9A4527}
+.ann-s{display:flex;align-items:baseline;gap:.55em;margin:6px 0 2px;padding:3px 10px 3px 8px;border:0;border-radius:8px;background:color-mix(in srgb,var(--ann) 11%,transparent);color:var(--ann);font-weight:500}
+.ann-s svg.i{width:.92em;height:.92em;transform:translateY(.1em);opacity:.85}.ann-s span{min-width:0}
+.ann-m{background:color-mix(in srgb,var(--ann) 13%,var(--bg));color:var(--ann);font-weight:500;border-radius:5px}
+#prt{--ann:#333}
+#stage .ann-s,#stage .ann-m{cursor:pointer}#stage .ann-s:hover{background:color-mix(in srgb,var(--ann) 18%,transparent)}#stage .ann-m:hover{background:color-mix(in srgb,var(--ann) 22%,var(--bg))}
+body.playmode #stage .ann-s,body.playmode #stage .ann-m,body.stage #stage .chart:not(.annon) :is(.ann-s,.ann-m){cursor:inherit;pointer-events:none}
+.chart.annon .c-sec>h3,.chart.annon .m[data-pid]{cursor:pointer}
+.chart.annon:not(.score) .c-sec>h3{width:fit-content}
+.chart.annon .m[data-pid]:hover,.chart .m.ann-on.ann-on{background:color-mix(in srgb,var(--ann) 12%,transparent)}
+.chart.annon .c-sec>h3:hover,.chart .c-sec>h3.ann-on{background:none;color:var(--ann)}
+.chart.annon:not(.score) .c-sec>h3:not(:has(+.ann-s))::after{content:"+ Anotar";font-family:'Instrument Sans',system-ui,sans-serif;font-size:max(11.5px,calc(11.5px*var(--z)));font-weight:550;letter-spacing:0;text-transform:none;color:var(--ann);opacity:.7;margin-left:4px}
+.chart.annon:not(.score) .c-sec>h3:hover::after{opacity:1}
+.tools.anm>:not(.annbar){display:none!important}
+.annbar{display:flex;align-items:center;gap:12px;min-height:36px}
+.annbar>svg.i{width:15px;height:15px;color:var(--ann);flex:none}.annbar p{display:flex;align-items:baseline;gap:10px;margin:0 6px 0 -2px;font-size:13px;color:var(--mu)}.annbar b{font-weight:650;color:var(--tx)}
+.ann-pop.an{width:320px;padding:14px;border-radius:18px;background:var(--pop);border-color:var(--popBd);box-shadow:var(--shadow);animation:pin .12s ease-out}
+.an-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px;font-size:14px}.an-h b{font-weight:650}.an-h span{font-size:12.5px;color:var(--mu)}
+.ann-pop.an textarea{display:block;resize:none;min-height:62px;max-height:180px;padding:9px 12px;border-radius:12px;outline:0;transition:border-color .15s}.ann-pop.an textarea:focus{border-color:var(--ann)}
+.ann-pop.an .f{justify-content:flex-end;gap:6px;margin-top:12px}
+.an-del{display:inline-flex;align-items:center;gap:7px;height:34px;margin:0 auto 0 0;padding:0 8px 0 2px;border:0;background:none;color:var(--mu);font:inherit;font-size:13px;font-weight:550;cursor:pointer}.an-del svg{width:12px;height:12px}.an-del:hover{color:var(--dan)}
+@media (prefers-reduced-motion:reduce){.ann-pop.an{animation:none}}
+html:not(.mob) .ann-hint.ded-h{width:fit-content}
+.trf{justify-content:center}
+html.mob .tools.anm .annbar{grid-column:1/-1;min-height:0;height:var(--bh);padding:0 10px}html.mob .annbar p{flex:1;min-width:0;flex-direction:column;gap:1px;margin:0;font-size:12.5px}html.mob .annbar b{font-size:14px}html.mob .annbar .tbtn{height:44px;padding:0 18px;font-size:14px}
+html.mob .ann-pop.an{padding-bottom:calc(16px + var(--sb))!important}html.mob .ann-pop.an textarea{font-size:16px;min-height:84px}html.mob .ann-pop.an .btn{height:44px;padding:0 20px;font-size:14px}html.mob .an-del{height:44px;font-size:14px}
+/* Configurações no celular: medidas menores, escolhas curtas na mesma linha do nome */
+html.mob body.pg-config .app,html.mob body.pg-guia .app{background:var(--mbg);min-height:100dvh}
+html.mob .pg-config .gd-nav,html.mob body.pg-config .gd-nav{margin-top:14px}
+html.mob body.pg-config .gd-ni{min-height:54px;padding:8px 14px 8px 16px}html.mob body.pg-config .m-it{gap:1px}html.mob body.pg-config .m-it b{font-size:14px;font-weight:550}html.mob body.pg-config .m-it small{font-size:12px}html.mob body.pg-config .gd-ni>svg:last-child{width:9px;height:9px;font-size:9px}
+html.mob .gd-ng+.gd-ni,html.mob body.pg-config .gd-ni:first-child{border-top-left-radius:16px;border-top-right-radius:16px}html.mob body.pg-config .gd-ni:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+html.mob body.pg-config .m-sh{height:52px}html.mob body.pg-config .m-sh h1{font-size:17px}html.mob body.pg-config .m-sh .ib{font-size:16px}
+html.mob .k-stick{top:52px;padding-bottom:10px}html.mob .k-prev{border-radius:16px}html.mob .k-ph{min-height:34px;padding:5px 5px 0 14px}html.mob .k-ph>span{font-size:11.5px}html.mob .k-pb{max-height:170px;margin:0 5px 0 14px;padding:2px 0 12px}
+html.mob .k-box,html.mob .k-stick+.k-box{margin-top:20px}html.mob .k-box .gd-sh{margin:0 4px 6px 16px}html.mob .k-box .gd-sh h3{font-size:12px;font-weight:550}
+html.mob .k-box .gd-list{border-radius:16px}html.mob .gd-list>.k-row{min-height:52px;padding:8px 14px 8px 16px;gap:8px 14px}
+html.mob .k-tx b{font-size:14px;font-weight:550}html.mob .k-tx p{margin-top:1px;font-size:12px;line-height:1.4}
+html.mob .k-seg{padding:2px}html.mob .k-seg button,html.mob .k-ph .k-seg button{position:relative;height:34px;padding:0 13px;font-size:12.5px;font-weight:550}html.mob .k-seg button::after{content:"";position:absolute;inset:-7px 0}html.mob .k-ph .k-seg button{height:28px;padding:0 11px;font-size:12px}html.mob .k-ph .k-seg button::after{inset:-9px 0}
+html.mob .k-row:has(.k-seg):not(:has(.k-seg button:nth-child(3))) .k-tx{flex:1 1 0}html.mob .k-ct:has(.k-seg):not(:has(button:nth-child(3))){flex:0 0 auto}
+html.mob select.in.k-sel,html.mob .k-ct .ddw,html.mob .k-ct .dds{height:42px;font-size:13.5px}
+html.mob .k-row:has(.k-rng) .k-tx{flex:0 0 100%}html.mob .k-rng input{height:32px}html.mob .k-row:has(.k-rng){gap:0}html.mob .k-rng output,html.mob .k-stp output{font-size:12.5px}
+html.mob .k-stp{padding:2px}html.mob .k-stp button{position:relative;width:40px;height:34px;font-size:15px}html.mob .k-stp button::after{content:"";position:absolute;inset:-6px 0}html.mob .k-stp output{min-width:44px}
+html.mob .k-sw{width:42px;height:25px}html.mob .k-sw i{top:3.5px;left:3.5px;width:18px;height:18px}
+html.mob .k-key{min-width:44px;padding:5px 9px;font-size:12px}
+html.mob .k-ct .btn.sm,html.mob .k-ft .btn{position:relative;height:36px;padding:0 14px;font-size:12.5px}html.mob .k-ct .btn.sm::after,html.mob .k-ft .btn::after{content:"";position:absolute;inset:-5px 0}
+html.mob .k-ft{margin:14px 0 0 2px}html.mob .k-note{margin:0 16px 10px;font-size:12.5px;line-height:1.45}
+html.mob .cfg-bar{padding:8px 16px calc(8px + var(--sb));gap:8px}html.mob .cfg-bar .btn{height:44px;font-size:14px}html.mob .cfg-bar .st{font-size:12px}
+html.mob .k-ct .ddw>*,html.mob .k-ct .k-sel{font-size:13.5px!important}
+html.mob .k-ct .k-seg:has(button:nth-child(3)) button{padding:0 4px}
+html.mob:not([data-theme=dark]) .k-prev{background:var(--panel)}
 </style>
 </head>
 <body>
@@ -4391,7 +4440,7 @@ function setPlay(on, mute, from) {
   if (!on) { Player.stop(true); document.body.classList.remove('playmode'); renderStage(); const b = document.querySelector('[data-act="play"]'); b && b.focus(); return; }
   const s = state.sel && store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const bpm = Number(String(s.bpm || '').replace(',', '.'));
-  closePop(); closeMenu(false); closeTranspose(false); hideTip(); AutoScroll.close(); Video.stop();
+  closePop(); closeMenu(false); closeTranspose(false); hideTip(); annClose(); annMode = false; AutoScroll.close(); Video.stop();
   document.body.classList.add('playmode');
   Player.start({ r: stageV || stageR, bpm: bpm > 0 ? bpm : 80, meter: s.meter || '4/4', song: state.sel, onState: playState, mute: !!mute, arr: (stageV && stageV.arranged) ? null : arrNow(stageR), from, tom: (viewKey(s, state.sel) || {}).name });
   if (!(bpm > 0)) toast(`Esta música não tem andamento: ${mute ? 'rolando' : 'tocando'} a ♩ = 80. Informe o tempo no editor.`);
@@ -4773,7 +4822,7 @@ function paintAnn(chart, r, s, print) {
   const M = annMap(r);
   Object.entries(A.s || {}).forEach(([k, v]) => {
     const i = M.fix(+k, v.n); if (i < 0 || !v.t) return;
-    chart.querySelectorAll(`.c-sec[data-line="${M.secs[i].line}"] > h3`).forEach(h => { const a = el('p', 'ann-s', v.t); a.dataset.ann = 's:' + i; h.after(a); });
+    chart.querySelectorAll(`.c-sec[data-line="${M.secs[i].line}"] > h3`).forEach(h => { const a = el('p', 'ann-s'); a.innerHTML = ic('note'); a.append(el('span', null, v.t)); a.dataset.ann = 's:' + i; h.after(a); });
   });
   const pidOf = new Map(); M.byPid.forEach((v, pid) => pidOf.set(v.si + ':' + v.ord, pid));
   Object.entries(A.m || {}).forEach(([k, v]) => {
@@ -4781,21 +4830,33 @@ function paintAnn(chart, r, s, print) {
     chart.querySelectorAll(`.m[data-opid="${pid}"], .m[data-pid="${pid}"]:not([data-opid])`).forEach(m => { m.classList.add('has-ann'); const t = el('span', 'ann-m', v.t); t.title = v.t; m.append(t); });
   });
 }
-function annClose() { if (annPop) { annPop.remove(); annPop = null; } }
-// editor pequeno junto do que foi clicado
-function annEdit(anchor, title, val, onSave) {
+function annClose() { if (annPop) { annPop.remove(); annPop = null; } document.querySelectorAll('.ann-on').forEach(x => x.classList.remove('ann-on')); }
+// barra do modo de anotar: ocupa o lugar das ferramentas da música
+function annBar() {
+  const b = el('div', 'annbar tg-stage'); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anotações');
+  b.innerHTML = ic('note'); const t = el('p'); t.append(el('b', null, 'Anotando'), el('span', null, MOB ? 'Toque numa seção ou num compasso' : 'Clique numa seção ou num compasso'));
+  const ok = el('button', 'tbtn stgb', 'Concluir'); ok.type = 'button'; if (!MOB) ok.append(el('kbd', null, 'Esc')); ok.addEventListener('click', () => toggleAnn()); b.append(t, ok); return b;
+}
+// caixa junto do que foi clicado (no celular, folha embaixo)
+function annEdit(anchor, name, kind, val, onSave) {
   annClose(); closePop(); hideTip();
-  const p = el('div', 'ann-pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', title);
-  const ta = el('textarea'); ta.value = val || ''; ta.rows = 3; ta.maxLength = 280; ta.placeholder = 'Ex.: entra só o pad; segura o último acorde';
-  const f = el('div', 'f'), del = el('button', 'btn sm ghost', 'Apagar'), c = el('button', 'btn sm', 'Cancelar'), o = el('button', 'btn sm pri', 'Salvar');
-  [del, c, o].forEach(b => { b.type = 'button'; }); del.disabled = !val; del.style.marginRight = 'auto';
-  del.addEventListener('click', () => { annClose(); onSave(''); }); c.addEventListener('click', annClose); o.addEventListener('click', () => { const t = ta.value.trim(); annClose(); onSave(t); });
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); o.click(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); annClose(); anchor.focus && anchor.focus(); } });
-  f.append(del, c, o); p.append(el('div', 'h', title), ta, f); document.body.append(p); annPop = p;
-  const rc = anchor.getBoundingClientRect(), W = p.offsetWidth, H = p.offsetHeight;
-  p.style.left = Math.max(12, Math.min(innerWidth - W - 12, rc.left)) + 'px';
-  p.style.top = (rc.bottom + 8 + H > innerHeight - 12 ? Math.max(12, rc.top - H - 8) : rc.bottom + 8) + 'px';
-  ta.focus(); ta.select();
+  const p = el('div', 'ann-pop an'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Anotação: ' + [name, kind].filter(Boolean).join(', '));
+  const ta = el('textarea'); ta.value = val || ''; ta.rows = 2; ta.maxLength = 280; ta.placeholder = 'Ex.: entra só o pad'; ta.setAttribute('aria-label', 'Texto da anotação');
+  const h = el('div', 'an-h'), f = el('div', 'f'), c = el('button', 'btn sm ghost', 'Cancelar'), o = el('button', 'btn sm pri', 'Salvar'); [c, o].forEach(b => { b.type = 'button'; });
+  h.append(el('b', null, name || kind)); if (name && kind) h.append(el('span', null, kind));
+  const save = () => { const t = ta.value.trim(); annClose(); if (t !== (val || '')) onSave(t); };
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 180) + 'px'; o.disabled = !val && !ta.value.trim(); };
+  if (val) { const del = el('button', 'an-del'); del.type = 'button'; del.innerHTML = ic('del'); del.append('Apagar'); del.addEventListener('click', () => { annClose(); onSave(''); }); f.append(del); }
+  c.addEventListener('click', annClose); o.addEventListener('click', save); ta.addEventListener('input', grow);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); annClose(); anchor.focus && anchor.focus(); } });
+  f.append(c, o); if (!MOB) p.append(h); p.append(ta, f); document.body.append(p); annPop = p; anchor.classList.add('ann-on'); grow();
+  if (MOB) Mob.dress(p, [name, kind].filter(Boolean).join(' · '), annClose);
+  else {
+    const rc = anchor.getBoundingClientRect(), W = p.offsetWidth, H = p.offsetHeight;
+    p.style.left = Math.max(12, Math.min(innerWidth - W - 12, rc.left)) + 'px';
+    p.style.top = (rc.bottom + 10 + H > innerHeight - 12 ? Math.max(12, rc.top - H - 10) : rc.bottom + 10) + 'px';
+  }
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 // grafia simplificada e modo de anotação: ficam no menu ⋯ e nas teclas G e Shift+N
 function toggleSimp() {
@@ -4806,7 +4867,7 @@ function toggleSimp() {
   toast(v ? 'Grafia simplificada nesta cifra.' : 'Grafia original restaurada nesta cifra.');
 }
 function toggleAnn() {
-  if (!stageR || !stageR.ok || state.view === 'text') return;
+  if (!stageR || !stageR.ok || state.view === 'text' || (!annMode && Player.active())) return;
   if (PianoUI.ded()) PianoUI.setDed(false); annMode = !annMode; if (annMode && !annShow()) lsSet(LS_ANNV, true); renderStage();
 }
 async function annSave(kind, key, name, text) {
@@ -4818,7 +4879,7 @@ async function annSave(kind, key, name, text) {
 }
 // no modo anotar, o clique no nome da seção ou no compasso abre a anotação (e não o quadro do acorde)
 document.addEventListener('click', e => {
-  if (!annMode || !e.target.closest) return;
+  if (!e.target.closest || (!annMode && (!e.target.closest('.ann-s,.ann-m') || state.stage || Player.active() || PianoUI.ded()))) return;
   const st = e.target.closest('#stage .chart'); if (!st) return;
   const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const M = annMap(stageR);
@@ -4833,14 +4894,14 @@ function annEditSec(sec) {
   const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok || !sec) return;
   const M = annMap(stageR), A = s.ann || {}, i = M.secs.findIndex(x => String(x.line) === sec.dataset.line); if (i < 0) return;
   const nm = M.secs[i].name, cur = Object.entries(A.s || {}).find(([k, v]) => M.fix(+k, v.n) === i);
-  annEdit(sec.querySelector(':scope > h3') || sec, 'Anotação · ' + nm, cur && cur[1].t, t => { if (cur && +cur[0] !== i) delete s.ann.s[cur[0]]; annShowOn(t); annSave('s', String(i), nm, t); });
+  annEdit(sec.querySelector(':scope > h3') || sec, Cifra.titleCase(nm), '', cur && cur[1].t, t => { if (cur && +cur[0] !== i) delete s.ann.s[cur[0]]; annShowOn(t); annSave('s', String(i), nm, t); });
 }
 function annEditMeasure(m) {
   const s = store.songs.get(state.sel); if (!s || !stageR || !stageR.ok) return;
   const M = annMap(stageR), A = s.ann || {}, at = M.byPid.get(opidOf(m)); if (!at) return;
   const nm = at.si >= 0 ? M.secs[at.si].name : '', key = at.si + ':' + at.ord;
   const cur = Object.entries(A.m || {}).find(([k, v]) => { const [a, o] = k.split(':'); return +o === at.ord && M.fix(+a, v.n) === at.si; });
-  annEdit(m, 'Anotação · ' + (nm ? nm + ', ' : '') + 'compasso ' + (at.ord + 1), cur && cur[1].t, t => { if (cur && cur[0] !== key) delete s.ann.m[cur[0]]; annShowOn(t); annSave('m', key, nm, t); });
+  annEdit(m, nm ? Cifra.titleCase(nm) : '', 'Compasso ' + (at.ord + 1), cur && cur[1].t, t => { if (cur && cur[0] !== key) delete s.ann.m[cur[0]]; annShowOn(t); annSave('m', key, nm, t); });
 }
 /* edição rápida pelo menu do botão direito: um compasso ou o nome de uma seção, direto no rascunho, conferido antes de salvar */
 // posições dos compassos numa linha do rascunho (como o leitor divide: espaço dentro de ( ) e [ ] não separa)
@@ -5691,7 +5752,7 @@ const GD = {
               ['Timbre da música', 'Um lembrete do som principal do teclado em cada música, sozinho ou combinado (por exemplo, “Wurly + Grand Piano”). Clique em “Timbre”, ao lado do tom e do andamento, e marque até três. Se o seu não estiver na lista, digite o nome e tecle Enter para criar. Na lista, os botões ao lado de cada nome renomeiam e excluem o timbre, também nas músicas que o usam; o aviso permite desfazer. O timbre fica na própria música, vale em todos os repertórios e aparece embaixo do nome na lista do repertório.'],
               ['Rolagem automática', 'O botão “Rolagem automática” (tecla R) abre uma barra embaixo da tela e a cifra começa a descer sozinha, sem som. A velocidade vai de 1 (devagar, o boneco andando) a 10 (rápido, o boneco correndo) e fica guardada para cada música. Espaço pausa e continua, Shift+← e Shift+→ mudam a velocidade, Esc fecha. Para a cifra acompanhar o andamento exato, use o play (P); para só rolar sem ouvir o piano, desligue o som no dock (S).'],
               ['Arranjo no repertório', 'Dentro de um repertório, o botão “Arranjo” (tecla A) abre o editor. No alto ficam as versões da música, com a duração de cada uma: “Ordem da cifra” e as que você salvou (por exemplo “Culto” e “Curta”). No meio, a trilha: cada bloco é uma seção, com a sigla (I para Intro, A para Parte A, C para Coro, It para Interlúdio) e largura proporcional ao tempo, sob uma régua de minutos; passadas seguidas da mesma seção viram um bloco só com ×n. Arraste os blocos para reordenar; selecione um para mudar as vezes (− +), mover ou tirar; clique numa seção da cifra para acrescentar no fim, ou arraste para a posição. Mexer na ordem da cifra cria uma versão nova, que você pode renomear. As versões ficam na música e cada repertório escolhe a sua em “Usar”; escolher “Ordem da cifra” tira o arranjo daquele repertório. A cifra continua como foi escrita, o play segue a versão escolhida e o botão “Arranjo” fica aceso quando há uma.'],
-              ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
+              ['Anotações pessoais', 'No menu ⋯, “Anotar” (ou Shift+N) liga o modo de anotação: clique no nome de uma seção ou num compasso para escrever um lembrete (por exemplo, “entra só o pad”). A anotação da seção aparece abaixo do nome; a do compasso, embaixo dele. Para concluir, use o botão ou a tecla Esc. Para mudar ou apagar uma anotação, clique nela, mesmo fora desse modo. As anotações ficam na própria música e aparecem em todos os repertórios; no menu “⋯”, “Ocultar anotações” esconde todas.'],
               ['Barra da música', 'Os botões seguem a ordem do uso: primeiro a forma de leitura (cifra ou partitura); depois tocar, rolagem automática e vídeo; em seguida preparar a música (tom; num repertório, arranjo; na partitura Piano, dedilhado); depois o texto (tamanho do texto, barras alinhadas, escrita da subdivisão e colunas); por fim editar e o menu ⋯, que guarda o que se usa menos: anotar, mostrar ou ocultar anotações, mostrar ou ocultar o dedilhado, simplificar a grafia, copiar, baixar, imprimir, exportar a partitura Piano e repertórios da música. À direita, o modo palco.'],
               ['Barras alinhadas', 'O botão de barras (tecla B) arruma a cifra numa grade: todas as barras de compasso ficam uma embaixo da outra, com até 4 compassos por linha. Cada coluna tem a largura do maior compasso que cai nela; se a tela não comporta 4, cabem 3, 2 ou 1. Linhas com mais compassos continuam na linha de baixo. A escolha fica guardada e vale para todas as músicas. Com as barras alinhadas, as colunas vão até 2 (sem elas, até 3). Os acordes se distribuem no espaço de cada compasso. Em colunas, se uma seção for mais alta que a tela, a cifra rola na vertical e nunca fica embaixo do navegador de músicas do repertório.'],
               ['Escrita da subdivisão', 'Só aparece quando a música tem subdivisão (acordes ou notas com “>”, “<” ou “<<”). O botão (tecla S) troca a forma de escrever onde cada acorde cai dentro do tempo, na ordem: contagem, figuras e sinais. Contagem é a contagem tradicional “1 e & a”: o acorde mostra “e”, “&” ou “a” antes do nome. Figuras põe, sobre cada acorde de um tempo subdividido, a figura de quanto ele dura dentro do tempo: semicolcheia, colcheia ou colcheia pontuada; se o tempo começa com o acorde anterior ainda soando, a figura dele aparece apagada antes. Sinais mostra “>”, “<” e “<<”, como no rascunho. Só a escrita muda, nunca o ritmo. A escolha fica guardada e vale para todas as músicas.'],
@@ -6873,6 +6934,7 @@ function renderStage() {
     annItems: [['note', annMode ? 'Concluir anotações' : 'Anotar', () => toggleAnn(), !r.ok || state.view === 'text'], ...(annCount(s) ? [['note', annShow() ? 'Ocultar anotações' : 'Mostrar anotações', () => { lsSet(LS_ANNV, !annShow()); renderStage(); }]] : [])],
     simpItem: simpOf(state.sel) || (r.ok && r.rare.length) ? ['wand', simpOf(state.sel) ? 'Mostrar grafia original' : 'Simplificar grafia', () => toggleSimp()] : 0 });
   else head.append(tt, tools);
+  if (annMode && state.view !== 'text' && !playing) { const tb = head.querySelector('.tools'); if (tb) { tb.classList.add('anm'); tb.append(annBar()); } }
   $('#stageHead').append(head, el('div', 'rule'));
   Video.sync();
   Explorar.frame(sco && scV === 'piano' && r.ok && !playing);
@@ -6884,7 +6946,6 @@ function renderStage() {
   const chart = el('div', 'chart'); chart.style.setProperty('--z', state.zoom);
   if (state.view === 'text') chart.append(el('pre', 'plain', r.text.split('\n').slice(2).join('\n')));
   else if (!sco) { renderChart(chart, rv, state.align, state.deg); paintAnn(chart, r, s); }
-  if (annMode && state.view !== 'text') { const hb = el('div', 'ann-hint'); hb.append(el('span', null, (MOB ? 'Toque no nome de uma seção ou num compasso para anotar.' : 'Anotando: clique no nome de uma seção ou num compasso para escrever. As anotações são suas e ficam na música.'))); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => { annMode = false; renderStage(); }); hb.append(ok); sa.append(hb); }
   if (sco && scV === 'piano' && PianoUI.ded() && !playing && !annMode) { const h = el('div', 'ann-hint ded-h'); h.append(el('span', null, 'Dedilhado: clique na nota e digite de 1 a 5.')); const ok = el('button', 'btn sm', 'Concluir'); ok.type = 'button'; ok.addEventListener('click', () => PianoUI.setDed(false)); h.append(ok); sa.append(h); }
   sa.append(chart);
   if (sco) { scWatch.draw = () => { PianoUI.bind(state.sel, r, rv); Score.draw(chart, rv, r, viewKey(s, state.sel), state.deg); paintAnn(chart, r, s); if (chart.isConnected && scRO.sa === sa) scSmooth(); else requestAnimationFrame(scSmooth); }; scWatch.draw(); scWatch(sa); }
@@ -7102,7 +7163,7 @@ document.addEventListener('keydown', e => {
   if (act === 'metro') { if (document.querySelector('.scrim') || popEl || Player.active() || !document.querySelector('#stageHead')) return; e.preventDefault(); const on = !Player.metro().on; Player.setMetro({ on }); toast(on ? 'Metrônomo ligado: o clique toca junto no play.' : 'Metrônomo desligado.'); return; }
   // T e M também fecham o próprio painel; com outro painel aberto, nada acontece
   if (document.querySelector('.scrim') || popEl || ddEl || (trEl && act !== 'tr') || (mnuEl && act !== 'more')) return;
-  const b = document.querySelector(`#stageHead [data-act="${act}"]`); if (!b || b.disabled || !b.offsetParent) return;
+  const b = document.querySelector(`#stageHead [data-act="${act}"]`); if (!b || b.disabled || (!b.offsetParent && !(annMode && /^(zin|zout|cols|align)$/.test(act)))) return;
   e.preventDefault();
   if (act !== 'tr' && act !== 'more' && act !== 'edit') { kbQuiet = Date.now() + 1500; const a = document.activeElement; a && a !== document.body && a.closest && a.closest('#stageHead') && a.blur(); }
   if (act === 'more' && mnuEl) { closeMenu(false); return; }
@@ -7246,7 +7307,7 @@ window.addEventListener('resize', () => { if (document.body.classList.contains('
 let stageFs = false;
 function setStage(on, viaKey) {
   if (on && state.rep == null && state.page !== 'song') return;
-  state.stage = on; document.body.classList.toggle('stage', on); document.body.classList.remove('mctl');
+  annClose(); annMode = false; state.stage = on; document.body.classList.toggle('stage', on); document.body.classList.remove('mctl');
   closeMenu(false); closeTranspose(false); closePop(); hideTip();
   if (on) {
     setRepOverlay(false, 'instant');
@@ -7277,6 +7338,7 @@ document.addEventListener('keydown', e => {
   const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
   if (document.querySelector('.scrim') || popEl || trEl || mnuEl || tbEl) return;
   if ((e.key === 'f' || e.key === 'F') && (state.rep != null || state.page === 'song')) { e.preventDefault(); setStage(!state.stage, true); }
+  else if (e.key === 'Escape' && annMode && !Player.active()) { e.preventDefault(); toggleAnn(); }
   else if (e.key === 'Escape' && state.stage) { e.preventDefault(); setStage(false, true); }
   else if (state.rep != null || state.page === 'song') Video.key(e);
 });
@@ -7447,7 +7509,7 @@ function buildTranspose(anchor, reuse) {
   });
   p.append(g);
   const f = el('div', 'trf'); const rs = el('button', 'btn sm ghost', 'Voltar ao original'); rs.type = 'button'; rs.disabled = !n; rs.addEventListener('click', () => change(0, '.trgrid button.on'));
-  f.append(rs, el('span', null, 'Não altera a cifra salva')); p.append(f);
+  f.append(rs); p.append(f);
   if (!keep) document.body.append(p); trEl = p; if (MOB) Mob.dress(p, 'Tom de exibição', () => closeTranspose(false));
   const r = anchor.getBoundingClientRect(), pr = p.getBoundingClientRect();
   p.style.left = Math.min(innerWidth - pr.width - 12, Math.max(12, r.left + r.width / 2 - pr.width / 2)) + 'px'; p.style.top = (r.bottom + 10) + 'px';
@@ -11098,7 +11160,7 @@ const Cfg = (() => {
         Score.withFont(o.fig, () => Score.print(ch, r, r, viewKey({ key: 'Eb' }, null), { view: vw, deg, W: w - 2, q, sp: Score.fitSp(pno ? 7.4 : 8.8, z, q) })); ch.style.setProperty('--z', z); return;
       }
       state.sub = o.sub; const al = o.align && cat === 'cifra', cols = cat === 'cifra' ? o.cols : 1; ch.style.setProperty('--z', o.zc / 100); renderChart(ch, r, al, deg);
-      if (cat === 'cifra' && o.ann) { const h = ch.querySelector('.c-sec > h3'); if (h) h.after(el('p', 'ann-s', 'Entra só o piano')); }
+      if (cat === 'cifra' && o.ann) { const h = ch.querySelector('.c-sec > h3'); if (h) { const a = el('p', 'ann-s'); a.innerHTML = ic('note'); a.append(el('span', null, 'Entra só o piano')); h.after(a); } }
       if (cols > 1) { ch.classList.add('k-cols'); ch.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; } if (al) alignChart(ch, cols > 1 ? (W - 32 * (cols - 1)) / cols : W);
     }); } finally { state.sub = sub; }
     p.querySelectorAll('button,[tabindex]').forEach(b => { b.tabIndex = -1; });
@@ -11205,14 +11267,14 @@ const Mob = (() => {
   let bt = 0, dn = false, upAt = 0;
   const unclr = () => { clearTimeout(bt); back.classList.remove('on', 'clr'); };
   window.addEventListener('pointerdown', () => { dn = true; }, true); ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, () => { dn = false; upAt = Date.now(); }, true));
-  const openSheet = () => ddEl || tbEl || mnuEl || trEl || popEl || document.querySelector('.spop') || $('.pd-mm.on') || ($('.app').classList.contains('rep-open') ? $('#repPanel') : null);
+  const openSheet = () => annPop || ddEl || tbEl || mnuEl || trEl || popEl || document.querySelector('.spop') || $('.pd-mm.on') || ($('.app').classList.contains('rep-open') ? $('#repPanel') : null);
   const sync = () => { const on = !!openSheet(); if (on) { clearTimeout(bt); back.classList.add('on'); back.classList.remove('clr'); back.style.zIndex = ddEl ? 96 : ''; } else if (back.classList.contains('on') && !back.classList.contains('clr')) { if (dn || Date.now() - upAt < 80) { back.classList.add('clr'); bt = setTimeout(unclr, 500); } else unclr(); } arm(); };
   const mo = new MutationObserver(sync); mo.observe(B, { childList: true, attributes: true, attributeFilter: ['class'] }); mo.observe($('.app'), { attributes: true, attributeFilter: ['class'] });
   back.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (back.classList.contains('clr')) { unclr(); return; } const s = openSheet(); if (s) closeTop(); });
 
   /* ---- botão Voltar do Android: fecha o que está por cima antes de trocar de tela ---- */
   function closeTop() {
-    if (ddEl) { closeDD(false); return true; } if (tbEl) { closeTimbre(); return true; } if (mnuEl) { closeMenu(false); return true; } if (trEl) { closeTranspose(false); return true; } if (popEl) { closePop(); return true; }
+    if (annPop) { annClose(); return true; } if (ddEl) { closeDD(false); return true; } if (tbEl) { closeTimbre(); return true; } if (mnuEl) { closeMenu(false); return true; } if (trEl) { closeTranspose(false); return true; } if (popEl) { closePop(); return true; }
     const sp = document.querySelector('.spop'); if (sp) { sp.remove(); return true; }
     if ($('.pd-mm.on')) { $('.pd-mm.on').classList.remove('on'); return true; }
     const sc = topScrim(); if (sc) { const x = sc.querySelector('.mh .ib[aria-label="Fechar"]'); if (x) x.click(); else sc.remove(); return true; }
@@ -11344,8 +11406,7 @@ const Mob = (() => {
   };
 
   /* ---- Configurações e Guia: primeiro a lista de assuntos; cada um abre a sua página ---- */
-  const ABOUT = { geral: ['tune', 'Tema, fonte e forma de leitura'], acordes: ['piano', 'Nomes, sinais e estilo no piano'], cifra: ['fileO', 'Zoom, subdivisão e anotações'], partitura: ['music', 'Figuras, dedilhado e zoom'], som: ['vol', 'Contagem, metrônomo e volumes'], teclas: ['kbO', 'Pedal de virar página'], dados: ['dl', 'Exportar e usar em outros aparelhos'] };
-  const ICO = { tune: ic('tune'), vol: ic('vol') };
+  const ABOUT = { geral: 'Tema, fonte e forma de leitura', acordes: 'Nomes, sinais e estilo no piano', cifra: 'Zoom, subdivisão e anotações', partitura: 'Figuras, dedilhado e zoom', som: 'Contagem, metrônomo e volumes', teclas: 'Pedal de virar página', dados: 'Exportar e usar em outros aparelhos' };
   // o guia fala em clique; aqui é toque
   M.tap = n => { const w = document.createTreeWalker(n, 4); let x; while ((x = w.nextNode())) if (/lique|licar|licando/.test(x.data)) x.data = x.data.replace(/\bClique\b/g, 'Toque').replace(/\bclique (?=n|em|e |para)/g, 'toque ').replace(/\bClicar\b/g, 'Tocar').replace(/\bclicar\b/g, 'tocar'); };
   let redo = null, topY = 0;
@@ -11358,7 +11419,7 @@ const Mob = (() => {
   };
   M.item = (b, k) => {
     const a = ABOUT[k], x = el('span', 'm-it'); x.append(el('b', null, b.textContent)); b.textContent = '';
-    if (a) { const i = el('span', 'm-ii'); i.innerHTML = ICO[a[0]] || ic(a[0]); b.append(i); x.append(el('small', null, a[1])); } b.append(x); b.insertAdjacentHTML('beforeend', ic('chevR'));
+    if (a) x.append(el('small', null, a)); b.append(x); b.insertAdjacentHTML('beforeend', ic('chevR'));
   };
 
   /* ---- editor: Rascunho e Prévia em abas, Salvar no alto e uma fila de símbolos em cima do teclado ---- */
