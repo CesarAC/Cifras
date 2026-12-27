@@ -2054,7 +2054,6 @@ html.mob .s-head>.tools{position:fixed;left:0;right:0;bottom:0;z-index:40;displa
 html.mob .mb-bar>.ib,html.mob .mb-bar>.tbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:auto;height:var(--bh);padding:0;border-radius:14px;background:none!important;color:var(--mu);font-size:12px;letter-spacing:0;font-weight:600}
 html.mob .mb-bar>button svg{width:20px;height:20px;font-size:20px}
 html.mob .mb-bar>button.on{color:var(--tx)}html.mob .mb-bar>button.on svg{color:var(--limeT)}
-html.mob .mb-bar>button.main svg{color:var(--limeT)}html.mob .mb-bar>button.main{color:var(--tx)}
 html.mob .mb-bar .badge{right:calc(50% - 24px);bottom:auto;top:8px;height:17px;min-width:17px;line-height:17px;font-size:11px}
 html.mob .mb-bar>button:active{color:var(--tx)}
 html.mob #stage .scrollarea{padding-bottom:calc(var(--bh) + 40px + var(--sb))!important;touch-action:pan-y;margin:0 -8px;padding-left:8px;padding-right:8px;overscroll-behavior:contain}
@@ -11323,7 +11322,7 @@ const Mob = (() => {
     rd._opts = [['grid', 'Cifra'], ['guia', 'Partitura Guia'], ['piano', 'Partitura Piano']].map(([value, textContent]) => ({ value, textContent }));
     rd.addEventListener('change', () => { const v = rd.value; if (v !== 'grid') Score.setView(v); setRead(v === 'grid' ? 'grid' : 'score'); });
     const mr = btn('tbtn', DOTS, 'Mais', () => M.more(mr, o)); mr.dataset.act = 'more'; mr._mt = Cifra.titleCase(s.name) || 'Sem nome';
-    plb.classList.add('main'); [plb, asb, trb].forEach(b => b.classList.remove('sm'));
+    [plb, asb, trb].forEach(b => b.classList.remove('sm'));
     bar.append(lab(plb, 'Tocar'), lab(asb, 'Rolagem'), lab(trb, 'Tom'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra'), lab(mr, 'Mais')); head.append(bar);
   };
   M.more = (a, o) => {
