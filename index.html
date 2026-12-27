@@ -2343,6 +2343,24 @@ html.mob .cfg-bar{padding:8px 16px calc(8px + var(--sb));gap:8px}html.mob .cfg-b
 html.mob .k-ct .ddw>*,html.mob .k-ct .k-sel{font-size:13.5px!important}
 html.mob .k-ct .k-seg:has(button:nth-child(3)) button{padding:0 4px}
 html.mob:not([data-theme=dark]) .k-prev{background:var(--panel)}
+/* vídeo no celular: em cima só o vídeo, com os controles do YouTube; embaixo, colada na barra, a linha do tempo do app. A cifra termina antes dela */
+html.mob{--mvh:min(56.25vw,44vh)}
+html.mob .mb-bar>[hidden],html.mob .mb-ic[hidden]{display:none!important}
+html.mob body.vd-open{--vdb:calc(var(--bh) + var(--sb));--vds:0px}
+html.mob body.vd-open.stage{--vdb:0px;--vds:var(--sb)}
+html.mob body.vd-open.stage.mctl{--vdb:calc(var(--bh) + var(--sb));--vds:0px}
+html.mob body.vd-open.vd-open.vd-open:has(>.as-bar){--vdb:calc(var(--bh) + 8px + var(--sb));--vds:0px}
+html.mob .vd-player .vd-frame{height:var(--mvh)!important;aspect-ratio:auto}
+html.mob .vd-player[data-mode=audio] .vd-frame{position:fixed!important;width:2px!important;height:2px!important;opacity:0!important}
+html.mob .vd-player .vd-mini{position:fixed;left:0;right:0;bottom:var(--vdb);height:calc(52px + var(--vds));padding:0 16px var(--vds) 12px;gap:12px;background:var(--panel);border:0;border-top:1px solid var(--bd2)}
+html.mob .vd-mini .vd-b.vd-play{width:38px;height:38px;position:relative}html.mob .vd-mini .vd-b.vd-play::after{content:"";position:absolute;inset:-6px}html.mob .vd-mini .vd-b.vd-play .i{width:14px;height:14px}html.mob .vd-mini .vd-seek{flex:1;min-width:0}html.mob .vd-mini .vd-time{font-size:12px}
+html.mob .vd-mini .m-vx{display:none}html.mob body.stage .vd-mini .m-vx{display:inline-flex;width:44px;height:44px;margin-right:-10px}
+html.mob body.vd-open.pg-rep .app>main{padding-bottom:calc(52px + var(--vdb) + var(--vds))}
+html.mob body.vd-audio.pg-rep .app>main{padding-top:0}
+html.mob body.vd-open #stage .scrollarea{padding-bottom:24px!important}
+html.mob body.vd-open.stage.mctl .vd-player{top:calc(var(--st) + var(--hh))!important}
+html.mob body.vd-open.stage.mctl:not(.vd-audio) .app>main{padding-top:calc(var(--mvh) + var(--hh))}
+html.mob body.vd-open #toast{bottom:calc(68px + var(--vdb) + var(--vds))}
 </style>
 </head>
 <body>
@@ -9985,7 +10003,7 @@ const Video = (() => {
       if (!YT) { this.err = 'Não foi possível carregar o player do YouTube neste ambiente.'; this.paint(); return; }
       if (this.yt && this.yt.loadVideoById) { play ? this.yt.loadVideoById(id) : this.yt.cueVideoById(id); return; }
       const hold = el('div'); this.frame.querySelector('.vd-yt').append(hold);
-      const pv = { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, autoplay: play ? 1 : 0 };
+      const pv = { controls: MOB ? 1 : 0, disablekb: 1, fs: MOB ? 1 : 0, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, autoplay: play ? 1 : 0 };
       if (/^https?:/.test(location.protocol)) pv.origin = location.origin;
       this.yt = new YT.Player(hold, {
         videoId: id, playerVars: pv,
@@ -10009,7 +10027,7 @@ const Video = (() => {
       this.host.dataset.mode = m || 'off';
       paintShow();
       head.querySelector('.vd-title').textContent = curName();
-      placeBar();
+      placeBar(); if (MOB && Mob.video) Mob.video();
       if (m === 'pop') { if (popPos.x == null) { this.host.style.left = '24px'; this.host.style.top = 'auto'; this.host.style.bottom = '92px'; } else requestAnimationFrame(() => placePop(popPos.x, popPos.y)); }
       else { const h = this.host.style; h.left = h.top = h.right = h.bottom = ''; }
       // a cifra se ajusta à nova largura (colunas)
@@ -10196,7 +10214,7 @@ const Video = (() => {
       close() { P.ed = false; sets.splice(sets.indexOf(c), 1); if (P.open && (!was || P.vid !== curVideo())) P.close(); else sync(); },
     };
   }
-  return { ytId, button, sync, onStage, key, editor, isOpen: () => P.open, stop: () => { if (P.open) P.close(); } };
+  return { ytId, button, sync, onStage, key, editor, isOpen: () => P.open, mode: () => P.mode, show: m => P.setMode(m), stop: () => { if (P.open) P.close(); } };
 })();
 
 /* ---------------- editor (modal) ---------------- */
@@ -11282,10 +11300,11 @@ const Mob = (() => {
     if (AutoScroll.isOpen()) { AutoScroll.close(); return true; }
     if (Player.active() && !Player.inEditor()) { setPlay(false); return true; }
     if (state.stage) { setStage(false); return true; }
+    if (Video.isOpen()) { Video.stop(); return true; }
     if (M.subIn) { M.subTop(); return true; }
     return false;
   }
-  const over = () => !!(openSheet() || topScrim() || document.querySelector('.tu-panel') || AutoScroll.isOpen() || (Player.active() && !Player.inEditor()) || state.stage || M.subIn);
+  const over = () => !!(openSheet() || topScrim() || document.querySelector('.tu-panel') || AutoScroll.isOpen() || (Player.active() && !Player.inEditor()) || state.stage || Video.isOpen() || M.subIn);
   let cw = null;
   function arm() {
     if (typeof CloseWatcher !== 'function') return; const on = over();
@@ -11316,7 +11335,8 @@ const Mob = (() => {
   M.head = o => {
     const { head, tt, plb, asb, trb, more, s, r, sco, scV, playing } = o, inRep = state.page !== 'song' && state.rep != null;
     const bk = playing ? btn('ib mb-ic', ic('x'), 'Parar', () => setPlay(false)) : btn('ib mb-ic', ic(state.stage ? 'x' : 'back'), state.stage ? 'Sair do modo palco' : 'Voltar', goBack);
-    head.append(bk, tt); if (inRep) { head.append(listBtn()); tt.setAttribute('role', 'button'); tt.setAttribute('aria-label', (Cifra.titleCase(s.name) || 'Sem nome') + ': abrir a lista de músicas'); tt.addEventListener('click', e => { if (!e.target.closest('button')) setRepOverlay(true, 'pin'); }); }
+    // com o vídeo aberto, a seta vira o X que fecha o vídeo, como no play
+    const bv = btn('ib mb-ic', ic('x'), 'Fechar vídeo', () => Video.stop()); head.append(bk, bv, tt); if (inRep) { head.append(listBtn()); tt.setAttribute('role', 'button'); tt.setAttribute('aria-label', (Cifra.titleCase(s.name) || 'Sem nome') + ': abrir a lista de músicas'); tt.addEventListener('click', e => { if (!e.target.closest('button')) setRepOverlay(true, 'pin'); }); }
     const bar = el('div', 'tools mb-bar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Ferramentas da música');
     const rd = btn('ib', ic(sco ? 'music' : 'fileO'), 'Forma de leitura', () => { const cur = sco ? (scV === 'piano' ? 'piano' : 'guia') : 'grid'; rd.value = cur; openDD(rd); }); rd.dataset.act = 'read'; rd._mt = 'Forma de leitura';
     rd._opts = [['grid', 'Cifra'], ['guia', 'Partitura Guia'], ['piano', 'Partitura Piano']].map(([value, textContent]) => ({ value, textContent }));
@@ -11325,9 +11345,15 @@ const Mob = (() => {
     [plb, asb, trb].forEach(b => b.classList.remove('sm'));
     // ensaio e palco pedem coisas diferentes: cada um tem a sua barra, do mais usado para o menos usado
     const { vdb, arrBtn } = o; o.rd = rd; [vdb, arrBtn].forEach(b => b && b.classList.remove('sm'));
-    const its = state.stage ? [lab(asb, 'Rolagem'), lab(trb, 'Tom'), arrBtn && lab(arrBtn, 'Arranjo'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra')].filter(Boolean)
-      : [lab(plb, 'Tocar'), lab(vdb, 'Vídeo'), lab(trb, 'Tom'), lab(btn('ib', ic('stage'), 'Modo palco', () => setStage(true)), 'Palco'), lab(mr, 'Mais')];
-    bar.append(...its); bar.style.setProperty('--n', its.length); head.append(bar);
+    const vt = btn('ib', '', '', () => Video.show(Video.mode() === 'audio' ? 'split' : 'audio')); vt.dataset.act = 'vshow';
+    const its = state.stage ? [lab(asb, 'Rolagem'), lab(trb, 'Tom'), arrBtn && lab(arrBtn, 'Arranjo'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra'), vt].filter(Boolean)
+      : [lab(plb, 'Tocar'), lab(vdb, 'Vídeo'), vt, lab(trb, 'Tom'), lab(btn('ib', ic('stage'), 'Modo palco', () => setStage(true)), 'Palco'), lab(mr, 'Mais')];
+    bar.append(...its); head.append(bar);
+    M.video = () => {
+      const on = Video.isOpen() && !playing, au = Video.mode() === 'audio'; bk.hidden = on && !state.stage; bv.hidden = !bk.hidden; vdb.hidden = on; vt.hidden = !on;
+      vt.innerHTML = ic(au ? 'video' : 'videoOff'); vt.setAttribute('aria-label', au ? 'Mostrar vídeo' : 'Ouvir só o áudio'); lab(vt, au ? 'Vídeo' : 'Só áudio');
+      bar.style.setProperty('--n', its.filter(b => !b.hidden).length);
+    }; M.video();
   };
   M.more = (a, o) => {
     const { s, r, sco, scV, edb, rd, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
