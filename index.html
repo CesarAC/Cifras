@@ -2050,7 +2050,7 @@ html.mob .s-row{display:flex;flex-wrap:nowrap;margin-top:1px;gap:0 6px;overflow:
 html.mob .s-row>.s-meta{order:-1;font-size:13px;flex:none}html.mob .s-row>.s-singer{font-size:13px;font-weight:500;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:inherit}html.mob .s-row>.s-orig,html.mob .s-row>.tb-b{display:none}
 html.mob .mb-ic{flex:none;width:48px;height:48px;background:none;color:var(--tx);font-size:18px}
 html.mob .mb-pos{flex:none;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 10px;border:0;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}.mb-pos svg{font-size:16px}
-html.mob .s-head>.tools{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:calc(var(--bh) + var(--sb));padding:0 6px var(--sb);background:var(--panel);border-top:1px solid var(--bd2)}
+html.mob .s-head>.tools{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid!important;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:0;height:calc(var(--bh) + var(--sb));padding:0 6px var(--sb);background:var(--panel);border-top:1px solid var(--bd2)}
 html.mob .mb-bar>.ib,html.mob .mb-bar>.tbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:auto;height:var(--bh);padding:0;border-radius:14px;background:none!important;color:var(--mu);font-size:12px;letter-spacing:0;font-weight:600}
 html.mob .mb-bar>button svg{width:20px;height:20px;font-size:20px}
 html.mob .mb-bar>button.on{color:var(--tx)}html.mob .mb-bar>button.on svg{color:var(--limeT)}
@@ -11323,19 +11323,22 @@ const Mob = (() => {
     rd.addEventListener('change', () => { const v = rd.value; if (v !== 'grid') Score.setView(v); setRead(v === 'grid' ? 'grid' : 'score'); });
     const mr = btn('tbtn', DOTS, 'Mais', () => M.more(mr, o)); mr.dataset.act = 'more'; mr._mt = Cifra.titleCase(s.name) || 'Sem nome';
     [plb, asb, trb].forEach(b => b.classList.remove('sm'));
-    bar.append(lab(plb, 'Tocar'), lab(asb, 'Rolagem'), lab(trb, 'Tom'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra'), lab(mr, 'Mais')); head.append(bar);
+    // ensaio e palco pedem coisas diferentes: cada um tem a sua barra, do mais usado para o menos usado
+    const { vdb, arrBtn } = o; o.rd = rd; [vdb, arrBtn].forEach(b => b && b.classList.remove('sm'));
+    const its = state.stage ? [lab(asb, 'Rolagem'), lab(trb, 'Tom'), arrBtn && lab(arrBtn, 'Arranjo'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra')].filter(Boolean)
+      : [lab(plb, 'Tocar'), lab(vdb, 'Vídeo'), lab(trb, 'Tom'), lab(btn('ib', ic('stage'), 'Modo palco', () => setStage(true)), 'Palco'), lab(mr, 'Mais')];
+    bar.append(...its); bar.style.setProperty('--n', its.length); head.append(bar);
   };
   M.more = (a, o) => {
-    const { s, r, sco, scV, edb, vdb, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
+    const { s, r, sco, scV, edb, rd, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
     openMenu(a, [
-      ...annItems, simpItem, sco && scV === 'piano' && PianoUI.hasF(s) ? ['hand', PianoUI.show() ? 'Ocultar dedilhado' : 'Mostrar dedilhado', () => PianoUI.toggleShow()] : 0,
+      ...annItems.slice(1), simpItem, sco && scV === 'piano' && PianoUI.hasF(s) ? ['hand', PianoUI.show() ? 'Ocultar dedilhado' : 'Mostrar dedilhado', () => PianoUI.toggleShow()] : 0,
       sco && scV === 'piano' && r.ok && !o.playing ? ['qO', 'Aprender com esta música', () => Explorar.set(true)] : 0,
       fgb && !sco ? ['figs', 'Escrita da subdivisão', () => { const b = a; b.value = state.sub; b._opts = [['count', 'Contagem: 1 e & a'], ['figs', 'Figuras'], ['signs', 'Sinais: > < <<']].map(([value, textContent]) => ({ value, textContent })); b._mt2 = 'Escrita da subdivisão'; b.onchange = () => { state.sub = b.value; lsSet('cifras_sub_v1', b.value); renderStage(); }; openDD(b); }] : 0,
       arrBtn ? ['arrg', 'Arranjo neste repertório', () => arrBtn.click()] : 0, ['inreps', 'Repertórios da música', () => openReps(id), !store.reps.size],
       null, ['copy', 'Copiar cifra', () => copyText(r.text), !r.ok], ['dl', 'Baixar como texto', () => download(s, r.text), !r.ok]].filter(x => x !== 0));
     const m = mnuEl, tl = el('div', 'm-tiles'), tile = (icn, t, fn, dis, on) => { const b = btn('mt' + (on ? ' on' : ''), icn, t, () => { closeMenu(false); fn(); }); b.append(el('span', null, t)); b.disabled = !!dis; tl.append(b); };
-    tile(ic('stage'), state.stage ? 'Sair do palco' : 'Modo palco', () => setStage(!state.stage), false, state.stage);
-    tile(ic('video'), vdb.classList.contains('on') ? 'Fechar vídeo' : 'Vídeo', () => vdb.click(), vdb.disabled, vdb.classList.contains('on'));
+    tile(ic(sco ? 'music' : 'fileO'), 'Leitura', () => setTimeout(() => rd.click(), 0)); tile(ic('note'), 'Anotar', annItems[0][2], annItems[0][3]);
     tile(ic('wave'), 'Timbre', () => setTimeout(() => openTimbre(id), 0)); tile(ic('edit'), 'Editar', () => edb.click());
     const z = el('div', 'm-zoom'), out = el('output'), zb = (t, d, n) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('aria-label', n); b.addEventListener('click', e => { e.stopPropagation(); M.zoomTo(state.zoom + d); pz(); }); return b; }, mn = zb('−', -.1, 'Diminuir'), pl = zb('+', .1, 'Aumentar'), pz = () => { out.textContent = Math.round(state.zoom * 100) + '%'; mn.disabled = state.zoom <= .6; pl.disabled = state.zoom >= 2.2; };
     z.append(el('span', null, 'Tamanho'), mn, out, pl); pz(); const h = m.querySelector('.sh-h'); h.after(tl, z);
