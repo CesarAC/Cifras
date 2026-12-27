@@ -2361,6 +2361,14 @@ html.mob body.vd-open #stage .scrollarea{padding-bottom:24px!important}
 html.mob body.vd-open.stage.mctl .vd-player{top:calc(var(--st) + var(--hh))!important}
 html.mob body.vd-open.stage.mctl:not(.vd-audio) .app>main{padding-top:calc(var(--mvh) + var(--hh))}
 html.mob body.vd-open #toast{bottom:calc(68px + var(--vdb) + var(--vds))}
+/* celular deitado: o vídeo fica à esquerda e a cifra à direita */
+@media(orientation:landscape) and (max-height:520px){
+html.mob{--vlw:min(42vw,calc((100dvh - var(--hh) - var(--bh) - 60px)*16/9))}
+html.mob .vd-player:not([data-mode=audio]) .vd-frame{width:var(--vlw)!important;height:calc(var(--vlw)*9/16)!important}
+html.mob .vd-player[data-mode]:not([data-mode=off]){right:auto!important;left:env(safe-area-inset-left,0px)!important}
+html.mob body.vd-open.pg-rep:not(.vd-audio) .app>main{padding-top:0;padding-left:calc(var(--vlw) + 4px)}
+html.mob body.vd-open.stage.mctl.pg-rep .app>main{padding-top:var(--hh)}
+}
 </style>
 </head>
 <body>
