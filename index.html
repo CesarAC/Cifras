@@ -2343,7 +2343,7 @@ html.mob .cfg-bar{padding:8px 16px calc(8px + var(--sb));gap:8px}html.mob .cfg-b
 html.mob .k-ct .ddw>*,html.mob .k-ct .k-sel{font-size:13.5px!important}
 html.mob .k-ct .k-seg:has(button:nth-child(3)) button{padding:0 4px}
 html.mob:not([data-theme=dark]) .k-prev{background:var(--panel)}
-/* vídeo no celular: em cima só o vídeo, com os controles do YouTube; embaixo, colada na barra, a linha do tempo do app. A cifra termina antes dela */
+/* vídeo no celular: em cima só o vídeo, com os controles do YouTube; com o vídeo oculto, a linha do tempo do app embaixo, colada na barra. A cifra termina antes dela */
 html.mob{--mvh:min(56.25vw,44vh)}
 html.mob .mb-bar>[hidden],html.mob .mb-ic[hidden]{display:none!important}
 html.mob body.vd-open{--vdb:calc(var(--bh) + var(--sb));--vds:0px}
@@ -2355,15 +2355,17 @@ html.mob .vd-player[data-mode=audio] .vd-frame{position:fixed!important;width:2p
 html.mob .vd-player .vd-mini{position:fixed;left:0;right:0;bottom:var(--vdb);height:calc(52px + var(--vds));padding:0 16px var(--vds) 12px;gap:12px;background:var(--panel);border:0;border-top:1px solid var(--bd2)}
 html.mob .vd-mini .vd-b.vd-play{width:38px;height:38px;position:relative}html.mob .vd-mini .vd-b.vd-play::after{content:"";position:absolute;inset:-6px}html.mob .vd-mini .vd-b.vd-play .i{width:14px;height:14px}html.mob .vd-mini .vd-seek{flex:1;min-width:0}html.mob .vd-mini .vd-time{font-size:12px}
 html.mob .vd-mini .m-vx{display:none}html.mob body.stage .vd-mini .m-vx{display:inline-flex;width:44px;height:44px;margin-right:-10px}
-html.mob body.vd-open.pg-rep .app>main{padding-bottom:calc(52px + var(--vdb) + var(--vds))}
+/* a linha do tempo do app só aparece com o vídeo oculto; com ele na tela, valem os controles do YouTube */
+html.mob .vd-player:not([data-mode=audio]) .vd-mini{display:none!important}html.mob body.vd-open{--mini:0px}html.mob body.vd-audio{--mini:52px}
+html.mob body.vd-open.pg-rep .app>main{padding-bottom:calc(var(--mini) + var(--vdb) + var(--vds))}
 html.mob body.vd-audio.pg-rep .app>main{padding-top:0}
 html.mob body.vd-open #stage .scrollarea{padding-bottom:24px!important}
 html.mob body.vd-open.stage.mctl .vd-player{top:calc(var(--st) + var(--hh))!important}
 html.mob body.vd-open.stage.mctl:not(.vd-audio) .app>main{padding-top:calc(var(--mvh) + var(--hh))}
-html.mob body.vd-open #toast{bottom:calc(68px + var(--vdb) + var(--vds))}
+html.mob body.vd-open #toast{bottom:calc(16px + var(--mini) + var(--vdb) + var(--vds))}
 /* celular deitado: o vídeo fica à esquerda e a cifra à direita */
 @media(orientation:landscape) and (max-height:520px){
-html.mob{--vlw:min(42vw,calc((100dvh - var(--hh) - var(--bh) - 60px)*16/9))}
+html.mob{--vlw:min(42vw,calc((100dvh - var(--hh) - var(--bh) - 8px)*16/9))}
 html.mob .vd-player:not([data-mode=audio]) .vd-frame{width:var(--vlw)!important;height:calc(var(--vlw)*9/16)!important}
 html.mob .vd-player[data-mode]:not([data-mode=off]){right:auto!important;left:env(safe-area-inset-left,0px)!important}
 html.mob body.vd-open.pg-rep:not(.vd-audio) .app>main{padding-top:0;padding-left:calc(var(--vlw) + 4px)}
@@ -11269,7 +11271,8 @@ const DOTS = ic('dots');
 const Mob = (() => {
   const M = { wantList: false, loopArm: false };
   const B = document.body;
-  // o app fica em pé, mesmo com o celular deitado; só o vídeo em tela cheia acompanha o aparelho. Tablet gira à vontade
+  // o app fica em pé: no app instalado quem trava é o "orientation" do app.webmanifest. O Chrome do Android só aceita o lock() daqui em
+  // tela cheia: ele mantém o palco em pé e solta o vídeo do YouTube em tela cheia, que acompanha o aparelho. Tablet gira à vontade
   const turn = v => { try { const o = screen.orientation, p = o && o.lock && o.lock(v); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
   M.view = v => v === 'piano' ? 'piano' : 'guia';
   if (!mobile()) { if (matchMedia('(pointer:coarse)').matches) turn('any'); return M; }
