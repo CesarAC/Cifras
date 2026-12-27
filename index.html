@@ -2294,6 +2294,9 @@ html.mob .mnu button.mt svg.m-wv{width:23px;height:18px;margin:-.5px 0}html.mob 
 .pd-dock .ib.sm>svg.i:not(.g16){width:16px;height:16px}.pd-dock .ib.sm[data-act="hold"]>svg.i{width:19px;height:19px}
 /* o risco da câmera passa um pouco da caixa do desenho */
 .m-hide>svg.i{overflow:visible}
+/* onda do timbre: em traço e mais larga que os outros ícones */
+svg.i.m-wv{width:18px;height:14.4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mnu button svg.i.m-wv{margin:0 -2px}
 </style>
 </head>
 <body>
@@ -3346,6 +3349,8 @@ ICONS.tr = [22, 22, "M12.3 10V6.5l2.2-2.21c.8-.79.95-2.05.39-3.03A2.47 2.47 0 0 
 ICONS.tune = [512, 512, 'M32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 224zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384z'];
 ICONS.vol = [512, 512, 'M48 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L96 160 48 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48zM441.1 107c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C443.3 170.7 464 210.9 464 256s-20.7 85.3-53.2 111.8c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5c43.2-35.2 70.9-88.9 70.9-149s-27.7-113.8-70.9-149zm-60.5 74.5c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C361.1 227.6 368 241 368 256s-6.9 28.4-17.7 37.3c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5C402.1 312.9 416 286.1 416 256s-13.9-56.9-35.5-74.5z'];
 ICONS.dots = [448, 512, 'M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z'];
+// timbre: onda (desenho próprio), em traço
+ICONS.wave = { w: 'M1.5,12H3.5C5.1 12 5.4 8 7 8C8.8 8 9.2 16 11 16C13 16 13.3 2.8 15.3 2.8C17.4 2.8 17.7 21 19.8 21C21.6 21 22 8.5 23.8 8.5C25.3 8.5 25.5 12 27 12H28.5' };
 // grade (Font Awesome "table-cells"): barras alinhadas em linhas e colunas
 ICONS.align = [512, 512, "M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm88 64l0 64-88 0 0-64 88 0zm56 0l88 0 0 64-88 0 0-64zm240 0l0 64-88 0 0-64 88 0zM64 224l88 0 0 64-88 0 0-64zm232 0l0 64-88 0 0-64 88 0zm64 0l88 0 0 64-88 0 0-64zM152 352l0 64-88 0 0-64 88 0zm56 0l88 0 0 64-88 0 0-64zm240 0l0 64-88 0 0-64 88 0z"];
 ICONS.stage = [448, 512, "M32 32C14.3 32 0 46.3 0 64l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-64 64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 32zM64 352c0-17.7-14.3-32-32-32S0 334.3 0 352l0 96c0 17.7 14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0 0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32l-96 0zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32l0-96z"];
@@ -3383,7 +3388,7 @@ ICONS.countOff = ICONS.count.concat(true);
 ICONS.secPrev = [384, 512, 'M363 36.8c-12.9-7-28.7-6.3-41 1.8L64 208.1 64 64c0-17.7-14.3-32-32-32S0 46.3 0 64L0 448c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144.1 258 169.6c12.3 8.1 28 8.8 41 1.8s21-20.5 21-35.2l0-368c0-14.7-8.1-28.2-21-35.2z'];
 ICONS.secNext = [384, 512, 'M21 36.8c12.9-7 28.7-6.3 41 1.8L320 208.1 320 64c0-17.7 14.3-32 32-32s32 14.3 32 32l0 384c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-144.1-258 169.6c-12.3 8.1-28 8.8-41 1.8S0 454.7 0 440L0 72C0 57.3 8.1 43.8 21 36.8z'];
 // ícones da execução: desenhados numa grade de 16px e mostrados em 16px, com traço de 2px, para ficarem nítidos
-const ic = k => { const v = ICONS[k]; if (!Array.isArray(v)) return `<svg class="i g16" viewBox="0 0 16 16" aria-hidden="true">${v.f ? `<path d="${v.f}"/>` : ''}${v.s ? `<path class="st" d="${v.s}"/>` : ''}</svg>`; const [w, h, d, off] = v; if (off) return `<svg class="i" viewBox="-32 0 512 512" aria-hidden="true"><mask id="icOff"><path d="M-32 0h512v512h-512z" fill="#fff"/><path d="M-8 58 456 484" stroke="#000" stroke-width="150"/></mask><path mask="url(#icOff)" d="${d}"/><path d="M-4 40 452 472" fill="none" stroke="currentColor" stroke-width="52" stroke-linecap="round"/></svg>`; return `<svg class="i" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg>`; };
+const ic = k => { const v = ICONS[k]; if (v.w) return `<svg class="i m-wv" viewBox="0 0 30 24" aria-hidden="true"><path d="${v.w}"/></svg>`; if (!Array.isArray(v)) return `<svg class="i g16" viewBox="0 0 16 16" aria-hidden="true">${v.f ? `<path d="${v.f}"/>` : ''}${v.s ? `<path class="st" d="${v.s}"/>` : ''}</svg>`; const [w, h, d, off] = v; if (off) return `<svg class="i" viewBox="-32 0 512 512" aria-hidden="true"><mask id="icOff"><path d="M-32 0h512v512h-512z" fill="#fff"/><path d="M-8 58 456 484" stroke="#000" stroke-width="150"/></mask><path mask="url(#icOff)" d="${d}"/><path d="M-4 40 452 472" fill="none" stroke="currentColor" stroke-width="52" stroke-linecap="round"/></svg>`; return `<svg class="i" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg>`; };
 document.querySelectorAll('.rep-h .ib, .addrow').forEach(b => { b.innerHTML = b.innerHTML.replace(/ICON:(\w+)/g, (_, k) => ic(k)); });
 const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -4997,7 +5002,7 @@ function ctxSong(s) {
     null,
     ctxAct('tr', 'tr', 'Tom de exibição…', 'T'),
     ctxAct('arrb', 'arrg', 'Arranjo da música…', 'A'),
-    ctxAct('timbre', 'music', 'Timbre da música…'),
+    ctxAct('timbre', 'wave', 'Timbre da música…'),
     null,
     ctxAct('align', 'align', state.align ? 'Desalinhar as barras' : 'Alinhar as barras', 'B'),
     ctxAct('cols', 'cols', (() => { const b = document.querySelector('#stageHead [data-act="cols"] .ntip'); return b && b.firstChild ? b.firstChild.nodeValue : 'Colunas'; })(), 'C'),
@@ -7292,7 +7297,7 @@ function timbreNames() { const m = new Map((store.timbres || TIMBRES).map(n => [
 function timbreBtn(s, id) {
   const ns = cleanTimbre(s.timbre), b = el('button', 'tb-b' + (ns.length ? '' : ' no')); b.type = 'button'; b.dataset.act = 'timbre'; if (ns.length) b.title = ns.join(' + ');
   b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(!!tbEl && tbId === id)); b.setAttribute('aria-label', ns.length ? 'Timbre: ' + ns.join(' + ') : 'Escolher o timbre da música');
-  if (!ns.length) b.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+  b.innerHTML = ic('wave');
   b.append(el('span', null, ns.length ? ns.join(' + ') : 'Timbre'));
   b.addEventListener('click', () => openTimbre(id)); return b;
 }
@@ -11261,8 +11266,6 @@ const Mob = (() => {
     plb.classList.add('main'); [plb, asb, trb].forEach(b => b.classList.remove('sm'));
     bar.append(lab(plb, 'Tocar'), lab(asb, 'Rolagem'), lab(trb, 'Tom'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra'), lab(mr, 'Mais')); head.append(bar);
   };
-  // Timbre: onda própria
-  const WAVE = '<svg class="m-wv" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5,12H3.5C5.1 12 5.4 8 7 8C8.8 8 9.2 16 11 16C13 16 13.3 2.8 15.3 2.8C17.4 2.8 17.7 21 19.8 21C21.6 21 22 8.5 23.8 8.5C25.3 8.5 25.5 12 27 12H28.5"/></svg>';
   M.more = (a, o) => {
     const { s, r, sco, scV, edb, vdb, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
     openMenu(a, [
@@ -11274,7 +11277,7 @@ const Mob = (() => {
     const m = mnuEl, tl = el('div', 'm-tiles'), tile = (icn, t, fn, dis, on) => { const b = btn('mt' + (on ? ' on' : ''), icn, t, () => { closeMenu(false); fn(); }); b.append(el('span', null, t)); b.disabled = !!dis; tl.append(b); };
     tile(ic('stage'), state.stage ? 'Sair do palco' : 'Modo palco', () => setStage(!state.stage), false, state.stage);
     tile(ic('video'), vdb.classList.contains('on') ? 'Fechar vídeo' : 'Vídeo', () => vdb.click(), vdb.disabled, vdb.classList.contains('on'));
-    tile(WAVE, 'Timbre', () => setTimeout(() => openTimbre(id), 0)); tile(ic('edit'), 'Editar', () => edb.click());
+    tile(ic('wave'), 'Timbre', () => setTimeout(() => openTimbre(id), 0)); tile(ic('edit'), 'Editar', () => edb.click());
     const z = el('div', 'm-zoom'), out = el('output'), zb = (t, d, n) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('aria-label', n); b.addEventListener('click', e => { e.stopPropagation(); M.zoomTo(state.zoom + d); pz(); }); return b; }, mn = zb('−', -.1, 'Diminuir'), pl = zb('+', .1, 'Aumentar'), pz = () => { out.textContent = Math.round(state.zoom * 100) + '%'; mn.disabled = state.zoom <= .6; pl.disabled = state.zoom >= 2.2; };
     z.append(el('span', null, 'Tamanho'), mn, out, pl); pz(); const h = m.querySelector('.sh-h'); h.after(tl, z);
   };
