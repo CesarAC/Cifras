@@ -11268,11 +11268,13 @@ function renderConfig() { Cfg.draw(); }
 const DOTS = ic('dots');
 const Mob = (() => {
   const M = { wantList: false, loopArm: false };
-  // com o teclado aberto a janela encolhe: vale a última posição do aparelho
-  let wasL = innerWidth > innerHeight; const land = () => { const a = document.activeElement; if (!(a && a.matches && a.matches('input:not([type=range]),textarea'))) wasL = innerWidth > innerHeight; return wasL; }, B = document.body;
-  // na partitura em pé, linhas com 1 ou 2 compassos; deitado, a pauta contínua (a Piano continua Piano)
-  M.view = v => v === 'piano' ? 'piano' : land() ? 'cont' : 'guia';
-  if (!mobile()) return M;
+  const B = document.body;
+  // o app fica em pé, mesmo com o celular deitado; só o vídeo em tela cheia acompanha o aparelho. Tablet gira à vontade
+  const turn = v => { try { const o = screen.orientation, p = o && o.lock && o.lock(v); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  M.view = v => v === 'piano' ? 'piano' : 'guia';
+  if (!mobile()) { if (matchMedia('(pointer:coarse)').matches) turn('any'); return M; }
+  const stand = () => { const f = document.fullscreenElement; turn(f && f.tagName === 'IFRAME' ? 'any' : 'portrait'); };
+  stand(); document.addEventListener('fullscreenchange', stand); window.addEventListener('pageshow', stand);
   const lab = (b, t) => { b.append(el('span', 'm-lb', t)); return b; };
   const btn = (cls, html, label, fn) => { const b = el('button', cls); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
 
@@ -11341,7 +11343,7 @@ const Mob = (() => {
   const listBtn = () => { const l = sorted(), i = l.findIndex(x => x.id === state.sel), b = btn('mb-pos', '', 'Lista de músicas', () => setRepOverlay(true, 'pin')); b.append(document.createTextNode(l.length ? (i + 1) + '/' + l.length : '')); b.insertAdjacentHTML('beforeend', ic('order')); return b; };
   M.empty = () => { const h = el('div', 's-head'), tt = el('div', 's-tt'), rep = state.rep && store.reps.get(state.rep); tt.append(el('h1', 's-title', rep ? rep.name : store.mode === 'loading' ? 'Carregando…' : 'Repertório')); h.append(btn('ib mb-ic', ic('back'), 'Voltar', goBack), tt); if (state.rep != null && store.mode !== 'loading') h.append(listBtn()); $('#stageHead').append(h); };
   M.head = o => {
-    const { head, tt, plb, asb, trb, more, s, r, sco, scV, playing } = o, inRep = state.page !== 'song' && state.rep != null;
+    const { head, tt, plb, asb, trb, more, s, r, sco, scV, playing, edb } = o, inRep = state.page !== 'song' && state.rep != null;
     const bk = playing ? btn('ib mb-ic', ic('x'), 'Parar', () => setPlay(false)) : btn('ib mb-ic', ic(state.stage ? 'x' : 'back'), state.stage ? 'Sair do modo palco' : 'Voltar', goBack);
     // com o vídeo aberto, a seta vira o X que fecha o vídeo, como no play
     const bv = btn('ib mb-ic', ic('x'), 'Fechar vídeo', () => Video.stop()); head.append(bk, bv, tt); if (inRep) { head.append(listBtn()); tt.setAttribute('role', 'button'); tt.setAttribute('aria-label', (Cifra.titleCase(s.name) || 'Sem nome') + ': abrir a lista de músicas'); tt.addEventListener('click', e => { if (!e.target.closest('button')) setRepOverlay(true, 'pin'); }); }
@@ -11350,12 +11352,13 @@ const Mob = (() => {
     rd._opts = [['grid', 'Cifra'], ['guia', 'Partitura Guia'], ['piano', 'Partitura Piano']].map(([value, textContent]) => ({ value, textContent }));
     rd.addEventListener('change', () => { const v = rd.value; if (v !== 'grid') Score.setView(v); setRead(v === 'grid' ? 'grid' : 'score'); });
     const mr = btn('tbtn', DOTS, 'Mais', () => M.more(mr, o)); mr.dataset.act = 'more'; mr._mt = Cifra.titleCase(s.name) || 'Sem nome';
-    [plb, asb, trb].forEach(b => b.classList.remove('sm'));
+    [plb, asb, trb, edb].forEach(b => b.classList.remove('sm'));
     // ensaio e palco pedem coisas diferentes: cada um tem a sua barra, do mais usado para o menos usado
     const { vdb, arrBtn } = o; o.rd = rd; [vdb, arrBtn].forEach(b => b && b.classList.remove('sm'));
     const vt = btn('ib', '', '', () => Video.show(Video.mode() === 'audio' ? 'split' : 'audio')); vt.dataset.act = 'vshow';
     const its = state.stage ? [lab(asb, 'Rolagem'), lab(trb, 'Tom'), arrBtn && lab(arrBtn, 'Arranjo'), lab(rd, sco ? (scV === 'piano' ? 'Piano' : 'Guia') : 'Cifra'), vt].filter(Boolean)
-      : [lab(plb, 'Tocar'), lab(vdb, 'Vídeo'), vt, lab(trb, 'Tom'), lab(btn('ib', ic('stage'), 'Modo palco', () => setStage(true)), 'Palco'), lab(mr, 'Mais')];
+      : [lab(plb, 'Tocar'), lab(vdb, 'Vídeo'), vt, lab(btn('ib', ic('stage'), 'Modo palco', () => setStage(true)), 'Palco'), lab(edb, 'Editar'), trb, lab(mr, 'Mais')];
+    trb.hidden = !state.stage; // fora do palco o Tom fica no Mais; o botão continua aqui porque a folha do Tom se apoia nele
     bar.append(...its); head.append(bar);
     M.video = () => {
       const on = Video.isOpen() && !playing, au = Video.mode() === 'audio'; bk.hidden = on && !state.stage; bv.hidden = !bk.hidden; vdb.hidden = on; vt.hidden = !on;
@@ -11364,7 +11367,7 @@ const Mob = (() => {
     }; M.video();
   };
   M.more = (a, o) => {
-    const { s, r, sco, scV, edb, rd, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
+    const { s, r, sco, scV, trb, rd, arrBtn, fgb, annItems, simpItem } = o, id = state.sel;
     openMenu(a, [
       ...annItems.slice(1), simpItem, sco && scV === 'piano' && PianoUI.hasF(s) ? ['hand', PianoUI.show() ? 'Ocultar dedilhado' : 'Mostrar dedilhado', () => PianoUI.toggleShow()] : 0,
       sco && scV === 'piano' && r.ok && !o.playing ? ['qO', 'Aprender com esta música', () => Explorar.set(true)] : 0,
@@ -11372,8 +11375,8 @@ const Mob = (() => {
       arrBtn ? ['arrg', 'Arranjo neste repertório', () => arrBtn.click()] : 0, ['inreps', 'Repertórios da música', () => openReps(id), !store.reps.size],
       null, ['copy', 'Copiar cifra', () => copyText(r.text), !r.ok], ['dl', 'Baixar como texto', () => download(s, r.text), !r.ok]].filter(x => x !== 0));
     const m = mnuEl, tl = el('div', 'm-tiles'), tile = (icn, t, fn, dis, on) => { const b = btn('mt' + (on ? ' on' : ''), icn, t, () => { closeMenu(false); fn(); }); b.append(el('span', null, t)); b.disabled = !!dis; tl.append(b); };
-    tile(ic(sco ? 'music' : 'fileO'), 'Leitura', () => setTimeout(() => rd.click(), 0)); tile(ic('note'), 'Anotar', annItems[0][2], annItems[0][3]);
-    tile(ic('wave'), 'Timbre', () => setTimeout(() => openTimbre(id), 0)); tile(ic('edit'), 'Editar', () => edb.click());
+    tile(ic('tr'), 'Tom', () => setTimeout(() => trb.click(), 0), trb.disabled, trb.classList.contains('on')); tile(ic(sco ? 'music' : 'fileO'), 'Leitura', () => setTimeout(() => rd.click(), 0)); tile(ic('note'), 'Anotar', annItems[0][2], annItems[0][3]);
+    tile(ic('wave'), 'Timbre', () => setTimeout(() => openTimbre(id), 0));
     const z = el('div', 'm-zoom'), out = el('output'), zb = (t, d, n) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('aria-label', n); b.addEventListener('click', e => { e.stopPropagation(); M.zoomTo(state.zoom + d); pz(); }); return b; }, mn = zb('−', -.1, 'Diminuir'), pl = zb('+', .1, 'Aumentar'), pz = () => { out.textContent = Math.round(state.zoom * 100) + '%'; mn.disabled = state.zoom <= .6; pl.disabled = state.zoom >= 2.2; };
     z.append(el('span', null, 'Tamanho'), mn, out, pl); pz(); const h = m.querySelector('.sh-h'); h.after(tl, z);
   };
@@ -11424,8 +11427,7 @@ const Mob = (() => {
     if (state.stage) { kill(); if (z) M.turn(z); else B.classList.toggle('mctl'); return; }
     if (z && (mg || !on) && !popEl) { kill(); M.turn(z); }
   }, true);
-  let lastL = land();
-  window.addEventListener('resize', () => { vv(); if (land() === lastL) return; lastL = land(); if (state.view === 'score' && $('#stage .chart') && !topScrim()) setTimeout(renderStage, 60); });
+  window.addEventListener('resize', () => vv());
   M.stageTip = () => { const w = el('div', 'm-tip'); w.append(el('span', null, 'Toque na borda para mudar de página.'), el('span', null, 'Toque no meio para ver os controles.')); return w; };
 
   // altura que sobra com o teclado aberto (as janelas encolhem e os botões continuam à vista)
